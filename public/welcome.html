@@ -59,16 +59,33 @@
       text-underline-offset: 0.2em;
     }
 
-    .primary {
-      background: #B84A27;
-      color: #FFFFFF;
+    .button {
       font-weight: 600;
       text-decoration: none;
+      border: 1px solid transparent;
       border-radius: 0.5rem;
       margin-bottom: 0.75rem;
     }
 
+    .primary {
+      background: #B84A27;
+      color: #FFFFFF;
+    }
+
     .primary:hover { background: #9C3D1E; }
+
+    .secondary {
+      background: #FFFFFF;
+      color: #1F2A2A;
+      border-color: #8C857B;
+    }
+
+    .secondary:hover { background: #FFF0E4; }
+
+    .note {
+      margin: 0 0 1rem;
+      font-size: 1rem;
+    }
 
     :focus-visible {
       outline: 2px solid #B84A27;
@@ -84,7 +101,9 @@
   <main>
     <h1>anmongi của famizi</h1>
     <p>Bếp nhà biết nhớ giùm và nghĩ món cùng cả gia đình.</p>
-    <a class="primary" href="/api/auth/start?returnTo=%2Ftoday">Đăng nhập vào bếp nhà</a>
+    <a class="button primary" href="/api/auth/start?method=google&amp;returnTo=%2Ftoday">Đăng nhập bằng Google</a>
+    <a class="button secondary" href="/api/auth/start?method=managed&amp;returnTo=%2Ftoday">Tài khoản famizi</a>
+    <p class="note">Hai cách đăng nhập là hai tài khoản khác nhau</p>
     <a href="https://famizi.vn/san-pham/an-uong">Tìm hiểu về anmongi</a>
   </main>
 </body>

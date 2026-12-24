@@ -60,6 +60,11 @@ done
 
 check "trang chào đúng tên" grep -qF '<title>anmongi của famizi</title>' "$TMP/body_"
 check "trang chào đúng canonical" grep -qF 'rel="canonical" href="https://famizi.vn/san-pham/an-uong"' "$TMP/body_"
+for method in google managed; do
+  check "trang chào có nút đăng nhập $method" \
+    grep -qF "href=\"/api/auth/start?method=$method&amp;returnTo=%2Ftoday\"" "$TMP/body_"
+done
+check "trang chào không còn nút mở màn chọn" lacks '/api/auth/start?returnTo=' "$TMP/body_"
 check "robots.txt cho phép đọc" grep -qx 'Allow: /' "$TMP/body_robots_txt"
 check "probe của SIT chạy được" docker exec "$CID" wget -q -O /dev/null http://127.0.0.1:8080/
 
