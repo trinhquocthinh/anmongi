@@ -38,6 +38,7 @@ interface PlannedQueueSectionProps {
     newPosition: number,
   ) => Promise<boolean>;
   onRemove: (item: PlannedDishDto) => Promise<boolean>;
+  onSwap: (item: PlannedDishDto) => void;
 }
 
 interface PendingMoveFocus {
@@ -74,6 +75,7 @@ interface QueueListBodyProps {
   onChangeServings: (item: PlannedDishDto, nextServings: number) => void;
   onStepMove: (index: number, delta: -1 | 1) => void;
   onRemove: (item: PlannedDishDto) => void;
+  onSwap: (item: PlannedDishDto) => void;
   onDragHandlePointerDown: (
     dishId: string,
     event: PointerEvent<HTMLSpanElement>,
@@ -119,6 +121,7 @@ function QueueListBody(props: QueueListBodyProps) {
           onMoveUp={(idx) => props.onStepMove(idx, -1)}
           onMoveDown={(idx) => props.onStepMove(idx, 1)}
           onRemove={props.onRemove}
+          onSwap={props.onSwap}
           onDragHandlePointerDown={props.onDragHandlePointerDown}
         />
       ))}
@@ -188,6 +191,7 @@ export function PlannedQueueSection({
   onChangeServings,
   onReorder,
   onRemove,
+  onSwap,
 }: PlannedQueueSectionProps) {
   const headingId = useId();
   const listRef = useRef<HTMLOListElement>(null);
@@ -225,6 +229,7 @@ export function PlannedQueueSection({
         onChangeServings={onChangeServings}
         onStepMove={reorder.handleStepMove}
         onRemove={(target) => void handleRemove(target)}
+        onSwap={onSwap}
         onDragHandlePointerDown={reorder.handlePointerDown}
       />
     </section>

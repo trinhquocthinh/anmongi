@@ -1,0 +1,27 @@
+.card {
+  gap: var(--kitchen-space-12);
+  background: var(--kitchen-color-source-kitchen-soft);
+}
+
+.heading {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: var(--kitchen-font-display-weight) var(--kitchen-font-display-size) /
+    var(--kitchen-font-display-line) var(--kitchen-font-family);
+  color: var(--kitchen-color-text-primary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kitchen-space-8);
+}
+
+.alertRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kitchen-space-8);
+}

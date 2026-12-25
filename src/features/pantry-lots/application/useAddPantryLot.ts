@@ -9,6 +9,7 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { useRef, useState } from "react";
+import { DEFROST_REMINDER_QUERY_KEY } from "../../../shared/constants/defrostReminderQueryKey";
 import {
   isCommandIdRejected,
   readErrorCode,
@@ -78,7 +79,12 @@ function buildPayload(
 }
 
 async function refreshLotQueries(queryClient: QueryClient) {
-  const keys = [PANTRY_LOTS_QUERY_KEY, PANTRY_USE_SOON_QUERY_KEY];
+  // Lô cất vào ngăn đông có thể sinh nhắc rã đông cho món kế tiếp
+  const keys = [
+    PANTRY_LOTS_QUERY_KEY,
+    PANTRY_USE_SOON_QUERY_KEY,
+    DEFROST_REMINDER_QUERY_KEY,
+  ];
   // Lượt tải đầu đang bay có thể thiếu lô vừa cất, phải hủy rồi tải lại
   await Promise.all(
     keys.map((queryKey) => queryClient.cancelQueries({ queryKey })),

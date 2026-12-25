@@ -27,6 +27,11 @@ async function loadDishCatalogRoute() {
   return { Component: DishCatalogRoute };
 }
 
+async function loadKitchenTodayRoute() {
+  const { KitchenTodayRoute } = await import("./pages/KitchenTodayRoute");
+  return { Component: KitchenTodayRoute };
+}
+
 async function loadPlannedDishesRoute() {
   const { PlannedDishesRoute } = await import("./pages/PlannedDishesRoute");
   return { Component: PlannedDishesRoute };
@@ -49,7 +54,7 @@ export const appRoutes: RouteObject[] = [
     errorElement: <RouteErrorBoundary />,
     children: [
       { index: true, element: <Navigate to="/today" replace /> },
-      { path: "today", lazy: loadScreenPlaceholder },
+      { path: "today", lazy: loadKitchenTodayRoute },
       { path: "planned-dishes", lazy: loadPlannedDishesRoute },
       { path: "pantry", lazy: loadPantryRoute },
       { path: "shopping-list", lazy: loadScreenPlaceholder },

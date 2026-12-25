@@ -27,7 +27,9 @@ export function PlannedDishConflictSheet({
   const intendedLabel =
     conflict?.intendedAction.type === "servings"
       ? `Đổi thành ${conflict.intendedAction.servings} phần`
-      : "Gỡ khỏi Món sắp nấu";
+      : conflict?.intendedAction.type === "swap"
+        ? `Đổi sang ${conflict.intendedAction.replacementDishName}`
+        : "Gỡ khỏi Món sắp nấu";
 
   return (
     <BottomSheet

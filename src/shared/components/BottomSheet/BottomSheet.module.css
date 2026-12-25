@@ -42,6 +42,7 @@
 }
 
 .closeButton {
+  flex-shrink: 0;
   min-width: var(--kitchen-touch-min);
   min-height: var(--kitchen-touch-min);
   padding: 0 var(--kitchen-space-12);
@@ -88,10 +89,10 @@
   }
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 1024px) {
   .dialog {
     margin: 0 0 0 auto;
-    width: min(440px, 100vw);
+    width: min(420px, 100vw);
     height: 100dvh;
     max-height: 100dvh;
     border-radius: 0;

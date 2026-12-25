@@ -1,9 +1,18 @@
-import { useId, useMemo, useRef, type RefObject } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import type { HttpRequestFn } from "../../../../../shared/api/httpClient";
 import ui from "../../../../../shared/styles/kitchenUi.module.css";
+import { useMarketSwap } from "../../../application/useMarketSwap";
 import { usePlannedDishes } from "../../../application/usePlannedDishes";
 import { useSuggestions } from "../../../application/useSuggestions";
 import { createPlannedDishesApi } from "../../../infrastructure/plannedDishesApi";
+import { MarketSwapSheet } from "../../components/MarketSwapSheet";
 import styles from "../../components/plannedDishes.module.css";
 import { PlannedDishConflictSheet } from "./PlannedDishConflictSheet";
 import { PlannedQueueSection } from "./PlannedQueueSection";
@@ -67,12 +76,14 @@ function PlannedDishesColumns({
   isReadOnly,
   queueFullNoticeId,
   queueHeadingRef,
+  onSwapDish,
 }: {
   planned: ReturnType<typeof usePlannedDishes>;
   suggestions: ReturnType<typeof useSuggestions>;
   isReadOnly: boolean;
   queueFullNoticeId: string;
   queueHeadingRef: RefObject<HTMLHeadingElement | null>;
+  onSwapDish: ReturnType<typeof useMarketSwap>["openSwap"];
 }) {
   const isAddLocked =
     planned.isQueueFull || planned.queue === null || planned.isSaving;
@@ -90,6 +101,7 @@ function PlannedDishesColumns({
         onChangeServings={(item, n) => void planned.updateServings(item, n)}
         onReorder={planned.reorderDishes}
         onRemove={planned.removeDish}
+        onSwap={onSwapDish}
       />
       <SuggestionsSection
         role={suggestions.role}
@@ -111,6 +123,72 @@ function PlannedDishesColumns({
   );
 }
 
+function PlannedDishesSheets({
+  planned,
+  marketSwap,
+  queueHeadingRef,
+  onConflictRetryDone,
+}: {
+  planned: ReturnType<typeof usePlannedDishes>;
+  marketSwap: ReturnType<typeof useMarketSwap>;
+  queueHeadingRef: RefObject<HTMLHeadingElement | null>;
+  onConflictRetryDone: (shouldFocusHeading: boolean) => void;
+}) {
+  return (
+    <>
+      <MarketSwapSheet
+        target={marketSwap.target}
+        marketGroup={marketSwap.marketGroup}
+        includeDisliked={marketSwap.includeDisliked}
+        items={marketSwap.items}
+        hiddenDislikedCount={marketSwap.hiddenDislikedCount}
+        isLoading={marketSwap.isLoading}
+        loadError={marketSwap.loadError}
+        selectedDishId={marketSwap.selectedDishId}
+        isSwapping={marketSwap.isSwapping}
+        swapError={marketSwap.swapError}
+        canRetrySwap={marketSwap.canRetrySwap}
+        fallbackFocusRef={queueHeadingRef}
+        onSelectMarketGroup={marketSwap.setMarketGroup}
+        onToggleDisliked={marketSwap.setIncludeDisliked}
+        onSelectDish={marketSwap.selectDish}
+        onConfirmSwap={() => void marketSwap.confirmSwap()}
+        onRetrySwap={() => void marketSwap.retrySwap()}
+        onRetryLoad={marketSwap.retryLoad}
+        onClose={marketSwap.closeSwap}
+      />
+      <PlannedDishConflictSheet
+        conflict={planned.conflict}
+        isSaving={planned.isSaving}
+        fallbackFocusRef={queueHeadingRef}
+        onRetry={() => {
+          const type = planned.conflict?.intendedAction.type;
+          const shouldFocusHeading = type === "remove" || type === "swap";
+          void planned.retryConflict().then((ok) => {
+            if (ok) onConflictRetryDone(shouldFocusHeading);
+          });
+        }}
+        onDismiss={planned.dismissConflict}
+      />
+    </>
+  );
+}
+
+function useHeadingFocusAfterClose(
+  isAnySheetOpen: boolean,
+  queueHeadingRef: RefObject<HTMLHeadingElement | null>,
+) {
+  const [focusRequest, setFocusRequest] = useState(0);
+  const handledRef = useRef(0);
+  useEffect(() => {
+    if (!isAnySheetOpen && focusRequest > handledRef.current) {
+      handledRef.current = focusRequest;
+      queueHeadingRef.current?.focus();
+    }
+  }, [focusRequest, isAnySheetOpen, queueHeadingRef]);
+  return () => setFocusRequest((n) => n + 1);
+}
+
 export function PlannedDishesPage({
   request,
   isReadOnly,
@@ -120,6 +198,23 @@ export function PlannedDishesPage({
   const suggestions = useSuggestions(api);
   const queueHeadingRef = useRef<HTMLHeadingElement>(null);
   const queueFullNoticeId = useId();
+  const marketSwap = useMarketSwap(api, {
+    onSwapSuccess: (statusText) => {
+      requestHeadingFocus();
+      planned.reportStatus(statusText);
+    },
+    onSwapConflict: planned.reportConflict,
+    onTargetGone: (message) => {
+      requestHeadingFocus();
+      planned.reportBannerError(message);
+    },
+  });
+  const isAnySheetOpen =
+    marketSwap.target !== null || planned.conflict !== null;
+  const requestHeadingFocus = useHeadingFocusAfterClose(
+    isAnySheetOpen,
+    queueHeadingRef,
+  );
 
   return (
     <div className={styles.page}>
@@ -140,18 +235,15 @@ export function PlannedDishesPage({
         isReadOnly={isReadOnly}
         queueFullNoticeId={queueFullNoticeId}
         queueHeadingRef={queueHeadingRef}
+        onSwapDish={marketSwap.openSwap}
       />
-      <PlannedDishConflictSheet
-        conflict={planned.conflict}
-        isSaving={planned.isSaving}
-        fallbackFocusRef={queueHeadingRef}
-        onRetry={() => {
-          const wasRemove = planned.conflict?.intendedAction.type === "remove";
-          void planned.retryConflict().then((ok) => {
-            if (ok && wasRemove) queueHeadingRef.current?.focus();
-          });
+      <PlannedDishesSheets
+        planned={planned}
+        marketSwap={marketSwap}
+        queueHeadingRef={queueHeadingRef}
+        onConflictRetryDone={(shouldFocus) => {
+          if (shouldFocus) requestHeadingFocus();
         }}
-        onDismiss={planned.dismissConflict}
       />
     </div>
   );
