@@ -1,0 +1,9 @@
+.git
+node_modules
+.yarn
+dist
+coverage
+test-results
+**/._*
+.env
+.env.*

@@ -1,0 +1,48 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.kitchenScope {
+  font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  font-size: var(--kitchen-font-body-size);
+  line-height: var(--kitchen-font-body-line);
+  font-weight: var(--kitchen-font-body-weight);
+  color: var(--kitchen-color-text-primary);
+  background-color: var(--kitchen-color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+.kitchenScope ::placeholder {
+  color: var(--kitchen-color-placeholder);
+  opacity: 1;
+}
+
+.kitchenScope :focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: var(--kitchen-focus-ring);
+}
+
+.kitchenScope button,
+.kitchenScope input,
+.kitchenScope textarea,
+.kitchenScope select {
+  font: inherit;
+}
+
+@media (min-width: 1280px) {
+  .kitchenTwoColumn {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: var(--kitchen-space-24);
+  }
+}

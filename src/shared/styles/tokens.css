@@ -1,0 +1,113 @@
+.kitchenScope {
+  /* Màu sắc */
+  --kitchen-color-bg: #faf8f5;
+  --kitchen-color-surface: #ffffff;
+  --kitchen-color-surface-warm: #f4efe8;
+  --kitchen-color-text-primary: #1f2a2a;
+  --kitchen-color-text-secondary: #55615f;
+  --kitchen-color-placeholder: #55615f;
+  --kitchen-color-border-subtle: #e4e0da;
+  --kitchen-color-border-control: #8c857b;
+  --kitchen-color-brand: #b84a27;
+  --kitchen-color-brand-soft: #fbece6;
+  --kitchen-color-source-kitchen-dot: #f07824;
+  --kitchen-color-source-kitchen-soft: #fff0e4;
+  --kitchen-color-source-kitchen-text: #b34e09;
+  --kitchen-color-warning: #8a5a00;
+  --kitchen-color-warning-soft: #fff4dc;
+  --kitchen-color-success: #23683f;
+  --kitchen-color-success-soft: #e6f4ea;
+  --kitchen-color-info: #234760;
+  --kitchen-color-info-soft: #e6f0f6;
+  --kitchen-color-danger: #b3261e;
+  --kitchen-color-danger-soft: #fdecea;
+  --kitchen-color-review-text: #8f3418;
+  --kitchen-color-scrim: rgba(31, 42, 42, 0.48);
+
+  /* Khoảng cách */
+  --kitchen-space-4: 4px;
+  --kitchen-space-8: 8px;
+  --kitchen-space-12: 12px;
+  --kitchen-space-16: 16px;
+  --kitchen-space-20: 20px;
+  --kitchen-space-24: 24px;
+  --kitchen-space-32: 32px;
+  --kitchen-space-48: 48px;
+  --kitchen-card-gap: 12px;
+
+  /* Bo góc, viền, đổ bóng và tiêu điểm */
+  --kitchen-radius-8: 8px;
+  --kitchen-radius-12: 12px;
+  --kitchen-radius-20: 20px;
+  --kitchen-radius-pill: 9999px;
+  --kitchen-border-1: 1px;
+  --kitchen-border-2: 2px;
+  --kitchen-shadow-overlay: 0 8px 24px rgba(31, 42, 42, 0.16);
+  --kitchen-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #b84a27;
+
+  /* Chuyển động */
+  --kitchen-motion-fast: 120ms ease-out;
+  --kitchen-motion-normal: 200ms ease-out;
+
+  /* Kiểu chữ mặc định */
+  --kitchen-font-family: "Be Vietnam Pro", system-ui, sans-serif;
+  --kitchen-font-display-size: 28px;
+  --kitchen-font-display-line: 36px;
+  --kitchen-font-display-weight: 700;
+  --kitchen-font-title-size: 22px;
+  --kitchen-font-title-line: 30px;
+  --kitchen-font-title-weight: 700;
+  --kitchen-font-heading-size: 18px;
+  --kitchen-font-heading-line: 26px;
+  --kitchen-font-heading-weight: 600;
+  --kitchen-font-body-size: 16px;
+  --kitchen-font-body-line: 24px;
+  --kitchen-font-body-weight: 400;
+  --kitchen-font-label-size: 15px;
+  --kitchen-font-label-line: 20px;
+  --kitchen-font-label-weight: 600;
+  --kitchen-font-caption-size: 13px;
+  --kitchen-font-caption-line: 18px;
+  --kitchen-font-caption-weight: 500;
+
+  /* Vùng chạm tối thiểu */
+  --kitchen-touch-min: 48px;
+}
+
+[data-text-size="large"] .kitchenScope {
+  --kitchen-font-display-size: 32px;
+  --kitchen-font-display-line: 40px;
+  --kitchen-font-title-size: 26px;
+  --kitchen-font-title-line: 34px;
+  --kitchen-font-heading-size: 21px;
+  --kitchen-font-heading-line: 30px;
+  --kitchen-font-body-size: 19px;
+  --kitchen-font-body-line: 28px;
+  --kitchen-font-label-size: 18px;
+  --kitchen-font-label-line: 24px;
+  --kitchen-font-caption-size: 16px;
+  --kitchen-font-caption-line: 22px;
+  --kitchen-card-gap: 16px;
+  --kitchen-touch-min: 52px;
+}
+
+@media (min-width: 1024px) {
+  .kitchenScope {
+    --kitchen-font-title-size: 26px;
+    --kitchen-font-title-line: 34px;
+    --kitchen-touch-min: 44px;
+  }
+
+  [data-text-size="large"] .kitchenScope {
+    --kitchen-font-title-size: 30px;
+    --kitchen-font-title-line: 38px;
+    --kitchen-touch-min: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kitchenScope {
+    --kitchen-motion-fast: 0ms ease-out;
+    --kitchen-motion-normal: 0ms ease-out;
+  }
+}

@@ -1,0 +1,344 @@
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--kitchen-color-bg);
+  color: var(--kitchen-color-text-primary);
+}
+
+.skipLink {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: var(--kitchen-space-12) var(--kitchen-space-16);
+  background: var(--kitchen-color-brand);
+  color: var(--kitchen-color-surface);
+  border-radius: var(--kitchen-radius-8);
+  text-decoration: none;
+  min-height: var(--kitchen-touch-min);
+  display: inline-flex;
+  align-items: center;
+}
+
+.skipLink:focus {
+  left: var(--kitchen-space-16);
+  top: var(--kitchen-space-8);
+}
+
+.sidebar {
+  display: none;
+}
+
+.contentColumn {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  min-height: 56px;
+  padding: 0 var(--kitchen-space-16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kitchen-space-8);
+  background-color: var(--kitchen-color-surface);
+  border-bottom: var(--kitchen-border-1) solid
+    var(--kitchen-color-border-subtle);
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--kitchen-space-8);
+  min-width: 0;
+}
+
+.pageTitle {
+  margin: 0;
+  font-size: var(--kitchen-font-title-size);
+  line-height: var(--kitchen-font-title-line);
+  font-weight: var(--kitchen-font-title-weight);
+  overflow-wrap: anywhere;
+}
+
+.backButton,
+.settingsIconLink {
+  min-width: var(--kitchen-touch-min);
+  min-height: var(--kitchen-touch-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kitchen-space-4);
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 0 var(--kitchen-space-8);
+  border: 0;
+  border-radius: var(--kitchen-radius-8);
+  background: transparent;
+  color: var(--kitchen-color-text-primary);
+  text-decoration: none;
+  font-size: var(--kitchen-font-label-size);
+  font-weight: var(--kitchen-font-label-weight);
+  cursor: pointer;
+}
+
+.main {
+  flex: 1 1 auto;
+  width: 100%;
+  padding: var(--kitchen-space-16);
+  padding-bottom: calc(
+    60px + var(--kitchen-space-24) + env(safe-area-inset-bottom)
+  );
+}
+
+.mainNoTabBar {
+  padding-bottom: var(--kitchen-space-24);
+}
+
+.banners {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kitchen-space-8);
+  margin-bottom: var(--kitchen-space-16);
+}
+
+.bannerWarning,
+.bannerDanger,
+.bannerInfo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kitchen-space-8);
+  padding: var(--kitchen-space-12) var(--kitchen-space-16);
+  border-radius: var(--kitchen-radius-12);
+  font-size: var(--kitchen-font-body-size);
+  line-height: var(--kitchen-font-body-line);
+}
+
+.bannerWarning {
+  background-color: var(--kitchen-color-warning-soft);
+  color: var(--kitchen-color-warning);
+}
+
+.bannerDanger {
+  background-color: var(--kitchen-color-danger-soft);
+  color: var(--kitchen-color-danger);
+}
+
+.bannerInfo {
+  background-color: var(--kitchen-color-info-soft);
+  color: var(--kitchen-color-info);
+}
+
+.tabBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(60px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background-color: var(--kitchen-color-surface);
+  border-top: var(--kitchen-border-1) solid var(--kitchen-color-border-subtle);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(var(--kitchen-touch-min), auto));
+  gap: var(--kitchen-space-8);
+  padding-inline: var(--kitchen-space-8);
+  z-index: 20;
+}
+
+.tabLink {
+  min-height: var(--kitchen-touch-min);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kitchen-space-4);
+  text-decoration: none;
+  color: var(--kitchen-color-text-secondary);
+  font-size: var(--kitchen-font-caption-size);
+  line-height: var(--kitchen-font-caption-line);
+  font-weight: var(--kitchen-font-caption-weight);
+  border-radius: var(--kitchen-radius-8);
+  white-space: nowrap;
+}
+
+.tabLink svg {
+  flex-shrink: 0;
+}
+
+/* 320 px + Chữ lớn: bốn nhãn chỉ vừa một dòng ở cỡ 14 px. */
+@media (max-width: 359px) {
+  .tabLink {
+    font-size: min(var(--kitchen-font-caption-size), 14px);
+  }
+}
+
+.tabLinkActive {
+  color: var(--kitchen-color-source-kitchen-text);
+  background-color: var(--kitchen-color-source-kitchen-soft);
+  box-shadow: inset 0 0 0 var(--kitchen-border-1)
+    var(--kitchen-color-source-kitchen-text);
+}
+
+.actionLink,
+.actionButton {
+  min-height: var(--kitchen-touch-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--kitchen-space-16);
+  border-radius: var(--kitchen-radius-8);
+  border: var(--kitchen-border-1) solid var(--kitchen-color-border-control);
+  background-color: var(--kitchen-color-surface);
+  color: var(--kitchen-color-text-primary);
+  text-decoration: none;
+  font-size: var(--kitchen-font-label-size);
+  font-weight: var(--kitchen-font-label-weight);
+  cursor: pointer;
+}
+
+.stateBox,
+.errorPage {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--kitchen-space-12);
+}
+
+.errorPage {
+  padding: var(--kitchen-space-24);
+}
+
+@media (min-width: 600px) and (max-width: 1023px) {
+  .main {
+    width: min(560px, calc(100% - 48px));
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .shell {
+    flex-direction: row;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 220px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: var(--kitchen-space-16);
+    background-color: var(--kitchen-color-surface-warm);
+    border-right: var(--kitchen-border-1) solid
+      var(--kitchen-color-border-subtle);
+  }
+
+  .sidebarBrand {
+    font-size: var(--kitchen-font-heading-size);
+    line-height: var(--kitchen-font-heading-line);
+    font-weight: var(--kitchen-font-heading-weight);
+    color: var(--kitchen-color-brand);
+    margin-bottom: var(--kitchen-space-16);
+  }
+
+  .sidebarNav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kitchen-space-8);
+  }
+
+  .sidebarLink {
+    min-height: var(--kitchen-touch-min);
+    display: flex;
+    align-items: center;
+    gap: var(--kitchen-space-12);
+    padding: 0 var(--kitchen-space-12);
+    border-radius: var(--kitchen-radius-8);
+    text-decoration: none;
+    color: var(--kitchen-color-text-primary);
+    font-size: var(--kitchen-font-label-size);
+    font-weight: var(--kitchen-font-label-weight);
+  }
+
+  .sidebarLinkActive {
+    background-color: var(--kitchen-color-source-kitchen-soft);
+    color: var(--kitchen-color-source-kitchen-text);
+    box-shadow: inset 0 0 0 var(--kitchen-border-1)
+      var(--kitchen-color-source-kitchen-text);
+  }
+
+  .sidebarFooter {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kitchen-space-12);
+    padding-top: var(--kitchen-space-16);
+    border-top: var(--kitchen-border-1) solid var(--kitchen-color-border-subtle);
+  }
+
+  .networkStatus {
+    font-size: var(--kitchen-font-caption-size);
+    line-height: var(--kitchen-font-caption-line);
+    color: var(--kitchen-color-text-secondary);
+  }
+
+  .switchButton {
+    min-height: var(--kitchen-touch-min);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--kitchen-space-12);
+    border-radius: var(--kitchen-radius-8);
+    border: var(--kitchen-border-1) solid var(--kitchen-color-border-control);
+    background-color: var(--kitchen-color-surface);
+    color: var(--kitchen-color-text-primary);
+    font-size: var(--kitchen-font-label-size);
+    font-weight: var(--kitchen-font-label-weight);
+    cursor: pointer;
+  }
+
+  .contentColumn {
+    margin-left: 220px;
+  }
+
+  .header {
+    height: auto;
+    padding: var(--kitchen-space-16) var(--kitchen-space-24);
+  }
+
+  .settingsIconLink,
+  .tabBar {
+    display: none;
+  }
+
+  .main {
+    padding: var(--kitchen-space-24);
+    max-width: calc(680px + 2 * var(--kitchen-space-24));
+  }
+}
+
+@media (min-width: 1280px) {
+  .sidebar {
+    width: 240px;
+  }
+
+  .contentColumn {
+    margin-left: 240px;
+  }
+
+  .header {
+    padding: var(--kitchen-space-20) var(--kitchen-space-32);
+  }
+
+  .main {
+    padding: var(--kitchen-space-32);
+    max-width: calc(1040px + 2 * var(--kitchen-space-32));
+  }
+}
