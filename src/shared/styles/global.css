@@ -32,10 +32,10 @@ body {
   box-shadow: var(--kitchen-focus-ring);
 }
 
-.kitchenScope button,
-.kitchenScope input,
-.kitchenScope textarea,
-.kitchenScope select {
+:where(.kitchenScope) button,
+:where(.kitchenScope) input,
+:where(.kitchenScope) textarea,
+:where(.kitchenScope) select {
   font: inherit;
 }
 

@@ -81,6 +81,7 @@
   color: var(--kitchen-color-text-primary);
   text-decoration: none;
   font-size: var(--kitchen-font-label-size);
+  line-height: var(--kitchen-font-label-line);
   font-weight: var(--kitchen-font-label-weight);
   cursor: pointer;
 }
@@ -197,6 +198,7 @@
   color: var(--kitchen-color-text-primary);
   text-decoration: none;
   font-size: var(--kitchen-font-label-size);
+  line-height: var(--kitchen-font-label-line);
   font-weight: var(--kitchen-font-label-weight);
   cursor: pointer;
 }
@@ -265,6 +267,7 @@
     text-decoration: none;
     color: var(--kitchen-color-text-primary);
     font-size: var(--kitchen-font-label-size);
+    line-height: var(--kitchen-font-label-line);
     font-weight: var(--kitchen-font-label-weight);
   }
 
@@ -300,6 +303,7 @@
     background-color: var(--kitchen-color-surface);
     color: var(--kitchen-color-text-primary);
     font-size: var(--kitchen-font-label-size);
+    line-height: var(--kitchen-font-label-line);
     font-weight: var(--kitchen-font-label-weight);
     cursor: pointer;
   }
