@@ -14,9 +14,36 @@
   <meta property="og:description" content="Bếp nhà biết nhớ giùm và nghĩ món cùng cả gia đình.">
   <style>
     :root {
-      font-family: system-ui, sans-serif;
-      color: #1F2A2A;
-      background: #FAF8F5;
+      --color-bg: #FAF8F5;
+      --color-surface: #FFFFFF;
+      --color-surface-warm: #F4EFE8;
+      --color-text-primary: #1F2A2A;
+      --color-text-secondary: #55615F;
+      --color-border-subtle: #E4E0DA;
+      --color-border-control: #8C857B;
+      --color-brand: #B84A27;
+      --color-brand-hover: #9C3D1E;
+      --color-brand-deep: #8F3418;
+      --color-brand-soft: #FBECE6;
+      --color-kitchen-dot: #F07824;
+      --color-kitchen-soft: #FFF0E4;
+      --color-kitchen-ring: #F4D8C2;
+      --color-kitchen-text: #B34E09;
+      --color-warning: #8A5A00;
+      --color-warning-soft: #FFF4DC;
+      --color-success: #23683F;
+      --color-success-soft: #E6F4EA;
+      --color-info: #234760;
+      --color-info-soft: #E6F0F6;
+      --shadow-float: 0 10px 28px rgba(31, 42, 42, 0.08);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+      --radius-full: 9999px;
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+      color: var(--color-text-primary);
+      background: var(--color-bg);
     }
 
     * { box-sizing: border-box; }
@@ -24,87 +51,744 @@
     body {
       margin: 0;
       min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 3rem 24px;
-      font-size: 1.125rem;
-      line-height: 1.6;
-    }
-
-    main {
-      width: 100%;
-      min-width: 0;
-      text-align: center;
-      overflow-wrap: anywhere;
-    }
-
-    h1 {
-      margin: 0 0 1rem;
-      font-size: 2rem;
-      line-height: 1.25;
-    }
-
-    p {
-      margin: 0 0 2rem;
-      color: #55615F;
-    }
-
-    a {
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 48px;
-      padding: 0.75rem 1rem;
-      color: #B34E09;
-      text-underline-offset: 0.2em;
+      padding: 16px;
+      background-color: var(--color-bg);
+      background-image: radial-gradient(#E4E0DA 1px, transparent 1px);
+      background-size: 24px 24px;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .button {
+    .frame {
+      width: 100%;
+      max-width: 1180px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr;
+      box-shadow: 0 20px 50px rgba(31, 42, 42, 0.06);
+    }
+
+    /* Left Story Stage */
+    .story-col {
+      background: var(--color-kitchen-soft);
+      padding: 24px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--color-border-subtle);
+    }
+
+    .story-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px 6px 10px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-full);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--color-text-primary);
+    }
+
+    .brand-chip img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+
+    .brand-chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: var(--radius-full);
+      background: var(--color-kitchen-dot);
+    }
+
+    .step-counter {
+      display: none;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--color-kitchen-text);
+      background: var(--color-surface);
+      border: 1px solid var(--color-kitchen-ring);
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+    }
+
+    .stage-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 0;
+    }
+
+    .ring-outer {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: var(--radius-full);
+      border: 1.5px dashed var(--color-kitchen-ring);
+      pointer-events: none;
+    }
+
+    .ring-inner {
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: var(--radius-full);
+      background: #FFE5D0;
+      pointer-events: none;
+    }
+
+    .mascot-frame {
+      position: relative;
+      width: 184px;
+      height: 184px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      mix-blend-mode: multiply;
+    }
+
+    .mascot-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: opacity 200ms ease-out, transform 200ms ease-out;
+    }
+
+    .mascot-frame.switching img {
+      opacity: 0;
+      transform: translateY(6px) scale(0.97);
+    }
+
+    .float-card {
+      display: none;
+      position: absolute;
+      z-index: 3;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-float);
+      align-items: center;
+      gap: 10px;
+      max-width: 230px;
+      transition: opacity 200ms ease-out, transform 200ms ease-out;
+    }
+
+    .float-card.switching {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    .float-card.top-right {
+      top: 12px;
+      right: 4px;
+    }
+
+    .float-card.bottom-left {
+      bottom: 14px;
+      left: 4px;
+    }
+
+    .fc-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+      border: 1px solid;
+    }
+
+    .fc-icon.warn {
+      background: var(--color-warning-soft);
+      border-color: var(--color-warning);
+    }
+
+    .fc-icon.success {
+      background: var(--color-success-soft);
+      border-color: var(--color-success);
+    }
+
+    .fc-icon.info {
+      background: var(--color-info-soft);
+      border-color: var(--color-info);
+    }
+
+    .fc-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      line-height: 1.2;
+    }
+
+    .fc-label.warn { color: var(--color-warning); }
+    .fc-label.success { color: var(--color-success); }
+    .fc-label.info { color: var(--color-info); }
+
+    .fc-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      line-height: 1.3;
+      margin-top: 2px;
+    }
+
+    .story-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .story-caption {
+      transition: opacity 180ms ease-out;
+    }
+
+    .story-caption.switching {
+      opacity: 0;
+    }
+
+    .story-title {
+      margin: 0 0 4px;
+      font-size: 18px;
+      line-height: 1.3;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      text-wrap: balance;
+    }
+
+    .story-sub {
+      margin: 0;
+      font-size: 14px;
+      color: var(--color-text-secondary);
+      text-wrap: balance;
+    }
+
+    .pose-switcher {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .pose-btn {
+      appearance: none;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: 14px;
+      padding: 6px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--color-text-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      min-height: 48px;
+      transition: border-color 140ms ease-out, background-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
+    }
+
+    .pose-btn:hover {
+      border-color: var(--color-kitchen-text);
+      color: var(--color-text-primary);
+    }
+
+    .pose-btn:active { transform: scale(0.97); }
+
+    .pose-btn.active {
+      background: var(--color-surface);
+      border: 2px solid var(--color-brand);
+      padding: 5px 5px 7px;
+      color: var(--color-brand-deep);
+    }
+
+    .pose-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--color-brand);
+    }
+
+    .pose-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-full);
+      background: var(--color-kitchen-soft);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+    }
+
+    .pose-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    /* Right Auth Studio */
+    .auth-col {
+      background: var(--color-surface);
+      padding: 28px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .auth-top {
+      display: none;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .auth-main {
+      width: 100%;
+      max-width: 376px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .auth-logo-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .auth-logo-badge {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: var(--color-kitchen-soft);
+      border: 1px solid var(--color-kitchen-ring);
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .auth-logo-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--color-kitchen-text);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--color-text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .auth-sub {
+      margin: 0 0 24px;
+      font-size: 15.5px;
+      line-height: 1.5;
+      color: var(--color-text-secondary);
+      text-wrap: balance;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      font-size: 16px;
       font-weight: 600;
       text-decoration: none;
-      border: 1px solid transparent;
-      border-radius: 0.5rem;
-      margin-bottom: 0.75rem;
+      transition: background-color 120ms ease-out, border-color 120ms ease-out, transform 120ms ease-out;
     }
 
-    .primary {
-      background: #B84A27;
+    .btn:active { transform: scale(0.98); }
+
+    .btn:focus-visible,
+    .learn-link:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--color-brand);
+    }
+
+    .btn-primary {
+      background: var(--color-brand);
       color: #FFFFFF;
+      border: 1px solid var(--color-brand);
     }
 
-    .primary:hover { background: #9C3D1E; }
+    .btn-primary:hover {
+      background: var(--color-brand-hover);
+      border-color: var(--color-brand-hover);
+    }
 
-    .secondary {
+    .google-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius-full);
       background: #FFFFFF;
-      color: #1F2A2A;
-      border-color: #8C857B;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
-    .secondary:hover { background: #FFF0E4; }
-
-    .note {
-      margin: 0 0 1rem;
-      font-size: 1rem;
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--color-text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      margin: 2px 0;
     }
 
-    :focus-visible {
-      outline: 2px solid #B84A27;
-      outline-offset: 2px;
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--color-border-subtle);
     }
 
-    @media (min-width: 600px) {
-      main { max-width: 560px; }
+    .btn-secondary {
+      background: var(--color-surface);
+      color: var(--color-text-primary);
+      border: 1px solid var(--color-border-control);
+    }
+
+    .btn-secondary:hover {
+      background: var(--color-surface-warm);
+      border-color: var(--color-text-primary);
+    }
+
+    .account-note {
+      margin-top: 16px;
+      padding: 12px 14px;
+      background: var(--color-bg);
+      border: 1px solid var(--color-border-subtle);
+      border-left: 3px solid var(--color-kitchen-text);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      line-height: 1.4;
+      color: var(--color-text-secondary);
+    }
+
+    .account-note svg {
+      flex-shrink: 0;
+      color: var(--color-kitchen-text);
+    }
+
+    .mobile-learn {
+      margin-top: 18px;
+      text-align: center;
+    }
+
+    .learn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 6px 12px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--color-kitchen-text);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      border-radius: var(--radius-sm);
+    }
+
+    .learn-link:hover { color: var(--color-brand-deep); }
+
+    .auth-footer {
+      padding-top: 16px;
+      border-top: 1px solid var(--color-border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 16px;
+      font-size: 13px;
+      color: var(--color-text-secondary);
+    }
+
+    .trust-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .trust-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: var(--radius-full);
+      background: var(--color-kitchen-dot);
+    }
+
+    @media (min-width: 960px) {
+      body { padding: 32px; }
+
+      .frame {
+        grid-template-columns: 1.15fr 0.85fr;
+        min-height: 700px;
+      }
+
+      .story-col {
+        padding: 32px 36px 30px;
+        border-bottom: none;
+        border-right: 1px solid var(--color-border-subtle);
+      }
+
+      .step-counter { display: inline-flex; }
+
+      .stage-wrap {
+        flex: 1;
+        padding: 12px 0;
+      }
+
+      .ring-outer {
+        width: 370px;
+        height: 370px;
+      }
+
+      .ring-inner {
+        width: 280px;
+        height: 280px;
+      }
+
+      .mascot-frame {
+        width: 330px;
+        height: 330px;
+      }
+
+      .float-card { display: flex; }
+
+      .story-bottom { text-align: left; }
+
+      .story-title { font-size: 22px; }
+      .story-sub { font-size: 15px; }
+
+      .pose-btn {
+        flex-direction: row;
+        justify-content: center;
+        padding: 8px 10px;
+        gap: 8px;
+        font-size: 13px;
+      }
+
+      .pose-btn.active { padding: 7px 9px; }
+
+      .auth-col { padding: 28px 44px 28px; }
+      .auth-top { display: flex; }
+      .mobile-learn { display: none; }
+      h1 { font-size: 32px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
 <body>
-  <main>
-    <h1>anmongi của famizi</h1>
-    <p>Bếp nhà biết nhớ giùm và nghĩ món cùng cả gia đình.</p>
-    <a class="button primary" href="/api/auth/start?method=google&amp;returnTo=%2Ftoday">Đăng nhập bằng Google</a>
-    <a class="button secondary" href="/api/auth/start?method=managed&amp;returnTo=%2Ftoday">Tài khoản famizi</a>
-    <p class="note">Hai cách đăng nhập là hai tài khoản khác nhau</p>
-    <a href="https://famizi.vn/san-pham/an-uong">Tìm hiểu về anmongi</a>
+  <main class="frame" aria-labelledby="page-title">
+    <section class="story-col" aria-label="Khám phá bếp nhà anmongi">
+      <div class="story-top">
+        <div class="brand-chip">
+          <img src="/welcome-assets/logo-anmongi.webp" alt="" width="24" height="24">
+          <span>anmongi · Bếp nhà</span>
+          <span class="brand-chip-dot" aria-hidden="true"></span>
+        </div>
+        <div class="step-counter" id="step-counter" aria-live="polite">01 / 04</div>
+      </div>
+
+      <div class="stage-wrap">
+        <div class="ring-outer" aria-hidden="true"></div>
+        <div class="ring-inner" aria-hidden="true"></div>
+
+        <div class="float-card top-right" id="float-1">
+          <div class="fc-icon warn" id="fc1-icon" aria-hidden="true">🍅</div>
+          <div>
+            <div class="fc-label warn" id="fc1-label">Cần dùng sớm</div>
+            <div class="fc-title" id="fc1-title">Cà chua bi · Ngăn mát</div>
+          </div>
+        </div>
+
+        <div class="mascot-frame" id="mascot-frame">
+          <img id="mascot-img" src="/welcome-assets/bemainoi-4-nau-an.webp" alt="Bé Mái Ngói chibi đứng nấu nồi đất kho tộ" width="330" height="330">
+        </div>
+
+        <div class="float-card bottom-left" id="float-2">
+          <div class="fc-icon success" id="fc2-icon" aria-hidden="true">🍲</div>
+          <div>
+            <div class="fc-label success" id="fc2-label">Hợp cả nhà</div>
+            <div class="fc-title" id="fc2-title">Cá lóc kho tộ · 4 phần</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="story-bottom">
+        <div class="story-caption" id="story-caption">
+          <h2 class="story-title" id="story-title">Nghĩ món hợp cả nhà từ những gì tủ đang có</h2>
+          <p class="story-sub" id="story-sub">Gợi ý rõ lý do theo khẩu vị từng người — check-in sau nấu chỉ vài chạm trong 10 giây.</p>
+        </div>
+
+        <div class="pose-switcher" role="tablist" aria-label="Chọn góc nhìn bếp nhà">
+          <button class="pose-btn active" type="button" role="tab" aria-selected="true" data-slide="0">
+            <span class="pose-thumb"><img src="/welcome-assets/bemainoi-4-nau-an.webp" alt="" width="34" height="34"></span>
+            <span>Nấu ăn</span>
+          </button>
+          <button class="pose-btn" type="button" role="tab" aria-selected="false" data-slide="1">
+            <span class="pose-thumb"><img src="/welcome-assets/bemainoi-1-cam-gio.webp" alt="" width="34" height="34"></span>
+            <span>Tủ nhà</span>
+          </button>
+          <button class="pose-btn" type="button" role="tab" aria-selected="false" data-slide="2">
+            <span class="pose-thumb"><img src="/welcome-assets/bemainoi-3-day-xe.webp" alt="" width="34" height="34"></span>
+            <span>Đẩy xe</span>
+          </button>
+          <button class="pose-btn" type="button" role="tab" aria-selected="false" data-slide="3">
+            <span class="pose-thumb"><img src="/welcome-assets/bemainoi-2-di-cho.webp" alt="" width="34" height="34"></span>
+            <span>Đi chợ</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="auth-col" aria-label="Đăng nhập">
+      <div class="auth-top">
+        <a class="learn-link" href="https://famizi.vn/san-pham/an-uong">
+          <span>Tìm hiểu về anmongi</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/>
+            <path d="m12 5 7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+
+      <div class="auth-main">
+        <div class="auth-logo-row">
+          <div class="auth-logo-badge">
+            <img src="/welcome-assets/logo-anmongi.webp" alt="Logo giỏ rau anmongi của famizi" width="48" height="48">
+          </div>
+          <div class="eyebrow">
+            <span class="brand-chip-dot" aria-hidden="true"></span>
+            <span>famizi · Bếp nhà miễn phí</span>
+          </div>
+        </div>
+
+        <h1 id="page-title">anmongi của famizi</h1>
+        <p class="auth-sub">Bếp nhà biết nhớ giùm và nghĩ món cùng cả gia đình.</p>
+
+        <div class="actions">
+          <a class="btn btn-primary" href="/api/auth/start?method=google&amp;returnTo=%2Ftoday">
+            <span class="google-circle" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+                <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 0 0 0 10.76l3.98-3.09z"/>
+                <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+              </svg>
+            </span>
+            <span>Đăng nhập bằng Google</span>
+          </a>
+
+          <div class="divider" aria-hidden="true"><span>hoặc</span></div>
+
+          <a class="btn btn-secondary" href="/api/auth/start?method=managed&amp;returnTo=%2Ftoday">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5 12 3l9 7.5"/>
+              <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+              <path d="M9.5 21v-6a2.5 2.5 0 0 1 5 0v6"/>
+            </svg>
+            <span>Tài khoản famizi</span>
+          </a>
+        </div>
+
+        <div class="account-note" role="note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 16v-4"/>
+            <path d="M12 8h.01"/>
+          </svg>
+          <span>Hai cách đăng nhập là hai tài khoản khác nhau</span>
+        </div>
+
+        <div class="mobile-learn">
+          <a class="learn-link" href="https://famizi.vn/san-pham/an-uong">
+            <span>Tìm hiểu về anmongi</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"/>
+              <path d="m12 5 7 7-7 7"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <footer class="auth-footer">
+        <span class="trust-item"><span class="trust-dot" aria-hidden="true"></span>Miễn phí 100%</span>
+        <span class="trust-item"><span class="trust-dot" aria-hidden="true"></span>Không quảng cáo</span>
+        <span class="trust-item"><span class="trust-dot" aria-hidden="true"></span>Hỗ trợ Chữ lớn</span>
+      </footer>
+    </section>
   </main>
+
+  <script src="/welcome-assets/welcome.js" defer></script>
 </body>
 </html>
