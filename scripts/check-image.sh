@@ -67,10 +67,18 @@ done
 check "trang chào không còn nút mở màn chọn" lacks '/api/auth/start?returnTo=' "$TMP/body_"
 # Ảnh và script mà trang chào dùng phải tải được, kể cả ảnh do welcome.js đổi.
 check "/welcome-assets/welcome.js trả 200" get /welcome-assets/welcome.js
+# Tên file không đổi theo nội dung, để trình duyệt giữ lâu thì người dùng cũ chạy script cũ.
+check "welcome.js phải hỏi lại máy chủ" grep -qix 'cache-control: no-cache' "$TMP/head"
+for header in 'x-robots-tag: noindex, nofollow' 'x-content-type-options: nosniff' 'referrer-policy: no-referrer'; do
+  check "welcome.js có $header" grep -qix "$header" "$TMP/head"
+done
 grep -ohE '/welcome-assets/[A-Za-z0-9._-]+' "$TMP/body_" "$TMP/body" | sort -u >"$TMP/assets"
 check "trang chào có dùng ảnh" grep -q '\.webp$' "$TMP/assets"
 while read -r path; do
   check "$path trả 200" get "$path"
+  if [[ "$path" == *.webp ]]; then
+    check "$path được giữ 7 ngày" grep -qix 'cache-control: public, max-age=604800' "$TMP/head"
+  fi
 done <"$TMP/assets"
 # Kênh nội bộ chỉ có ở backend; web tĩnh không được trả trang chào thay cho 404 (TC-138).
 for method in GET POST; do
