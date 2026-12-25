@@ -1,0 +1,105 @@
+.dialog {
+  margin: auto 0 0 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: 90dvh;
+  border: 0;
+  border-radius: var(--kitchen-radius-20) var(--kitchen-radius-20) 0 0;
+  background-color: var(--kitchen-color-surface);
+  color: var(--kitchen-color-text-primary);
+  box-shadow: var(--kitchen-shadow-overlay);
+  overflow: hidden;
+  animation: slideUp var(--kitchen-motion-normal);
+}
+
+.dialog::backdrop {
+  background-color: var(--kitchen-color-scrim);
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: 90dvh;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kitchen-space-12);
+  padding: var(--kitchen-space-16);
+  border-bottom: var(--kitchen-border-1) solid
+    var(--kitchen-color-border-subtle);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--kitchen-font-heading-size);
+  line-height: var(--kitchen-font-heading-line);
+  font-weight: var(--kitchen-font-heading-weight);
+  color: var(--kitchen-color-text-primary);
+}
+
+.closeButton {
+  min-width: var(--kitchen-touch-min);
+  min-height: var(--kitchen-touch-min);
+  padding: 0 var(--kitchen-space-12);
+  border: var(--kitchen-border-1) solid var(--kitchen-color-border-control);
+  border-radius: var(--kitchen-radius-8);
+  background-color: var(--kitchen-color-surface);
+  color: var(--kitchen-color-text-primary);
+  font-size: var(--kitchen-font-label-size);
+  font-weight: var(--kitchen-font-label-weight);
+  cursor: pointer;
+}
+
+.closeButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: var(--kitchen-space-16);
+  padding-bottom: calc(var(--kitchen-space-24) + env(safe-area-inset-bottom));
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(24px);
+    opacity: 0.9;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(24px);
+    opacity: 0.9;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@media (min-width: 1280px) {
+  .dialog {
+    margin: 0 0 0 auto;
+    width: min(440px, 100vw);
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    animation: slideInRight var(--kitchen-motion-normal);
+  }
+
+  .sheet {
+    height: 100%;
+    max-height: 100dvh;
+  }
+}

@@ -17,6 +17,16 @@ async function loadOnboardingRoute() {
   return { Component: OnboardingRoute };
 }
 
+async function loadPantryRoute() {
+  const { PantryRoute } = await import("./pages/PantryRoute");
+  return { Component: PantryRoute };
+}
+
+async function loadDishCatalogRoute() {
+  const { DishCatalogRoute } = await import("./pages/DishCatalogRoute");
+  return { Component: DishCatalogRoute };
+}
+
 async function loadNotFoundPage() {
   const { NotFoundPage } = await import("./pages/NotFoundPage");
   return { Component: NotFoundPage };
@@ -36,12 +46,12 @@ export const appRoutes: RouteObject[] = [
       { index: true, element: <Navigate to="/today" replace /> },
       { path: "today", lazy: loadScreenPlaceholder },
       { path: "planned-dishes", lazy: loadScreenPlaceholder },
-      { path: "pantry", lazy: loadScreenPlaceholder },
+      { path: "pantry", lazy: loadPantryRoute },
       { path: "shopping-list", lazy: loadScreenPlaceholder },
       { path: "settings", lazy: loadSettingsPage },
       { path: "settings/kitchen-profile", lazy: loadOnboardingRoute },
       { path: "onboarding", lazy: loadOnboardingRoute },
-      { path: "dishes", lazy: loadScreenPlaceholder },
+      { path: "dishes", lazy: loadDishCatalogRoute },
       { path: "check-in/:plannedDishId", lazy: loadScreenPlaceholder },
       { path: "capture/review", lazy: loadScreenPlaceholder },
       { path: "*", lazy: loadNotFoundPage },

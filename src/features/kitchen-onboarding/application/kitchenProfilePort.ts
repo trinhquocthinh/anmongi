@@ -10,12 +10,10 @@ interface MemberPreferencesList {
   members: MemberPreferenceDto[];
 }
 
-export const KITCHEN_PROFILE_QUERY_KEY = ["kitchen", "profile"] as const;
 export const KITCHEN_MEMBER_PREFS_QUERY_KEY = [
   "kitchen",
   "member-preferences",
 ] as const;
-export const KITCHEN_DISHES_QUERY_KEY = ["kitchen", "dishes"] as const;
 
 export interface KitchenProfileApi {
   getProfile(signal?: AbortSignal): Promise<KitchenProfileResponse>;

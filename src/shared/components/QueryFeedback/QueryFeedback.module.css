@@ -1,0 +1,20 @@
+.skeletonList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kitchen-card-gap);
+  min-width: 0;
+}
+
+.skeletonCard {
+  height: 96px;
+  border-radius: var(--kitchen-radius-12);
+  background: var(--kitchen-color-surface-warm);
+}
+
+.alertRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kitchen-space-8);
+}

@@ -1,3 +1,4 @@
+import { readErrorCode } from "../../../shared/utils/errors/commandErrors";
 import { getErrorMessage } from "../../../shared/utils/errors/getErrorMessage";
 
 export interface OnboardingSaveError {
@@ -18,24 +19,6 @@ export const MEMBERS_CHANGED_ERROR: OnboardingSaveError = {
   target: "submit",
   message: "Thành viên trong nhà vừa thay đổi. Bạn kiểm tra lại rồi lưu nhé.",
 };
-
-// Gửi lại đúng mã lệnh cũ sẽ bị từ chối mãi, lượt sau phải sinh mã mới
-const REJECTED_COMMAND_ID_CODES = new Set([
-  "ERR_COMMAND_EXPIRED",
-  "ERR_COMMAND_ID_CONFLICT",
-  "ERR_VALIDATION",
-]);
-
-function readErrorCode(error: unknown): string | null {
-  if (
-    error instanceof Error &&
-    "code" in error &&
-    typeof (error as { code?: unknown }).code === "string"
-  ) {
-    return (error as { code: string }).code;
-  }
-  return null;
-}
 
 export function classifyMemberSaveError(
   memberId: string,
@@ -64,9 +47,4 @@ export function classifyProfileSaveError(error: unknown): OnboardingSaveError {
     return { target: "favorites", message };
   }
   return { target: "submit", message };
-}
-
-export function isCommandIdRejected(error: unknown): boolean {
-  const code = readErrorCode(error);
-  return code !== null && REJECTED_COMMAND_ID_CODES.has(code);
 }

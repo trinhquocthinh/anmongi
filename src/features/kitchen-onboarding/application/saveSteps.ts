@@ -8,36 +8,24 @@ import type {
 } from "@trinhquocthinh/contracts";
 import type { QueryClient } from "@tanstack/react-query";
 import type { RefObject } from "react";
+import { KITCHEN_DISHES_QUERY_KEY } from "../../../shared/constants/kitchenDishesQueryKey";
 import { KITCHEN_STATUS_QUERY_KEY } from "../../../shared/constants/kitchenStatusQueryKey";
+import { isCommandIdRejected } from "../../../shared/utils/errors/commandErrors";
 import { refreshKitchenStatus } from "../../../shared/utils/gate/refreshKitchenStatus";
-import { createUuidV7 } from "../../../shared/utils/ids/createUuidV7";
+import {
+  getOrCreateCommandId,
+  type PendingCommand,
+} from "../../../shared/utils/ids/pendingCommand";
 import {
   filterValidFavoriteDishIds,
   hasFavoriteDishesChanged,
   type OnboardingDraft,
 } from "../domain/onboardingDraft";
-import { KITCHEN_DISHES_QUERY_KEY } from "./kitchenProfilePort";
 import {
   classifyMemberSaveError,
   classifyProfileSaveError,
-  isCommandIdRejected,
   type OnboardingSaveError,
 } from "./saveErrors";
-
-export interface PendingCommand {
-  signature: string;
-  commandId: string;
-}
-
-function getOrCreateCommandId(
-  current: PendingCommand | undefined,
-  signature: string,
-): PendingCommand {
-  if (current && current.signature === signature) {
-    return current;
-  }
-  return { signature, commandId: createUuidV7() };
-}
 
 export async function saveChangedMembersSequential(params: {
   changedMembers: readonly MemberPreferenceDto[];

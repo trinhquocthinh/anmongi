@@ -3,6 +3,7 @@ import { render } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { OnboardingPage } from "../src/features/kitchen-onboarding/presentation/pages/OnboardingPage";
 import { createHttpClient } from "../src/shared/api/httpClient";
+import { KITCHEN_PROFILE_QUERY_KEY } from "../src/shared/constants/kitchenProfileQueryKey";
 
 export const TEST_MEMBER_1 = "11111111-1111-4111-8111-111111111111";
 export const TEST_MEMBER_2 = "22222222-2222-4222-8222-222222222222";
@@ -68,11 +69,18 @@ export function makeSavedProfileBody(
 
 export function renderOnboardingPage(
   fetchMock: typeof fetch,
-  options: { isReadOnly?: boolean; initialPath?: string } = {},
+  options: {
+    isReadOnly?: boolean;
+    initialPath?: string;
+    cachedProfile?: unknown;
+  } = {},
 ) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
+  if (options.cachedProfile) {
+    queryClient.setQueryData(KITCHEN_PROFILE_QUERY_KEY, options.cachedProfile);
+  }
   const request = createHttpClient({ fetch: fetchMock });
   const isReadOnly = options.isReadOnly ?? false;
   const router = createMemoryRouter(

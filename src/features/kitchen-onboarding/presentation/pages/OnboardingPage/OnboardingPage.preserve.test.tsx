@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   jsonRes,
+  makeSavedProfileBody,
   makeTestDish,
   makeTestMember,
   renderOnboardingPage,
@@ -66,6 +67,20 @@ function assertAllSelectionsKept(momCard: HTMLElement) {
 describe("OnboardingPage — giữ nguyên toàn bộ lựa chọn khi gặp 422 (mục 7)", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it("luôn tải hồ sơ mới khi mở, không dùng bản cũ màn Sổ món để lại", async () => {
+    const baseFetch = makeFetch(() => jsonRes(503, {}));
+    const fetchMock = vi.fn<typeof fetch>(async (input, init) =>
+      String(input) === "/api/v1/kitchen/profile"
+        ? jsonRes(200, makeSavedProfileBody("NORTH", 5))
+        : baseFetch(input, init),
+    );
+    renderOnboardingPage(fetchMock, {
+      cachedProfile: makeSavedProfileBody("SOUTH", 2),
+    });
+    expect(await screen.findByText("5 phần")).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Miền Bắc" })).toBeChecked();
   });
 
   it("giữ nguyên mọi lựa chọn và giữ nguyên URL K02 khi PUT profile trả 422", async () => {

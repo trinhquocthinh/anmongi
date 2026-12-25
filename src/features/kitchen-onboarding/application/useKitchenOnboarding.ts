@@ -16,10 +16,10 @@ import {
   toggleMemberPrepTag,
   type OnboardingDraft,
 } from "../domain/onboardingDraft";
+import { KITCHEN_DISHES_QUERY_KEY } from "../../../shared/constants/kitchenDishesQueryKey";
+import { KITCHEN_PROFILE_QUERY_KEY } from "../../../shared/constants/kitchenProfileQueryKey";
 import {
-  KITCHEN_DISHES_QUERY_KEY,
   KITCHEN_MEMBER_PREFS_QUERY_KEY,
-  KITCHEN_PROFILE_QUERY_KEY,
   type KitchenProfileApi,
 } from "./kitchenProfilePort";
 import { useSaveKitchenOnboarding } from "./useSaveKitchenOnboarding";
@@ -120,6 +120,8 @@ function useOnboardingQueries(api: KitchenProfileApi) {
     queryFn: ({ signal }) => api.getProfile(signal),
     staleTime: Infinity,
     gcTime: 0,
+    // Sổ món giữ hồ sơ trong bộ nhớ đệm lâu hơn, mở form bằng bản cũ sẽ ghi đè bản mới
+    refetchOnMount: "always",
   });
   const membersQuery = useQuery({
     queryKey: KITCHEN_MEMBER_PREFS_QUERY_KEY,
