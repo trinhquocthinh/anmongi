@@ -261,4 +261,27 @@ describe("createHttpClient", () => {
       request({ path: "/api/v1/kitchen/status", schema: identitySchema }),
     ).rejects.toBeInstanceOf(NetworkError);
   });
+
+  it("gộp headers tùy chọn nhưng không cho ghi đè Accept và Content-Type", async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(createJsonResponse(200, { ok: true }));
+    const request = createHttpClient({ fetch: fetchMock });
+    const cmdId = "01950000-0000-7000-8000-000000000001";
+    await request({
+      path: "/api/v1/kitchen/planned-dishes/1?expectedVersion=1",
+      method: "DELETE",
+      body: { ok: true },
+      headers: {
+        "x-client-command-id": cmdId,
+        accept: "text/plain",
+        "CONTENT-TYPE": "text/plain",
+      },
+      schema: identitySchema,
+    });
+    const sent = new Headers(fetchMock.mock.calls[0]?.[1]?.headers);
+    expect(sent.get("x-client-command-id")).toBe(cmdId);
+    expect(sent.get("accept")).toBe("application/json");
+    expect(sent.get("content-type")).toBe("application/json");
+  });
 });

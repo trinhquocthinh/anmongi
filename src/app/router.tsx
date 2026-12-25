@@ -27,6 +27,11 @@ async function loadDishCatalogRoute() {
   return { Component: DishCatalogRoute };
 }
 
+async function loadPlannedDishesRoute() {
+  const { PlannedDishesRoute } = await import("./pages/PlannedDishesRoute");
+  return { Component: PlannedDishesRoute };
+}
+
 async function loadNotFoundPage() {
   const { NotFoundPage } = await import("./pages/NotFoundPage");
   return { Component: NotFoundPage };
@@ -45,7 +50,7 @@ export const appRoutes: RouteObject[] = [
     children: [
       { index: true, element: <Navigate to="/today" replace /> },
       { path: "today", lazy: loadScreenPlaceholder },
-      { path: "planned-dishes", lazy: loadScreenPlaceholder },
+      { path: "planned-dishes", lazy: loadPlannedDishesRoute },
       { path: "pantry", lazy: loadPantryRoute },
       { path: "shopping-list", lazy: loadScreenPlaceholder },
       { path: "settings", lazy: loadSettingsPage },

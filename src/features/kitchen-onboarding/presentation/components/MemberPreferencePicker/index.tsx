@@ -8,7 +8,7 @@ import {
   COOK_METHOD_OPTIONS,
   PREP_TAG_OPTIONS,
 } from "../../../../../shared/constants/dishLabels";
-import { ALLERGY_DISCLAIMER_TEXT } from "../../../domain/onboardingLabels";
+import { ALLERGY_DISCLAIMER_TEXT } from "../../../../../shared/constants/allergyDisclaimer";
 import { CollapsibleChipGroup } from "../CollapsibleChipGroup";
 import styles from "../onboarding.module.css";
 
