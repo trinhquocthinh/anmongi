@@ -16,7 +16,6 @@ import {
   MEMBERS_CHANGED_ERROR,
   type OnboardingSaveError,
 } from "./saveErrors";
-import type { PendingCommand } from "../../../shared/utils/ids/pendingCommand";
 import {
   saveChangedMembersSequential,
   saveProfileAndRefresh,
@@ -73,27 +72,19 @@ export function useSaveKitchenOnboarding(
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<OnboardingSaveError | null>(null);
   const isSavingRef = useRef(false);
-  const pendingMemberCmdsRef = useRef(new Map<string, PendingCommand>());
-  const pendingProfileCmdRef = useRef<PendingCommand | undefined>(undefined);
   const { mutateMember, mutateProfile } = useOnboardingMutations(api);
 
-  const resetSaveState = () => {
-    setSaveError(null);
-    pendingMemberCmdsRef.current.clear();
-    pendingProfileCmdRef.current = undefined;
-  };
+  const resetSaveState = () => setSaveError(null);
 
   const runSave = async (params: SaveInput): Promise<boolean> => {
     const { draft, baseline } = params;
     if (!(await hasSameMembers(api, draft))) {
-      resetSaveState();
       onMembersChanged();
       setSaveError(MEMBERS_CHANGED_ERROR);
       return false;
     }
     const membersOk = await saveChangedMembersSequential({
       changedMembers: findChangedMembers(draft.members, baseline.members),
-      pendingCmds: pendingMemberCmdsRef.current,
       mutateMember,
       onMemberSaved,
       onError: setSaveError,
@@ -101,7 +92,6 @@ export function useSaveKitchenOnboarding(
     if (!membersOk) return false;
     return saveProfileAndRefresh({
       ...params,
-      pendingCmdRef: pendingProfileCmdRef,
       mutateProfile,
       onProfileSaved,
       onError: setSaveError,
