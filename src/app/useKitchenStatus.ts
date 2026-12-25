@@ -72,6 +72,21 @@ function useNotFoundRefresh(queryClient: QueryClient): void {
   }, [queryClient]);
 }
 
+function useClearKitchenCacheOnLeave(
+  queryClient: QueryClient,
+  isNotHouseholdMember: boolean,
+): void {
+  useEffect(() => {
+    if (!isNotHouseholdMember) {
+      return;
+    }
+    queryClient.removeQueries({
+      predicate: (item) =>
+        item.queryKey[0] === "kitchen" && item.queryKey[1] !== "status",
+    });
+  }, [isNotHouseholdMember, queryClient]);
+}
+
 // Lỗi đến sau (503, mất mạng) hoặc lượt tải lại sẽ đè lỗi 403 trong query,
 // nên phải nhớ việc mất quyền cho tới khi có lượt 200 mới.
 function useIsNotHouseholdMember(
@@ -135,6 +150,7 @@ export function useKitchenStatus(
     previousLevelRef.current = effectiveGateLevel;
   }, [effectiveGateLevel, query.data, query.dataUpdatedAt]);
 
+  useClearKitchenCacheOnLeave(queryClient, isNotHouseholdMember);
   useVisibilityRefresh(queryClient, lastUpdatedAtRef);
   useNotFoundRefresh(queryClient);
 

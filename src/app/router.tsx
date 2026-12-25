@@ -12,6 +12,11 @@ async function loadSettingsPage() {
   return { Component: SettingsPage };
 }
 
+async function loadOnboardingRoute() {
+  const { OnboardingRoute } = await import("./pages/OnboardingRoute");
+  return { Component: OnboardingRoute };
+}
+
 async function loadNotFoundPage() {
   const { NotFoundPage } = await import("./pages/NotFoundPage");
   return { Component: NotFoundPage };
@@ -34,8 +39,8 @@ export const appRoutes: RouteObject[] = [
       { path: "pantry", lazy: loadScreenPlaceholder },
       { path: "shopping-list", lazy: loadScreenPlaceholder },
       { path: "settings", lazy: loadSettingsPage },
-      { path: "settings/kitchen-profile", lazy: loadScreenPlaceholder },
-      { path: "onboarding", lazy: loadScreenPlaceholder },
+      { path: "settings/kitchen-profile", lazy: loadOnboardingRoute },
+      { path: "onboarding", lazy: loadOnboardingRoute },
       { path: "dishes", lazy: loadScreenPlaceholder },
       { path: "check-in/:plannedDishId", lazy: loadScreenPlaceholder },
       { path: "capture/review", lazy: loadScreenPlaceholder },

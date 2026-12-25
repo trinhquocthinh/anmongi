@@ -18,7 +18,7 @@ interface HttpRequestOptions {
 }
 
 /** `schema: null` dành cho lệnh không trả nội dung; còn lại bắt buộc có schema. */
-interface HttpRequestFn {
+export interface HttpRequestFn {
   <T>(options: HttpRequestOptions & { schema: SchemaParser<T> }): Promise<T>;
   (options: HttpRequestOptions & { schema: null }): Promise<void>;
 }
