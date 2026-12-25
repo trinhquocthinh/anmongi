@@ -16,12 +16,22 @@ jobs:
   # Tên job `verify` là cổng mà validate-source bên homelab-deploy kiểm
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: shellcheck scripts/*.sh
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+      - run: corepack enable
+      - name: Cài gói
+        env:
+          # Chỉ bước này thấy token (read:packages) để tải @trinhquocthinh/contracts
+          FAMIZI_PACKAGES_TOKEN: ${{ secrets.FAMIZI_PACKAGES_TOKEN }}
+        run: yarn install --immutable
+      - run: yarn verify
       # Cùng stage với builder của homelab-deploy
       - run: docker build --target runtime -t anmongi-web:ci .
       - run: ./scripts/check-image.sh anmongi-web:ci

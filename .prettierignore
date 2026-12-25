@@ -1,0 +1,9 @@
+.yarn/
+yarn.lock
+dist/
+coverage/
+test-results/
+public/
+nginx/
+.github/
+**/._*

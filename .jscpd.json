@@ -1,0 +1,16 @@
+{
+  "threshold": 3,
+  "minTokens": 50,
+  "reporters": ["console", "threshold"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/test-results/**",
+    ".yarn/**",
+    "yarn.lock",
+    "public/**",
+    "**/._*"
+  ],
+  "gitignore": true
+}

@@ -1,0 +1,26 @@
+# Phụ thuộc
+node_modules/
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+.pnp.*
+
+# Kết quả build và kiểm thử
+dist/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+*.log
+.eslintcache
+.vite/
+
+# Biến môi trường
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+._*
