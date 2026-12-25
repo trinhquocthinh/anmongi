@@ -1,4 +1,60 @@
 (function () {
+  function getUtf8ByteLength(str) {
+    return encodeURIComponent(str).replace(/%[0-9A-Fa-f]{2}/g, 'x').length;
+  }
+
+  function isSafePath(str) {
+    if (!str || str.charAt(0) !== '/') return false;
+    if (str.length > 1 && (str.charAt(1) === '/' || str.charAt(1) === '\\')) {
+      return false;
+    }
+    if (/[\x00-\x1f\x7f]/.test(str)) return false;
+    return true;
+  }
+
+  function resolveReturnTo(pathname, search) {
+    var raw = (pathname || '') + (search || '');
+    if (raw === '' || raw === '/') return '/today';
+    try {
+      var decoded = decodeURI(raw);
+      if (isSafePath(raw) && getUtf8ByteLength(raw) <= 700) return raw;
+      // Chữ có dấu phình gấp ba khi mã hóa %, nên thử bản đã giải mã trước khi bỏ.
+      // Máy chủ chỉ mã hóa lại khi có ký tự ngoài Latin-1; chỉ có "à", "ê" thì chữ sẽ hỏng.
+      if (
+        /[^\x00-\xff]/.test(decoded) &&
+        encodeURI(decoded) === raw &&
+        isSafePath(decoded) &&
+        getUtf8ByteLength(decoded) <= 700
+      ) {
+        return decoded;
+      }
+    } catch (e) {
+      return '/today';
+    }
+    return '/today';
+  }
+
+  function updateAuthLinks() {
+    var returnTo = resolveReturnTo(
+      window.location.pathname,
+      window.location.search
+    );
+    var encoded = encodeURIComponent(returnTo);
+    var links = document.querySelectorAll('a[href^="/api/auth/start?"]');
+    for (var i = 0; i < links.length; i++) {
+      var href = links[i].getAttribute('href') || '';
+      var match = /[?&]method=(google|managed)(?:&|$)/.exec(href);
+      if (match) {
+        links[i].setAttribute(
+          'href',
+          '/api/auth/start?method=' + match[1] + '&returnTo=' + encoded
+        );
+      }
+    }
+  }
+
+  updateAuthLinks();
+
   var slides = [
     {
       step: '01 / 04',

@@ -1,0 +1,26 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--kitchen-space-8);
+  width: 100%;
+}
+
+.button {
+  composes: actionButton from "../AppShell.module.css";
+  overflow-wrap: anywhere;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error {
+  margin: 0;
+  padding: var(--kitchen-space-8) var(--kitchen-space-12);
+  border-radius: var(--kitchen-radius-8);
+  background-color: var(--kitchen-color-danger-soft);
+  color: var(--kitchen-color-danger);
+  overflow-wrap: anywhere;
+}

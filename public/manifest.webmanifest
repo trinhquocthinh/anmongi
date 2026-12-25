@@ -1,0 +1,17 @@
+{
+  "name": "anmongi",
+  "short_name": "anmongi",
+  "lang": "vi",
+  "start_url": "/today",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAF8F5",
+  "theme_color": "#FAF8F5",
+  "icons": [
+    {
+      "src": "/welcome-assets/logo-anmongi.webp",
+      "sizes": "320x320",
+      "type": "image/webp"
+    }
+  ]
+}
