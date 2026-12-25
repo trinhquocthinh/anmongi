@@ -1,0 +1,50 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kitchen-space-16);
+  width: 100%;
+  min-width: 0;
+}
+
+.greeting {
+  margin: 0;
+  color: var(--kitchen-color-text-secondary);
+  overflow-wrap: anywhere;
+  font: var(--kitchen-font-body-weight) var(--kitchen-font-body-size) /
+    var(--kitchen-font-body-line) var(--kitchen-font-family);
+}
+
+.sectionHeading {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: var(--kitchen-font-heading-weight) var(--kitchen-font-heading-size) /
+    var(--kitchen-font-heading-line) var(--kitchen-font-family);
+}
+
+.dishName {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: var(--kitchen-font-title-weight) var(--kitchen-font-title-size) /
+    var(--kitchen-font-title-line) var(--kitchen-font-family);
+}
+
+.emptyCard {
+  gap: var(--kitchen-space-12);
+}
+
+.emptyText {
+  margin: 0;
+  color: var(--kitchen-color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.primaryLink {
+  align-self: flex-start;
+  text-decoration: none;
+}
+
+@media (min-width: 1280px) {
+  .page {
+    max-width: 640px;
+  }
+}

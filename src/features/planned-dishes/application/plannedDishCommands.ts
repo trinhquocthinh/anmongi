@@ -1,5 +1,6 @@
 import type { PlannedDishQueueDto } from "@trinhquocthinh/contracts";
 import type { QueryClient } from "@tanstack/react-query";
+import { DEFROST_REMINDER_QUERY_KEY } from "../../../shared/constants/defrostReminderQueryKey";
 import { KITCHEN_DISHES_QUERY_KEY } from "../../../shared/constants/kitchenDishesQueryKey";
 import { KITCHEN_STATUS_QUERY_KEY } from "../../../shared/constants/kitchenStatusQueryKey";
 import {
@@ -13,18 +14,17 @@ import {
   type ParsedPlannedDishConflict,
 } from "../domain/plannedDishConflict";
 import {
+  formatSwapSuccessStatus,
+  invalidateAfterSwap,
+} from "./marketSwapActions";
+import {
   PLANNED_DISHES_QUERY_KEY,
   SUGGESTIONS_QUERY_KEY_PREFIX,
   type PlannedDishesApi,
 } from "./plannedDishesPort";
 
 export type PlannedDishCommand =
-  | {
-      type: "add";
-      clientCommandId: string;
-      dishId: string;
-      dishName: string;
-    }
+  | { type: "add"; clientCommandId: string; dishId: string; dishName: string }
   | {
       type: "servings";
       clientCommandId: string;
@@ -49,6 +49,16 @@ export type PlannedDishCommand =
       dishName: string;
       expectedVersion: number;
       fallbackServings: number;
+    }
+  | {
+      type: "swap";
+      clientCommandId: string;
+      id: string;
+      dishName: string;
+      expectedVersion: number;
+      fallbackServings: number;
+      replacementDishId: string;
+      replacementDishName: string;
     };
 
 export interface PlannedDishConflictState {
@@ -57,7 +67,14 @@ export interface PlannedDishConflictState {
   fallbackServings: number;
   intendedAction:
     | { type: "servings"; id: string; dishName: string; servings: number }
-    | { type: "remove"; id: string; dishName: string };
+    | { type: "remove"; id: string; dishName: string }
+    | {
+        type: "swap";
+        id: string;
+        dishName: string;
+        replacementDishId: string;
+        replacementDishName: string;
+      };
 }
 
 export interface CommandErrorEffects {
@@ -81,12 +98,22 @@ export async function runPlannedDishCommand(
     await queryClient.cancelQueries({ queryKey: PLANNED_DISHES_QUERY_KEY });
     await queryClient.invalidateQueries({ queryKey: PLANNED_DISHES_QUERY_KEY });
     void queryClient.invalidateQueries({ queryKey: KITCHEN_STATUS_QUERY_KEY });
+    void queryClient.invalidateQueries({
+      queryKey: DEFROST_REMINDER_QUERY_KEY,
+    });
     return `Đã thêm ${cmd.dishName} vào Món sắp nấu`;
   }
-
+  if (cmd.type === "swap") {
+    await api.swapPlannedDish(cmd.id, {
+      clientCommandId: cmd.clientCommandId,
+      expectedVersion: cmd.expectedVersion,
+      replacementDishId: cmd.replacementDishId,
+    });
+    await invalidateAfterSwap(queryClient);
+    return formatSwapSuccessStatus(cmd.replacementDishName);
+  }
   let updatedQueue: PlannedDishQueueDto;
   let statusText: string;
-
   if (cmd.type === "servings") {
     updatedQueue = await api.patchPlannedDish(cmd.id, {
       clientCommandId: cmd.clientCommandId,
@@ -109,12 +136,12 @@ export async function runPlannedDishCommand(
     void queryClient.invalidateQueries({ queryKey: KITCHEN_STATUS_QUERY_KEY });
     statusText = `Đã gỡ ${cmd.dishName}`;
   }
-
   await queryClient.cancelQueries({ queryKey: PLANNED_DISHES_QUERY_KEY });
   queryClient.setQueryData<PlannedDishQueueDto>(
     PLANNED_DISHES_QUERY_KEY,
     updatedQueue,
   );
+  void queryClient.invalidateQueries({ queryKey: DEFROST_REMINDER_QUERY_KEY });
   return statusText;
 }
 
@@ -122,11 +149,15 @@ function buildConflictState(
   cmd: PlannedDishCommand,
   parsed: ParsedPlannedDishConflict,
 ): PlannedDishConflictState | null {
+  if (cmd.type === "add" || cmd.type === "reorder") return null;
+  const base = {
+    currentPlannedDish: parsed,
+    fallbackDishName: cmd.dishName,
+    fallbackServings: cmd.fallbackServings,
+  };
   if (cmd.type === "servings") {
     return {
-      currentPlannedDish: parsed,
-      fallbackDishName: cmd.dishName,
-      fallbackServings: cmd.fallbackServings,
+      ...base,
       intendedAction: {
         type: "servings",
         id: cmd.id,
@@ -135,15 +166,22 @@ function buildConflictState(
       },
     };
   }
-  if (cmd.type === "remove") {
+  if (cmd.type === "swap") {
     return {
-      currentPlannedDish: parsed,
-      fallbackDishName: cmd.dishName,
-      fallbackServings: cmd.fallbackServings,
-      intendedAction: { type: "remove", id: cmd.id, dishName: cmd.dishName },
+      ...base,
+      intendedAction: {
+        type: "swap",
+        id: cmd.id,
+        dishName: cmd.dishName,
+        replacementDishId: cmd.replacementDishId,
+        replacementDishName: cmd.replacementDishName,
+      },
     };
   }
-  return null;
+  return {
+    ...base,
+    intendedAction: { type: "remove", id: cmd.id, dishName: cmd.dishName },
+  };
 }
 
 export function buildRetryConflictCommand(
@@ -152,25 +190,25 @@ export function buildRetryConflictCommand(
 ): PlannedDishCommand {
   const { currentPlannedDish, intendedAction, fallbackServings } = conflict;
   const latestServings = currentPlannedDish.servings ?? fallbackServings;
-  if (intendedAction.type === "servings") {
-    return {
-      type: "servings",
-      clientCommandId,
-      id: intendedAction.id,
-      dishName: intendedAction.dishName,
-      expectedVersion: currentPlannedDish.version,
-      servings: intendedAction.servings,
-      fallbackServings: latestServings,
-    };
-  }
-  return {
-    type: "remove",
+  const common = {
     clientCommandId,
     id: intendedAction.id,
     dishName: intendedAction.dishName,
     expectedVersion: currentPlannedDish.version,
     fallbackServings: latestServings,
   };
+  if (intendedAction.type === "servings") {
+    return { type: "servings", ...common, servings: intendedAction.servings };
+  }
+  if (intendedAction.type === "swap") {
+    return {
+      type: "swap",
+      ...common,
+      replacementDishId: intendedAction.replacementDishId,
+      replacementDishName: intendedAction.replacementDishName,
+    };
+  }
+  return { type: "remove", ...common };
 }
 
 export async function handlePlannedDishError(
@@ -180,7 +218,8 @@ export async function handlePlannedDishError(
 ): Promise<CommandErrorEffects> {
   await queryClient.cancelQueries({ queryKey: PLANNED_DISHES_QUERY_KEY });
   void queryClient.invalidateQueries({ queryKey: PLANNED_DISHES_QUERY_KEY });
-
+  // Mất phản hồi vẫn có thể đã đổi hàng chờ, nên nhắc rã đông cũng phải tải lại
+  void queryClient.invalidateQueries({ queryKey: DEFROST_REMINDER_QUERY_KEY });
   const code = readErrorCode(error);
   const message = getErrorMessage(error);
   const empty: CommandErrorEffects = {
@@ -190,7 +229,6 @@ export async function handlePlannedDishError(
     servingsError: null,
     conflict: null,
   };
-
   if (code === "ERR_INVALID_SERVINGS" && cmd.type === "servings") {
     return { ...empty, servingsError: { dishId: cmd.id, message } };
   }

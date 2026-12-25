@@ -2,16 +2,13 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  jsonResponse,
+  todayEmptyResponse,
+} from "../../test/kitchenTodayTestHelpers";
 import { KITCHEN_STATUS_QUERY_KEY } from "../shared/constants/kitchenStatusQueryKey";
 import { createQueryClient } from "./queryClient";
 import { appRoutes } from "./router";
-
-function jsonResponse(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
-}
 
 function statusBody(
   overrides: Partial<{
@@ -48,6 +45,22 @@ function notMemberErrorResponse(): Response {
   });
 }
 
+function mockTodayAndStatus(
+  statusResponses: Array<() => Promise<Response> | Response>,
+) {
+  let statusCalls = 0;
+  vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+    const url = typeof input === "string" ? input : input.toString();
+    const today = todayEmptyResponse(url);
+    if (today) return today;
+    const handler =
+      statusResponses[Math.min(statusCalls, statusResponses.length - 1)]!;
+    statusCalls += 1;
+    return handler();
+  });
+  return { getStatusCalls: () => statusCalls };
+}
+
 function renderAppAt(initialEntries: string[]) {
   const queryClient = createQueryClient();
   queryClient.setDefaultOptions({
@@ -71,15 +84,15 @@ describe("AppShell: K01, S53, S91/S92 và title", () => {
   });
 
   it("hiện K01 khi lỗi ERR_NOT_HOUSEHOLD_MEMBER kể cả có cache cũ, không chuyển /onboarding, ẩn TabBar và giữ /settings", async () => {
-    const fetchSpy = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValueOnce(jsonResponse(200, statusBody()))
-      .mockResolvedValue(notMemberErrorResponse());
+    const { getStatusCalls } = mockTodayAndStatus([
+      () => jsonResponse(200, statusBody()),
+      () => notMemberErrorResponse(),
+    ]);
 
     const { router, queryClient } = renderAppAt(["/today"]);
 
     await waitFor(() => {
-      expect(fetchSpy).toHaveBeenCalledTimes(1);
+      expect(getStatusCalls()).toBe(1);
     });
 
     await act(async () => {
@@ -119,14 +132,13 @@ describe("AppShell: K01, S53, S91/S92 và title", () => {
   });
 
   it("giữ K01 và không hiện lại dữ liệu nhà cũ khi 503 đến sau 403, chỉ thoát K01 khi có lượt 200 mới", async () => {
-    const fetchSpy = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValueOnce(
+    const { getStatusCalls } = mockTodayAndStatus([
+      () =>
         jsonResponse(200, statusBody({ householdStatus: "DELETION_PENDING" })),
-      )
-      .mockResolvedValueOnce(notMemberErrorResponse())
-      .mockResolvedValueOnce(unavailableResponse())
-      .mockResolvedValueOnce(jsonResponse(200, statusBody()));
+      () => notMemberErrorResponse(),
+      () => unavailableResponse(),
+      () => jsonResponse(200, statusBody()),
+    ]);
     const { queryClient } = renderAppAt(["/today"]);
     const refetchStatus = () =>
       act(async () => {
@@ -141,7 +153,7 @@ describe("AppShell: K01, S53, S91/S92 và title", () => {
 
     await refetchStatus();
     await screen.findByRole("button", { name: "Thử lại" });
-    expect(fetchSpy).toHaveBeenCalledTimes(3);
+    expect(getStatusCalls()).toBe(3);
     expect(
       screen.getByRole("link", { name: "Tạo nhà mới" }),
     ).toBeInTheDocument();
@@ -158,9 +170,10 @@ describe("AppShell: K01, S53, S91/S92 và title", () => {
   });
 
   it("giữ K01 trong lúc tải lại khi chưa từng có dữ liệu nhà", async () => {
-    vi.spyOn(globalThis, "fetch")
-      .mockResolvedValueOnce(notMemberErrorResponse())
-      .mockReturnValue(new Promise<Response>(() => {}));
+    mockTodayAndStatus([
+      () => notMemberErrorResponse(),
+      () => new Promise<Response>(() => {}),
+    ]);
     const { queryClient } = renderAppAt(["/today"]);
 
     await screen.findByRole("link", { name: "Tạo nhà mới" });
@@ -179,7 +192,7 @@ describe("AppShell: K01, S53, S91/S92 và title", () => {
   });
 
   it("không hiện K01 khi gặp lỗi mạng hoặc 503 và giữ nội dung màn hình ở S91/S92", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(unavailableResponse());
+    mockTodayAndStatus([() => unavailableResponse()]);
 
     renderAppAt(["/today"]);
 
@@ -195,13 +208,17 @@ describe("AppShell: K01, S53, S91/S92 và title", () => {
     expect(
       screen.queryByRole("link", { name: "Tạo nhà mới" }),
     ).not.toBeInTheDocument();
-    expect(screen.getByText("Màn này đang được xây dựng.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Hôm nay bếp nhà chưa có việc gấp."),
+    ).toBeInTheDocument();
 
     act(() => window.dispatchEvent(new Event("offline")));
     expect(
       screen.getByText("Bạn đang mất kết nối. Dữ liệu trên máy vẫn được giữ."),
     ).toBeInTheDocument();
-    expect(screen.getByText("Màn này đang được xây dựng.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Hôm nay bếp nhà chưa có việc gấp."),
+    ).toBeInTheDocument();
   });
 
   it("hiện dải S53 ở đầu main khi householdStatus là DELETION_PENDING", async () => {

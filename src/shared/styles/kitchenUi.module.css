@@ -53,6 +53,27 @@
   cursor: pointer;
 }
 
+.primaryButton {
+  min-height: var(--kitchen-touch-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--kitchen-space-12) var(--kitchen-space-20);
+  border: 0;
+  border-radius: var(--kitchen-radius-pill);
+  background: var(--kitchen-color-brand);
+  color: var(--kitchen-color-surface);
+  font: var(--kitchen-font-label-weight) var(--kitchen-font-label-size) /
+    var(--kitchen-font-label-line) var(--kitchen-font-family);
+  cursor: pointer;
+}
+
+.primaryButton:disabled,
+.primaryButton[aria-disabled="true"] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .chip {
   position: relative;
   min-height: var(--kitchen-touch-min);

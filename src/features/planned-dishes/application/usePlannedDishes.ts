@@ -91,6 +91,21 @@ function useCommandRunner(api: PlannedDishesApi) {
         ? execute(retryCommandRef.current)
         : Promise.resolve(false),
     dismissConflict: () => setFeedback((prev) => ({ ...prev, conflict: null })),
+    reportStatus: (text: string) => {
+      retryCommandRef.current = null;
+      setFeedback((prev) => ({
+        ...INITIAL_FEEDBACK,
+        status: { id: (prev.status?.id ?? 0) + 1, text },
+      }));
+    },
+    reportBannerError: (message: string) => {
+      retryCommandRef.current = null;
+      setFeedback({ ...INITIAL_FEEDBACK, bannerError: message });
+    },
+    reportConflict: (conflict: PlannedDishConflictState) => {
+      retryCommandRef.current = null;
+      setFeedback({ ...INITIAL_FEEDBACK, conflict });
+    },
   };
 }
 
@@ -168,6 +183,9 @@ export function usePlannedDishes(api: PlannedDishesApi) {
     isQueueFull: queue !== null && queue.items.length >= MAX_PLANNED_DISHES,
     ...runner.feedback,
     dismissConflict: runner.dismissConflict,
+    reportStatus: runner.reportStatus,
+    reportBannerError: runner.reportBannerError,
+    reportConflict: runner.reportConflict,
     retryLastCommand: runner.retryLastCommand,
     ...buildQueueActions(queue, runner),
   };

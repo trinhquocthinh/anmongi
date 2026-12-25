@@ -1,0 +1,96 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kitchen-space-12);
+  min-width: 0;
+}
+
+.keepNotice {
+  padding: var(--kitchen-space-12);
+  border-radius: var(--kitchen-radius-8);
+  background: var(--kitchen-color-info-soft);
+  color: var(--kitchen-color-info);
+}
+
+.pinnedDisclaimer {
+  position: sticky;
+  top: calc(-1 * var(--kitchen-space-16));
+  z-index: 2;
+  margin: 0 calc(-1 * var(--kitchen-space-16));
+  padding: var(--kitchen-space-8) var(--kitchen-space-16);
+  background: var(--kitchen-color-surface);
+  border-bottom: var(--kitchen-border-1) solid
+    var(--kitchen-color-border-subtle);
+  color: var(--kitchen-color-text-secondary);
+}
+
+.candidateList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kitchen-card-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.candidateCard {
+  position: relative;
+  min-height: var(--kitchen-touch-min);
+  cursor: pointer;
+}
+
+.candidateCard:focus-within {
+  box-shadow: var(--kitchen-focus-ring);
+}
+
+.candidateTrigger {
+  all: unset;
+  display: block;
+  width: 100%;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-weight: var(--kitchen-font-heading-weight);
+  color: var(--kitchen-color-text-primary);
+  cursor: pointer;
+}
+
+.candidateTrigger::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.candidateTrigger[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.candidateSelected {
+  border: var(--kitchen-border-2) solid var(--kitchen-color-brand);
+  background: var(--kitchen-color-brand-soft);
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kitchen-space-8);
+}
+
+.pinnedFooter {
+  position: sticky;
+  bottom: calc(-1 * (var(--kitchen-space-24) + env(safe-area-inset-bottom)));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--kitchen-space-8);
+  margin: 0 calc(-1 * var(--kitchen-space-16))
+    calc(-1 * (var(--kitchen-space-24) + env(safe-area-inset-bottom)));
+  padding: var(--kitchen-space-12) var(--kitchen-space-16)
+    calc(var(--kitchen-space-12) + env(safe-area-inset-bottom));
+  background: var(--kitchen-color-surface);
+  border-top: var(--kitchen-border-1) solid var(--kitchen-color-border-subtle);
+}
+
+.fullWidthPrimary {
+  width: 100%;
+}

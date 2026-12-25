@@ -1,5 +1,6 @@
 import {
   addPlannedDishRequestSchema,
+  marketIngredientGroupSchema,
   patchPlannedDishRequestSchema,
   plannedDishDtoSchema,
   plannedDishQueueSchema,
@@ -7,12 +8,51 @@ import {
   removePlannedDishQuerySchema,
   reorderPlannedDishesRequestSchema,
   suggestionResponseSchema,
+  swapCandidatesQuerySchema,
+  swapCandidatesResponseSchema,
+  swapPlannedDishRequestSchema,
+  swapPlannedDishResponseSchema,
 } from "@trinhquocthinh/contracts";
 import type { HttpRequestFn } from "../../../shared/api/httpClient";
 import type { PlannedDishesApi } from "../application/plannedDishesPort";
 
 function signalOption(signal?: AbortSignal): { signal?: AbortSignal } {
   return signal !== undefined ? { signal } : {};
+}
+
+function createSwapApi(
+  request: HttpRequestFn,
+): Pick<PlannedDishesApi, "getSwapCandidates" | "swapPlannedDish"> {
+  return {
+    getSwapCandidates: (
+      id,
+      { marketGroup, ingredientId, includeDisliked },
+      signal,
+    ) => {
+      const search = new URLSearchParams();
+      if (marketGroup) {
+        search.set(
+          "marketGroup",
+          marketIngredientGroupSchema.parse(marketGroup),
+        );
+      }
+      if (ingredientId) search.set("ingredientId", ingredientId);
+      search.set("includeDisliked", String(includeDisliked));
+      swapCandidatesQuerySchema.parse(Object.fromEntries(search.entries()));
+      return request({
+        path: `/api/v1/kitchen/planned-dishes/${encodeURIComponent(id)}/swap-candidates?${search.toString()}`,
+        schema: swapCandidatesResponseSchema,
+        ...signalOption(signal),
+      });
+    },
+    swapPlannedDish: (id, body) =>
+      request({
+        path: `/api/v1/kitchen/planned-dishes/${encodeURIComponent(id)}/swap`,
+        method: "POST",
+        body: swapPlannedDishRequestSchema.parse(body),
+        schema: swapPlannedDishResponseSchema,
+      }),
+  };
 }
 
 export function createPlannedDishesApi(
@@ -70,5 +110,6 @@ export function createPlannedDishesApi(
         ...signalOption(signal),
       });
     },
+    ...createSwapApi(request),
   };
 }

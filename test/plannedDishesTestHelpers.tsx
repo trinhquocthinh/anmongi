@@ -3,9 +3,12 @@ import type {
   PlannedDishQueueDto,
   SuggestionItemDto,
   SuggestionResponse,
+  SwapCandidatesResponse,
+  SwapPlannedDishResponse,
 } from "@trinhquocthinh/contracts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import type userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { PlannedDishesPage } from "../src/features/planned-dishes/presentation/pages/PlannedDishesPage";
 import { createHttpClient } from "../src/shared/api/httpClient";
@@ -86,6 +89,47 @@ export function makeSuggestionResponse(
   };
 }
 
+export function makeSwapCandidates(
+  overrides: Partial<SwapCandidatesResponse> = {},
+): SwapCandidatesResponse {
+  return {
+    items: [
+      makeSuggestionItem({
+        dish: makeDish({ id: "dish_seed_ca_chien", name: "Cá chiên giòn" }),
+      }),
+      makeSuggestionItem({
+        dish: makeDish({ id: "dish_seed_thit_kho", name: "Thịt kho trứng" }),
+      }),
+    ],
+    hiddenDislikedCount: 0,
+    ...overrides,
+  };
+}
+
+export function makeSwapResponse(
+  replacementName = "Cá chiên giòn",
+  replacementDishId = "dish_seed_ca_chien",
+): SwapPlannedDishResponse {
+  return {
+    swappedOut: makePlannedDish({
+      id: PLANNED_ID_1,
+      status: "SWAPPED",
+      sortOrder: null,
+    }),
+    replacement: makePlannedDish({
+      id: PLANNED_ID_2,
+      dishId: replacementDishId,
+      dishSnapshot: {
+        name: replacementName,
+        role: "MAIN",
+        mainIngredients: [],
+        subIngredients: [],
+      },
+    }),
+    openDefrostReminder: null,
+  };
+}
+
 export function makeSevenPlannedDishes(): PlannedDishDto[] {
   return Array.from({ length: 7 }, (_, i) =>
     makePlannedDish({
@@ -120,7 +164,10 @@ export function makeRect(top: number, height = 60): DOMRect {
 
 export function renderPlannedDishesPage(
   fetchMock: typeof fetch,
-  { isReadOnly = false }: { isReadOnly?: boolean } = {},
+  {
+    isReadOnly = false,
+    staleTime,
+  }: { isReadOnly?: boolean; staleTime?: number } = {},
 ) {
   const client = createHttpClient({ fetch: fetchMock });
   const router = createMemoryRouter(
@@ -134,7 +181,12 @@ export function renderPlannedDishesPage(
     { initialEntries: ["/planned-dishes"] },
   );
   const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
+    defaultOptions: {
+      queries: {
+        retry: false,
+        ...(staleTime !== undefined ? { staleTime } : {}),
+      },
+    },
   });
   render(
     <QueryClientProvider client={queryClient}>
@@ -142,4 +194,49 @@ export function renderPlannedDishesPage(
     </QueryClientProvider>,
   );
   return { router, queryClient };
+}
+
+export async function openSwapAndPickDish(
+  user: ReturnType<typeof userEvent.setup>,
+  targetName = "Cá kho tộ",
+  candidateRe: string | RegExp = "Cá chiên giòn",
+) {
+  await user.click(
+    await screen.findByRole("button", { name: `Đổi món ${targetName}` }),
+  );
+  const dialog = await screen.findByRole("dialog");
+  await user.click(
+    await within(dialog).findByRole("button", { name: candidateRe }),
+  );
+  return dialog;
+}
+
+export function createSwapFetchMock(handlers: {
+  onQueue?: () => Promise<Response> | Response;
+  onCandidates?: (url: string) => Promise<Response> | Response;
+  onSwap?: (body: Record<string, unknown>) => Promise<Response> | Response;
+}): typeof fetch {
+  const defaultQueue = makeQueue({
+    items: [makePlannedDish({ id: PLANNED_ID_1 })],
+  });
+  return async (input, init) => {
+    const url = typeof input === "string" ? input : input.toString();
+    if (url.includes("/swap-candidates")) {
+      return handlers.onCandidates
+        ? handlers.onCandidates(url)
+        : jsonResponse(200, makeSwapCandidates());
+    }
+    if (url.endsWith("/swap") && init?.method === "POST") {
+      const body = JSON.parse(String(init.body)) as Record<string, unknown>;
+      return handlers.onSwap
+        ? handlers.onSwap(body)
+        : jsonResponse(200, makeSwapResponse());
+    }
+    if (url.startsWith("/api/v1/kitchen/planned-dishes")) {
+      return handlers.onQueue
+        ? handlers.onQueue()
+        : jsonResponse(200, defaultQueue);
+    }
+    return jsonResponse(200, makeSuggestionResponse());
+  };
 }

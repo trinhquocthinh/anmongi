@@ -12,6 +12,7 @@ import {
 } from "../../../domain/suggestionMeta";
 import styles from "../../components/plannedDishes.module.css";
 import { SuggestionCard } from "../../components/SuggestionCard";
+import { DislikedToggle } from "../../components/SuggestionDetails";
 
 interface SuggestionsSectionProps {
   role: SuggestionRoleFilter;
@@ -64,38 +65,6 @@ function RoleFilterGroup({
         );
       })}
     </div>
-  );
-}
-
-function DislikedToggle({
-  includeDisliked,
-  hiddenDislikedCount,
-  onToggle,
-}: {
-  includeDisliked: boolean;
-  hiddenDislikedCount: number;
-  onToggle: (next: boolean) => void;
-}) {
-  if (includeDisliked) {
-    return (
-      <button
-        type="button"
-        className={ui.secondaryControl}
-        onClick={() => onToggle(false)}
-      >
-        Ẩn món có người không ăn
-      </button>
-    );
-  }
-  if (hiddenDislikedCount <= 0) return null;
-  return (
-    <button
-      type="button"
-      className={ui.secondaryControl}
-      onClick={() => onToggle(true)}
-    >
-      {`Hiện thêm ${hiddenDislikedCount} món có người không ăn`}
-    </button>
   );
 }
 
@@ -176,6 +145,7 @@ export function SuggestionsSection(props: SuggestionsSectionProps) {
         <DislikedToggle
           includeDisliked={props.includeDisliked}
           hiddenDislikedCount={props.hiddenDislikedCount}
+          showLabel={`Hiện thêm ${props.hiddenDislikedCount} món có người không ăn`}
           onToggle={props.onToggleDisliked}
         />
       ) : null}

@@ -8,17 +8,15 @@ import {
   useOutletContext,
 } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  jsonResponse,
+  makeErrorJson,
+  todayEmptyResponse,
+} from "../../test/kitchenTodayTestHelpers";
 import { appHttpClient } from "./apiClient";
 import { AppShell } from "./AppShell";
 import { createQueryClient } from "./queryClient";
 import { appRoutes } from "./router";
-
-function jsonResponse(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
-}
 
 function statusBody(hasKitchenProfile = true) {
   return {
@@ -61,15 +59,16 @@ describe("Router và AppShell", () => {
   });
 
   it("chuyển hướng / sang /today, giữ đúng một h1, một main, link bỏ qua và đặt document.title", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      jsonResponse(200, statusBody(true)),
-    );
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      const url = typeof input === "string" ? input : input.toString();
+      return todayEmptyResponse(url) ?? jsonResponse(200, statusBody(true));
+    });
     const { router } = renderAppAt(["/"]);
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe("/today");
       expect(
-        screen.getByText("Màn này đang được xây dựng."),
+        screen.getByText("Hôm nay bếp nhà chưa có việc gấp."),
       ).toBeInTheDocument();
     });
 
@@ -204,13 +203,11 @@ describe("Router và AppShell", () => {
       }
       pingCount += 1;
       if (pingCount === 1) {
-        return jsonResponse(401, {
-          error: {
-            code: "ERR_UNAUTHENTICATED",
-            message: "Bạn cần đăng nhập lại.",
-            requestId: "12345678-1234-4123-8123-123456789012",
-          },
-        });
+        return makeErrorJson(
+          401,
+          "ERR_UNAUTHENTICATED",
+          "Bạn cần đăng nhập lại.",
+        );
       }
       return jsonResponse(200, { ok: true });
     });
@@ -250,16 +247,19 @@ describe("Router và AppShell", () => {
   });
 
   it("hiện thông báo 503 kèm nút Thử lại khi máy chủ bảo trì", async () => {
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      jsonResponse(503, {
-        error: {
-          code: "ERR_UNAVAILABLE",
-          message:
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async (input) => {
+        const url = typeof input === "string" ? input : input.toString();
+        return (
+          todayEmptyResponse(url) ??
+          makeErrorJson(
+            503,
+            "ERR_UNAVAILABLE",
             "famizi đang bảo trì. Dữ liệu bạn ghi vẫn được giữ trên máy.",
-          requestId: "12345678-1234-4123-8123-123456789012",
-        },
-      }),
-    );
+          )
+        );
+      });
 
     renderAppAt(["/today"], true);
     const user = userEvent.setup();
