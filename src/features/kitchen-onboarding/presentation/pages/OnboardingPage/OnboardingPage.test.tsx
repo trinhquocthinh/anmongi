@@ -98,7 +98,7 @@ describe("OnboardingPage (K02)", () => {
     expect("favoriteDishIds" in (putCalls[0]?.body ?? {})).toBe(false);
   });
 
-  it("PUT tuần tự thành viên đổi trước rồi profile sau, dùng lại clientCommandId khi lỗi và không gửi lại thành viên đã lưu", async () => {
+  it("PUT tuần tự thành viên đổi trước rồi profile sau, đổi clientCommandId khi thử lại và không gửi lại thành viên đã lưu", async () => {
     const calls: Array<{ url: string; body: Record<string, unknown> }> = [];
     let member2FailOnce = true;
 
@@ -169,7 +169,7 @@ describe("OnboardingPage (K02)", () => {
       `/api/v1/kitchen/member-preferences/${TEST_MEMBER_2}`,
       "/api/v1/kitchen/profile",
     ]);
-    expect(calls[2]?.body.clientCommandId).toBe(firstMember2CmdId);
+    expect(calls[2]?.body.clientCommandId).not.toBe(firstMember2CmdId);
     expect(calls[3]?.body.favoriteDishIds).toEqual(["dish_seed_thit_kho"]);
   });
 

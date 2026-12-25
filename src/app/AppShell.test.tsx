@@ -50,6 +50,9 @@ describe("Router và AppShell", () => {
   afterEach(() => {
     vi.restoreAllMocks();
     localStorage.clear();
+    // onlineManager của TanStack Query giữ trạng thái giữa các test; còn offline
+    // thì mọi truy vấn của test sau bị treo.
+    act(() => window.dispatchEvent(new Event("online")));
     document.documentElement.removeAttribute("data-text-size");
     Object.defineProperty(window.navigator, "onLine", {
       configurable: true,
@@ -192,6 +195,7 @@ describe("Router và AppShell", () => {
   });
 
   it("hiện dải mất mạng, dải 401 chỉ encode pathname và ẩn dải 401 khi gọi thành công sau đó", async () => {
+    const offlineText = "Bạn đang mất kết nối. Dữ liệu trên máy vẫn được giữ.";
     let pingCount = 0;
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = typeof input === "string" ? input : input.toString();
@@ -216,19 +220,16 @@ describe("Router và AppShell", () => {
       expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
         "Đi chợ",
       );
+      // Truy vấn trạng thái chạy trong effect: đã gọi fetch nghĩa là AppShell
+      // đã gắn listener online/offline.
+      expect(globalThis.fetch).toHaveBeenCalled();
     });
 
     act(() => window.dispatchEvent(new Event("offline")));
-    expect(
-      screen.getByText("Bạn đang mất kết nối. Dữ liệu trên máy vẫn được giữ."),
-    ).toBeInTheDocument();
+    expect(screen.getByText(offlineText)).toBeInTheDocument();
 
     act(() => window.dispatchEvent(new Event("online")));
-    expect(
-      screen.queryByText(
-        "Bạn đang mất kết nối. Dữ liệu trên máy vẫn được giữ.",
-      ),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByText(offlineText)).not.toBeInTheDocument();
 
     await act(async () => {
       await Promise.allSettled([

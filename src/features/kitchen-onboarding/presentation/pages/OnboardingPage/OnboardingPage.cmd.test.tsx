@@ -80,52 +80,76 @@ describe("OnboardingPage — review vòng 1 (mục 4-5)", () => {
     expect(profileBodies[1]?.favoriteDishIds).toEqual(["dish_seed_a"]);
   });
 
-  it("5. clientCommandId đổi mới khi cùng tập lựa chọn nhưng khác thứ tự, giữ nguyên khi y hệt sau lỗi mạng", async () => {
-    const memberCmdIds: string[] = [];
-    let attempt = 0;
-    const mom = makeTestMember(TEST_MEMBER_1, "Mẹ");
+  it.each([
+    ["hồ sơ bếp", "/api/v1/kitchen/profile"],
+    [
+      "sở thích thành viên",
+      `/api/v1/kitchen/member-preferences/${TEST_MEMBER_1}`,
+    ],
+  ])(
+    "5. lưu lại sau khi mất phản hồi vẫn ghi đè %s mà thiết bị khác vừa đổi",
+    async (_label, targetUrl) => {
+      const mom = makeTestMember(TEST_MEMBER_1, "Mẹ");
+      const processed = new Map<string, unknown>();
+      const stored = new Map<string, unknown>();
+      let targetPuts = 0;
 
-    const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
-      const url = typeof input === "string" ? input : input.toString();
-      if (init?.method === "PUT" && url.endsWith(TEST_MEMBER_1)) {
-        const body = JSON.parse(String(init.body)) as Record<string, unknown>;
-        memberCmdIds.push(String(body.clientCommandId));
-        attempt += 1;
-        if (attempt <= 2) throw new TypeError("Failed to fetch");
-        return jsonRes(200, { ...mom, prepTags: body.prepTags });
-      }
-      if (init?.method === "PUT") return jsonRes(200, makeSavedProfileBody());
-      if (url === "/api/v1/kitchen/profile")
-        return jsonRes(200, { profile: null, favoriteDishIds: [] });
-      if (url === "/api/v1/kitchen/member-preferences")
-        return jsonRes(200, { members: [mom] });
-      return jsonRes(200, {
-        catalogVersion: "v1",
-        mainSeedCount: 0,
-        dishes: [],
-        ingredients: [],
+      const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+        const url = typeof input === "string" ? input : input.toString();
+        if (init?.method === "PUT") {
+          const { clientCommandId, ...content } = JSON.parse(
+            String(init.body),
+          ) as Record<string, unknown>;
+          const commandId = String(clientCommandId);
+          // Như backend: mã đã xử lý thì phát lại phản hồi, không ghi
+          if (!processed.has(commandId)) {
+            stored.set(url, content);
+            processed.set(
+              commandId,
+              url.endsWith(TEST_MEMBER_1)
+                ? { ...mom, ...content }
+                : makeSavedProfileBody(
+                    String(content.region),
+                    Number(content.defaultServings),
+                  ),
+            );
+          }
+          if (url === targetUrl) {
+            targetPuts += 1;
+            if (targetPuts === 1) throw new TypeError("Failed to fetch");
+          }
+          return jsonRes(200, processed.get(commandId));
+        }
+        if (url === "/api/v1/kitchen/profile")
+          return jsonRes(200, { profile: null, favoriteDishIds: [] });
+        if (url === "/api/v1/kitchen/member-preferences")
+          return jsonRes(200, { members: [mom] });
+        return jsonRes(200, {
+          catalogVersion: "v1",
+          mainSeedCount: 0,
+          dishes: [],
+          ingredients: [],
+        });
       });
-    });
 
-    renderOnboardingPage(fetchMock);
-    const user = userEvent.setup();
-    const soft = await screen.findByRole("button", { name: /Mềm/ });
-    const mild = screen.getByRole("button", { name: /Nhạt/ });
-    const save = screen.getByRole("button", { name: "Lưu & Xem gợi ý món" });
+      const { router } = renderOnboardingPage(fetchMock);
+      const user = userEvent.setup();
+      await user.click(await screen.findByRole("button", { name: /Mềm/ }));
+      await user.click(screen.getByRole("radio", { name: "Miền Bắc" }));
+      const save = screen.getByRole("button", { name: "Lưu & Xem gợi ý món" });
+      await user.click(save);
+      await screen.findByRole("alert");
 
-    await user.click(soft);
-    await user.click(mild);
-    await user.click(save);
-    await screen.findByRole("alert");
+      const wanted = stored.get(targetUrl);
+      expect(wanted).toBeDefined();
+      stored.set(targetUrl, "thiết bị khác ghi");
 
-    await user.click(save);
-    await screen.findByRole("alert");
-    expect(memberCmdIds[1]).toBe(memberCmdIds[0]);
-
-    await user.click(soft);
-    await user.click(soft);
-    await user.click(save);
-    await waitFor(() => expect(memberCmdIds).toHaveLength(3));
-    expect(memberCmdIds[2]).not.toBe(memberCmdIds[1]);
-  });
+      await user.click(save);
+      await waitFor(() =>
+        expect(router.state.location.pathname).toBe("/planned-dishes"),
+      );
+      expect(targetPuts).toBe(2);
+      expect(stored.get(targetUrl)).toEqual(wanted);
+    },
+  );
 });

@@ -7,15 +7,10 @@ import type {
   UpsertKitchenProfileInput,
 } from "@trinhquocthinh/contracts";
 import type { QueryClient } from "@tanstack/react-query";
-import type { RefObject } from "react";
 import { KITCHEN_DISHES_QUERY_KEY } from "../../../shared/constants/kitchenDishesQueryKey";
 import { KITCHEN_STATUS_QUERY_KEY } from "../../../shared/constants/kitchenStatusQueryKey";
-import { isCommandIdRejected } from "../../../shared/utils/errors/commandErrors";
 import { refreshKitchenStatus } from "../../../shared/utils/gate/refreshKitchenStatus";
-import {
-  getOrCreateCommandId,
-  type PendingCommand,
-} from "../../../shared/utils/ids/pendingCommand";
+import { createUuidV7 } from "../../../shared/utils/ids/createUuidV7";
 import {
   filterValidFavoriteDishIds,
   hasFavoriteDishesChanged,
@@ -27,9 +22,10 @@ import {
   type OnboardingSaveError,
 } from "./saveErrors";
 
+// Mỗi lượt lưu dùng mã mới: hai lệnh PUT ghi thay toàn bộ nên gửi lại vô hại,
+// còn gửi lại mã cũ thì máy chủ chỉ phát lại phản hồi, không ghi.
 export async function saveChangedMembersSequential(params: {
   changedMembers: readonly MemberPreferenceDto[];
-  pendingCmds: Map<string, PendingCommand>;
   mutateMember: (args: {
     memberId: string;
     body: PutMemberPreferenceInput;
@@ -44,22 +40,13 @@ export async function saveChangedMembersSequential(params: {
       likedCookMethods: member.likedCookMethods,
       dislikedIngredientIds: member.dislikedIngredientIds,
     };
-    const cmd = getOrCreateCommandId(
-      params.pendingCmds.get(member.memberId),
-      JSON.stringify(payload),
-    );
-    params.pendingCmds.set(member.memberId, cmd);
     try {
       const saved = await params.mutateMember({
         memberId: member.memberId,
-        body: { clientCommandId: cmd.commandId, ...payload },
+        body: { clientCommandId: createUuidV7(), ...payload },
       });
-      params.pendingCmds.delete(member.memberId);
       params.onMemberSaved(saved);
     } catch (error) {
-      if (isCommandIdRejected(error)) {
-        params.pendingCmds.delete(member.memberId);
-      }
       params.onError(classifyMemberSaveError(member.memberId, error));
       return false;
     }
@@ -89,7 +76,6 @@ export async function saveProfileAndRefresh(params: {
   draft: OnboardingDraft;
   baseline: OnboardingDraft;
   dishes: readonly DishDto[];
-  pendingCmdRef: RefObject<PendingCommand | undefined>;
   mutateProfile: (
     body: UpsertKitchenProfileInput,
   ) => Promise<KitchenProfileResponse>;
@@ -104,32 +90,19 @@ export async function saveProfileAndRefresh(params: {
   const validFavoriteIds = favoritesChanged
     ? filterValidFavoriteDishIds(params.draft.favoriteDishIds, params.dishes)
     : undefined;
-  const payload = {
+  const body: UpsertKitchenProfileInput = {
+    clientCommandId: createUuidV7(),
     region: params.draft.region,
     defaultServings: params.draft.defaultServings,
     ...(validFavoriteIds !== undefined
       ? { favoriteDishIds: validFavoriteIds }
       : {}),
   };
-  const cmd = getOrCreateCommandId(
-    params.pendingCmdRef.current,
-    JSON.stringify(payload),
-  );
-  params.pendingCmdRef.current = cmd;
-
-  const body: UpsertKitchenProfileInput = {
-    clientCommandId: cmd.commandId,
-    ...payload,
-  };
 
   try {
     const saved = await params.mutateProfile(body);
-    params.pendingCmdRef.current = undefined;
     params.onProfileSaved(params.draft, saved.favoriteDishIds);
   } catch (error) {
-    if (isCommandIdRejected(error)) {
-      params.pendingCmdRef.current = undefined;
-    }
     const classified = classifyProfileSaveError(error);
     if (classified.target === "favorites") {
       void params.queryClient.invalidateQueries({
