@@ -180,7 +180,7 @@ describe("Router và AppShell", () => {
       expect(router.state.location.pathname).toBe("/onboarding");
     });
     expect(router.state.location.search).toBe("");
-    expect(screen.getByTestId("from")).toHaveTextContent(
+    expect(await screen.findByTestId("from")).toHaveTextContent(
       "/shopping-list?prefillText=ca+chua",
     );
     expect(screen.getByTestId("gate")).toHaveTextContent("0");
