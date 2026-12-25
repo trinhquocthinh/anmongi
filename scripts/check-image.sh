@@ -65,6 +65,12 @@ for method in google managed; do
     grep -qF "href=\"/api/auth/start?method=$method&amp;returnTo=%2Ftoday\"" "$TMP/body_"
 done
 check "trang chào không còn nút mở màn chọn" lacks '/api/auth/start?returnTo=' "$TMP/body_"
+# Kênh nội bộ chỉ có ở backend; web tĩnh không được trả trang chào thay cho 404 (TC-138).
+for method in GET POST; do
+  for path in /internal/ /internal/procurement/availability/x /internal/procurement/capture-commands; do
+    check "$method $path trả 404" test "$(curl -sS --max-time 5 -X "$method" -o /dev/null -w '%{http_code}' "$BASE$path")" = 404
+  done
+done
 check "robots.txt cho phép đọc" grep -qx 'Allow: /' "$TMP/body_robots_txt"
 check "probe của SIT chạy được" docker exec "$CID" wget -q -O /dev/null http://127.0.0.1:8080/
 
