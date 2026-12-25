@@ -8,6 +8,7 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ApiError } from "../shared/api/ApiError";
 import { appHttpClient, subscribeHttpClientEvents } from "./apiClient";
 import { FE_BUILT_LEVEL } from "../shared/constants/feBuiltLevel";
 import { KITCHEN_STATUS_QUERY_KEY } from "../shared/constants/kitchenStatusQueryKey";
@@ -24,6 +25,7 @@ interface UseKitchenStatusOptions {
 
 export interface UseKitchenStatusResult {
   status: KitchenStatusDto | undefined;
+  isNotHouseholdMember: boolean;
   effectiveGateLevel: number;
   gateDowngradeMessage: string | null;
   error: unknown;
@@ -70,6 +72,24 @@ function useNotFoundRefresh(queryClient: QueryClient): void {
   }, [queryClient]);
 }
 
+// Lỗi đến sau (503, mất mạng) hoặc lượt tải lại sẽ đè lỗi 403 trong query,
+// nên phải nhớ việc mất quyền cho tới khi có lượt 200 mới.
+function useIsNotHouseholdMember(
+  error: unknown,
+  dataUpdatedAt: number,
+): boolean {
+  const [deniedDataUpdatedAt, setDeniedDataUpdatedAt] = useState<number | null>(
+    null,
+  );
+  const isDeniedNow =
+    error instanceof ApiError && error.code === "ERR_NOT_HOUSEHOLD_MEMBER";
+
+  if (isDeniedNow && deniedDataUpdatedAt !== dataUpdatedAt) {
+    setDeniedDataUpdatedAt(dataUpdatedAt);
+  }
+  return isDeniedNow || deniedDataUpdatedAt === dataUpdatedAt;
+}
+
 export function useKitchenStatus(
   options: UseKitchenStatusOptions = {},
 ): UseKitchenStatusResult {
@@ -90,6 +110,11 @@ export function useKitchenStatus(
         signal,
       }),
   });
+
+  const isNotHouseholdMember = useIsNotHouseholdMember(
+    query.error,
+    query.dataUpdatedAt,
+  );
 
   const effectiveGateLevel = computeEffectiveGateLevel(
     feBuiltLevel,
@@ -118,7 +143,8 @@ export function useKitchenStatus(
   }, [queryClient]);
 
   return {
-    status: query.data,
+    status: isNotHouseholdMember ? undefined : query.data,
+    isNotHouseholdMember,
     effectiveGateLevel,
     gateDowngradeMessage,
     error: query.error,

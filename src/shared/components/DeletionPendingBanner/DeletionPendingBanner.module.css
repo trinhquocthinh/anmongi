@@ -1,0 +1,41 @@
+.banner {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kitchen-space-12);
+  padding: var(--kitchen-space-12) var(--kitchen-space-16);
+  margin-bottom: var(--kitchen-space-16);
+  border-radius: var(--kitchen-radius-12);
+  background-color: var(--kitchen-color-danger-soft);
+  color: var(--kitchen-color-danger);
+  font-size: var(--kitchen-font-body-size);
+  line-height: var(--kitchen-font-body-line);
+}
+
+.message {
+  margin: 0;
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  min-height: var(--kitchen-touch-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--kitchen-space-8) var(--kitchen-space-16);
+  border-radius: var(--kitchen-radius-8);
+  border: var(--kitchen-border-1) solid var(--kitchen-color-danger);
+  background-color: var(--kitchen-color-surface);
+  color: var(--kitchen-color-danger);
+  text-decoration: none;
+  font-size: var(--kitchen-font-label-size);
+  line-height: var(--kitchen-font-label-line);
+  font-weight: var(--kitchen-font-label-weight);
+  overflow-wrap: anywhere;
+}

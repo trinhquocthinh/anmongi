@@ -7,6 +7,11 @@ async function loadScreenPlaceholder() {
   return { Component: ScreenPlaceholder };
 }
 
+async function loadSettingsPage() {
+  const { SettingsPage } = await import("./pages/SettingsPage");
+  return { Component: SettingsPage };
+}
+
 async function loadNotFoundPage() {
   const { NotFoundPage } = await import("./pages/NotFoundPage");
   return { Component: NotFoundPage };
@@ -28,7 +33,7 @@ export const appRoutes: RouteObject[] = [
       { path: "planned-dishes", lazy: loadScreenPlaceholder },
       { path: "pantry", lazy: loadScreenPlaceholder },
       { path: "shopping-list", lazy: loadScreenPlaceholder },
-      { path: "settings", lazy: loadScreenPlaceholder },
+      { path: "settings", lazy: loadSettingsPage },
       { path: "settings/kitchen-profile", lazy: loadScreenPlaceholder },
       { path: "onboarding", lazy: loadScreenPlaceholder },
       { path: "dishes", lazy: loadScreenPlaceholder },
