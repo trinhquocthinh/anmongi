@@ -51,6 +51,7 @@
   background-color: var(--kitchen-color-surface);
   color: var(--kitchen-color-text-primary);
   font-size: var(--kitchen-font-label-size);
+  line-height: var(--kitchen-font-label-line);
   font-weight: var(--kitchen-font-label-weight);
   cursor: pointer;
 }
