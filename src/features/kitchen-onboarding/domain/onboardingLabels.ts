@@ -14,6 +14,3 @@ export const DISH_ROLE_OPTIONS: ReadonlyArray<{
   { value: "MAIN", label: "Món mặn" },
   { value: "SIDE_SOUP_VEG", label: "Canh, rau" },
 ];
-
-export const ALLERGY_DISCLAIMER_TEXT =
-  "Mục 'không ăn' thể hiện sở thích ăn uống. Nếu trong nhà có người dị ứng thực phẩm, người nấu vẫn phải tự kiểm tra từng món.";

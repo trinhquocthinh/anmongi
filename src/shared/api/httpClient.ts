@@ -14,6 +14,7 @@ interface HttpRequestOptions {
   path: string;
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
+  headers?: Record<string, string>;
   signal?: AbortSignal;
 }
 
@@ -160,9 +161,19 @@ async function parseSuccessResponse<T>(
 function buildRequestInit({
   method = "GET",
   body,
+  headers: extraHeaders,
   signal,
 }: Omit<HttpRequestOptions, "path">): RequestInit {
-  const headers: Record<string, string> = { Accept: "application/json" };
+  const headers: Record<string, string> = {};
+  if (extraHeaders) {
+    for (const [key, value] of Object.entries(extraHeaders)) {
+      const lower = key.toLowerCase();
+      if (lower !== "accept" && lower !== "content-type") {
+        headers[key] = value;
+      }
+    }
+  }
+  headers.Accept = "application/json";
   const init: RequestInit = { method, credentials: "same-origin", headers };
   if (body !== undefined) {
     headers["Content-Type"] = "application/json";

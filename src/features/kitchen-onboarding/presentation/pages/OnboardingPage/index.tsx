@@ -4,7 +4,7 @@ import type { HttpRequestFn } from "../../../../../shared/api/httpClient";
 import { getErrorMessage } from "../../../../../shared/utils/errors/getErrorMessage";
 import { useKitchenOnboarding } from "../../../application/useKitchenOnboarding";
 import { resolveReturnPath } from "../../../domain/onboardingDraft";
-import { ALLERGY_DISCLAIMER_TEXT } from "../../../domain/onboardingLabels";
+import { ALLERGY_DISCLAIMER_TEXT } from "../../../../../shared/constants/allergyDisclaimer";
 import { createKitchenProfileApi } from "../../../infrastructure/kitchenProfileApi";
 import { FavoriteDishesSection } from "../../components/FavoriteDishesSection";
 import { MemberPreferencePicker } from "../../components/MemberPreferencePicker";
