@@ -78,7 +78,7 @@ describe("Router và AppShell", () => {
     expect(
       screen.getByRole("link", { name: "Bỏ qua đến nội dung" }),
     ).toBeInTheDocument();
-    expect(document.title).toBe("Hôm nay · anmongi");
+    await waitFor(() => expect(document.title).toBe("Hôm nay · anmongi"));
   });
 
   it("giữ nguyên query prefillText trên /shopping-list và hiển thị S90 cho route không tồn tại", async () => {
