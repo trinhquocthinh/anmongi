@@ -1,0 +1,104 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kitchen-space-8);
+  padding: var(--kitchen-space-16);
+  border-radius: var(--kitchen-radius-12);
+  border: var(--kitchen-border-1) solid var(--kitchen-color-border-subtle);
+  background: var(--kitchen-color-surface);
+  min-width: 0;
+}
+
+.captionText {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: var(--kitchen-font-caption-weight) var(--kitchen-font-caption-size) /
+    var(--kitchen-font-caption-line) var(--kitchen-font-family);
+}
+
+.metaChip {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--kitchen-space-4) var(--kitchen-space-8);
+  border-radius: var(--kitchen-radius-pill);
+  border: var(--kitchen-border-1) solid var(--kitchen-color-border-subtle);
+  background: var(--kitchen-color-bg);
+  color: var(--kitchen-color-text-secondary);
+}
+
+.textInput {
+  width: 100%;
+  min-height: var(--kitchen-touch-min);
+  padding: var(--kitchen-space-8) var(--kitchen-space-12);
+  border-radius: var(--kitchen-radius-8);
+  border: var(--kitchen-border-1) solid var(--kitchen-color-border-control);
+  background: var(--kitchen-color-surface);
+  color: var(--kitchen-color-text-primary);
+}
+
+.secondaryControl {
+  align-self: flex-start;
+  min-height: var(--kitchen-touch-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--kitchen-space-16);
+  border-radius: var(--kitchen-radius-8);
+  border: var(--kitchen-border-1) solid var(--kitchen-color-border-control);
+  background: var(--kitchen-color-surface);
+  color: var(--kitchen-color-text-primary);
+  text-decoration: none;
+  font: var(--kitchen-font-label-weight) var(--kitchen-font-label-size) /
+    var(--kitchen-font-label-line) var(--kitchen-font-family);
+  cursor: pointer;
+}
+
+.chip {
+  position: relative;
+  min-height: var(--kitchen-touch-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kitchen-space-8);
+  padding: var(--kitchen-space-8) var(--kitchen-space-12);
+  border-radius: var(--kitchen-radius-pill);
+  border: var(--kitchen-border-1) solid var(--kitchen-color-border-control);
+  background: var(--kitchen-color-surface);
+  color: var(--kitchen-color-text-primary);
+  font: var(--kitchen-font-label-weight) var(--kitchen-font-label-size) /
+    var(--kitchen-font-label-line) var(--kitchen-font-family);
+  cursor: pointer;
+}
+
+.chipSelected {
+  background: var(--kitchen-color-brand-soft);
+  color: var(--kitchen-color-review-text);
+  border: var(--kitchen-border-2) solid var(--kitchen-color-brand);
+}
+
+.srOnlyRadio {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.statusToast {
+  margin: 0;
+  padding: var(--kitchen-space-12);
+  border-radius: var(--kitchen-radius-8);
+  background: var(--kitchen-color-success-soft);
+  color: var(--kitchen-color-success);
+  font: var(--kitchen-font-label-weight) var(--kitchen-font-label-size) /
+    var(--kitchen-font-label-line) var(--kitchen-font-family);
+}
+
+.actionAlert {
+  margin: 0;
+  padding: var(--kitchen-space-12);
+  border-radius: var(--kitchen-radius-8);
+  background: var(--kitchen-color-danger-soft);
+  color: var(--kitchen-color-danger);
+}

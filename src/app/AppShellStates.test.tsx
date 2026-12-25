@@ -205,7 +205,7 @@ describe("AppShell: K01, S53, S91/S92 và title", () => {
   });
 
   it("hiện dải S53 ở đầu main khi householdStatus là DELETION_PENDING", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
       jsonResponse(200, statusBody({ householdStatus: "DELETION_PENDING" })),
     );
 
@@ -225,7 +225,7 @@ describe("AppShell: K01, S53, S91/S92 và title", () => {
   });
 
   it("đặt document.title đúng cho các route chính và không chứa prefillText", async () => {
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
       jsonResponse(200, statusBody()),
     );
 

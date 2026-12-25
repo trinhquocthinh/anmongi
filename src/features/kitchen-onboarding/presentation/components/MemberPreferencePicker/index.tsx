@@ -5,10 +5,10 @@ import type {
   PrepTag,
 } from "@trinhquocthinh/contracts";
 import {
-  ALLERGY_DISCLAIMER_TEXT,
   COOK_METHOD_OPTIONS,
   PREP_TAG_OPTIONS,
-} from "../../../domain/onboardingLabels";
+} from "../../../../../shared/constants/dishLabels";
+import { ALLERGY_DISCLAIMER_TEXT } from "../../../domain/onboardingLabels";
 import { CollapsibleChipGroup } from "../CollapsibleChipGroup";
 import styles from "../onboarding.module.css";
 

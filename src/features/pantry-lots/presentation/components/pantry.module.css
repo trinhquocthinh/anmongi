@@ -1,0 +1,130 @@
+.page,
+.layout,
+.section,
+.list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.page {
+  gap: var(--kitchen-space-16);
+  width: 100%;
+  max-width: 1040px;
+}
+
+.layout {
+  gap: var(--kitchen-space-20);
+}
+
+.section,
+.list {
+  gap: var(--kitchen-card-gap);
+}
+
+.topActions,
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kitchen-space-8);
+}
+
+.topActions {
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kitchen-space-12);
+}
+
+.sectionHeading {
+  margin: 0;
+  font: var(--kitchen-font-heading-weight) var(--kitchen-font-heading-size) /
+    var(--kitchen-font-heading-line) var(--kitchen-font-family);
+}
+
+.lotName,
+.emptyText {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.lotName {
+  font-weight: var(--kitchen-font-heading-weight);
+}
+
+.mutedText {
+  color: var(--kitchen-color-text-secondary);
+}
+
+.primaryButton {
+  min-height: var(--kitchen-touch-min);
+  padding: var(--kitchen-space-12) var(--kitchen-space-20);
+  border: 0;
+  border-radius: var(--kitchen-radius-pill);
+  background: var(--kitchen-color-brand);
+  color: var(--kitchen-color-surface);
+  font: var(--kitchen-font-label-weight) var(--kitchen-font-label-size) /
+    var(--kitchen-font-label-line) var(--kitchen-font-family);
+  cursor: pointer;
+}
+
+.primaryButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.useSoonStrip {
+  gap: var(--kitchen-space-12);
+  background: var(--kitchen-color-source-kitchen-soft);
+}
+
+.emptyState {
+  align-items: center;
+  text-align: center;
+  gap: var(--kitchen-space-16);
+  padding-block: var(--kitchen-space-32);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kitchen-space-8);
+  align-self: flex-start;
+  padding: var(--kitchen-space-4) var(--kitchen-space-12);
+  border-radius: var(--kitchen-radius-pill);
+  font-weight: var(--kitchen-font-label-weight);
+}
+
+.badgeIcon {
+  flex-shrink: 0;
+}
+
+.badgeStored {
+  background: var(--kitchen-color-surface-warm);
+  border: var(--kitchen-border-1) solid var(--kitchen-color-border-control);
+  color: var(--kitchen-color-text-secondary);
+}
+
+.badgeUseSoon {
+  background: var(--kitchen-color-warning-soft);
+  color: var(--kitchen-color-warning);
+}
+
+.badgeReview {
+  background: var(--kitchen-color-brand-soft);
+  color: var(--kitchen-color-review-text);
+}
+
+@media (min-width: 1280px) {
+  .layoutWithAside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: start;
+    gap: var(--kitchen-space-24);
+  }
+  .asideColumn {
+    order: 2;
+  }
+  .mainColumn {
+    order: 1;
+  }
+}

@@ -16,10 +16,10 @@ import {
   MEMBERS_CHANGED_ERROR,
   type OnboardingSaveError,
 } from "./saveErrors";
+import type { PendingCommand } from "../../../shared/utils/ids/pendingCommand";
 import {
   saveChangedMembersSequential,
   saveProfileAndRefresh,
-  type PendingCommand,
 } from "./saveSteps";
 
 interface SaveInput {
