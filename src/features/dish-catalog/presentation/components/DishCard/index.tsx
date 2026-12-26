@@ -43,6 +43,7 @@ export function DishCard({
 }: DishCardProps) {
   const cookLabel = getCookMethodLabel(dish.cookMethod);
   const prepLabels = getPrepTagLabels(dish.prepTags);
+  const favoriteLabel = dish.isFavorite ? "Đã chọn món ruột" : "Món ruột";
 
   return (
     <article className={`${ui.card} ${styles.cardSpace}`}>
@@ -65,7 +66,7 @@ export function DishCard({
         <button
           type="button"
           aria-pressed={dish.isFavorite}
-          aria-label={`Món ruột: ${dish.name}`}
+          aria-label={`${favoriteLabel}: ${dish.name}`}
           aria-disabled={isSavingAny}
           aria-busy={isThisDishSaving}
           className={`${ui.chip} ${styles.favDisabled} ${dish.isFavorite ? ui.chipSelected : ""}`}
@@ -74,7 +75,7 @@ export function DishCard({
           }}
         >
           <StarIcon filled={dish.isFavorite} />
-          <span>{dish.isFavorite ? "Đã chọn món ruột" : "Món ruột"}</span>
+          <span>{favoriteLabel}</span>
         </button>
       ) : dish.isFavorite ? (
         <span className={styles.favBadge}>

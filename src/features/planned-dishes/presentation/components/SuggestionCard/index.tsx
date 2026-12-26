@@ -36,7 +36,7 @@ export function SuggestionCard({
         <button
           type="button"
           className={`${ui.secondaryControl} ${styles.controlLocked}`}
-          aria-label={`Thêm ${item.dish.name} vào Món sắp nấu`}
+          aria-label={`Thêm vào Món sắp nấu: ${item.dish.name}`}
           aria-disabled={isAddLocked}
           aria-describedby={queueFullNoticeId}
           onClick={() => {

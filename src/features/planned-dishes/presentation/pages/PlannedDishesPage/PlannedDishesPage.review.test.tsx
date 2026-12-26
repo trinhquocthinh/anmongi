@@ -186,7 +186,7 @@ describe("PlannedDishesPage — Kéo thả an toàn và giữ focus", () => {
     renderPlannedDishesPage(fetchMock);
     await user.click(
       await screen.findByRole("button", {
-        name: "Thêm Cá kho tộ vào Món sắp nấu",
+        name: "Thêm vào Món sắp nấu: Cá kho tộ",
       }),
     );
     await user.click(await screen.findByRole("button", { name: "Thử lại" }));

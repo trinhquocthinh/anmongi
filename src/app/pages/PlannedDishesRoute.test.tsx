@@ -63,7 +63,7 @@ describe("PlannedDishesRoute qua appRoutes", () => {
     expect(h1s).toHaveLength(1);
     expect(h1s[0]).toHaveTextContent("Món sắp nấu");
     expect(
-      screen.getByRole("button", { name: "Thêm Cá kho tộ vào Món sắp nấu" }),
+      screen.getByRole("button", { name: "Thêm vào Món sắp nấu: Cá kho tộ" }),
     ).toBeInTheDocument();
   });
 
