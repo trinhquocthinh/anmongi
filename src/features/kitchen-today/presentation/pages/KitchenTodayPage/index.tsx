@@ -1,12 +1,16 @@
 import type { PlannedDishDto } from "@trinhquocthinh/contracts";
-import { useCallback, useMemo, useRef } from "react";
-import { Link, useNavigate } from "react-router";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 import type { HttpRequestFn } from "../../../../../shared/api/httpClient";
 import {
   CardListSkeleton,
   InlineErrorAlert,
 } from "../../../../../shared/components/QueryFeedback";
 import ui from "../../../../../shared/styles/kitchenUi.module.css";
+import {
+  readRouteNotice,
+  type RouteNotice,
+} from "../../../../../shared/utils/routeNotice";
 import { getVietnamTodayIso } from "../../../../pantry-lots/domain/pantryDates";
 import { UseSoonStrip } from "../../../../pantry-lots/presentation/components/UseSoonStrip";
 import { useKitchenToday } from "../../../application/useKitchenToday";
@@ -126,11 +130,30 @@ function TodayMainContent({
   );
 }
 
+function useRouteNoticeBanner(): RouteNotice | null {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [routeNotice] = useState<RouteNotice | null>(() =>
+    readRouteNotice(location.state),
+  );
+
+  useEffect(() => {
+    if (!readRouteNotice(location.state)) return;
+    void navigate(`${location.pathname}${location.search}`, {
+      replace: true,
+      state: null,
+    });
+  }, [location.pathname, location.search, location.state, navigate]);
+
+  return routeNotice;
+}
+
 export function KitchenTodayPage({
   request,
   isReadOnly,
 }: KitchenTodayPageProps) {
   const navigate = useNavigate();
+  const routeNotice = useRouteNoticeBanner();
   const greetingRef = useRef<HTMLParagraphElement>(null);
   const focusGreeting = useCallback(() => {
     greetingRef.current?.focus();
@@ -141,20 +164,27 @@ export function KitchenTodayPage({
     onFocusFallback: focusGreeting,
   });
 
+  const statusText =
+    today.status?.text ??
+    (routeNotice?.tone === "success" ? routeNotice.text : null);
+  const statusKey = today.status ? today.status.id : "route-notice";
+  const topErrorText =
+    today.topError ?? (routeNotice?.tone === "error" ? routeNotice.text : null);
+
   return (
     <div className={styles.page}>
       <p ref={greetingRef} tabIndex={-1} className={styles.greeting}>
         {getVietnamGreeting()}
       </p>
-      {today.status ? (
-        <p key={today.status.id} role="status" className={ui.statusToast}>
-          {today.status.text}
+      {statusText ? (
+        <p key={statusKey} role="status" className={ui.statusToast}>
+          {statusText}
         </p>
       ) : null}
-      {today.topError ? (
+      {topErrorText ? (
         <div className={ui.actionAlert}>
           <p role="alert" className={ui.captionText}>
-            {today.topError}
+            {topErrorText}
           </p>
         </div>
       ) : null}

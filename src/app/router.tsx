@@ -37,6 +37,11 @@ async function loadPlannedDishesRoute() {
   return { Component: PlannedDishesRoute };
 }
 
+async function loadCheckInRoute() {
+  const { CheckInRoute } = await import("./pages/CheckInRoute");
+  return { Component: CheckInRoute };
+}
+
 async function loadNotFoundPage() {
   const { NotFoundPage } = await import("./pages/NotFoundPage");
   return { Component: NotFoundPage };
@@ -62,7 +67,7 @@ export const appRoutes: RouteObject[] = [
       { path: "settings/kitchen-profile", lazy: loadOnboardingRoute },
       { path: "onboarding", lazy: loadOnboardingRoute },
       { path: "dishes", lazy: loadDishCatalogRoute },
-      { path: "check-in/:plannedDishId", lazy: loadScreenPlaceholder },
+      { path: "check-in/:plannedDishId", lazy: loadCheckInRoute },
       { path: "capture/review", lazy: loadScreenPlaceholder },
       { path: "*", lazy: loadNotFoundPage },
     ],
