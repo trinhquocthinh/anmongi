@@ -14,6 +14,8 @@ COPY index.html vite.config.ts tsconfig.json ./
 COPY src ./src
 COPY public ./public
 RUN yarn build
+# Đặt quyền ở đây vì COPY --chmod với X tùy bản BuildKit: bản cũ bỏ quyền x của thư mục, nginx trả 404.
+RUN chmod -R u=rwX,go=rX dist
 
 FROM ${NGINX_IMAGE} AS runtime
 
@@ -21,8 +23,7 @@ LABEL org.opencontainers.image.source=https://github.com/trinhquocthinh/anmongi
 ENV TZ=Asia/Ho_Chi_Minh
 
 COPY --chmod=0644 nginx/default.conf /etc/nginx/conf.d/default.conf
-# X: thư mục mới cần quyền x, nếu để 0644 thì nginx không vào được và trả 404.
-COPY --from=build --chmod=u=rwX,go=rX /app/dist/ /usr/share/nginx/html/
+COPY --from=build /app/dist/ /usr/share/nginx/html/
 
 USER 10001:10001
 EXPOSE 8080
