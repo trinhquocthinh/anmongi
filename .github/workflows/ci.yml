@@ -28,12 +28,16 @@ jobs:
       - run: corepack enable
       - name: Cài gói
         env:
-          # Chỉ bước này thấy token (read:packages) để tải @trinhquocthinh/contracts
+          # Token (read:packages) chỉ cấp cho env của bước cần tải @trinhquocthinh/contracts
           FAMIZI_PACKAGES_TOKEN: ${{ secrets.FAMIZI_PACKAGES_TOKEN }}
         run: yarn install --immutable
       - run: yarn verify
+      - run: yarn test:e2e
       # Cùng stage với builder của homelab-deploy
-      - run: docker build --target runtime -t anmongi-web:ci .
+      - name: Build image runtime
+        env:
+          FAMIZI_PACKAGES_TOKEN: ${{ secrets.FAMIZI_PACKAGES_TOKEN }}
+        run: docker build --target runtime --secret id=FAMIZI_PACKAGES_TOKEN,env=FAMIZI_PACKAGES_TOKEN -t anmongi-web:ci .
       - run: ./scripts/check-image.sh anmongi-web:ci
 
   dispatch-sit:

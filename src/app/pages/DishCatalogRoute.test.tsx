@@ -70,7 +70,7 @@ describe("DishCatalogRoute qua appRoutes", () => {
     expect(h1s).toHaveLength(1);
     expect(h1s[0]).toHaveTextContent("Sổ món");
     expect(
-      screen.getByRole("button", { name: "Món ruột: Cá kho tộ" }),
+      screen.getByRole("button", { name: "Đã chọn món ruột: Cá kho tộ" }),
     ).toBeInTheDocument();
   });
 

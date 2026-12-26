@@ -23,7 +23,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["test/setup.ts"],
-    exclude: ["**/._*", "**/node_modules/**", "**/dist/**"],
+    exclude: ["**/._*", "**/node_modules/**", "**/dist/**", "e2e/**"],
     testTimeout: 30_000,
     hookTimeout: 30_000,
     coverage: {

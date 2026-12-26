@@ -54,7 +54,7 @@ describe("PlannedDishesPage — Giới hạn 7 món, thử lại mạng và đ�
       ),
     ).toBeInTheDocument();
     const addBtn = screen.getByRole("button", {
-      name: "Thêm Bò lúc lắc vào Món sắp nấu",
+      name: "Thêm vào Món sắp nấu: Bò lúc lắc",
     });
     expect(addBtn).toHaveAttribute("aria-disabled", "true");
     await user.click(addBtn);
@@ -108,7 +108,7 @@ describe("PlannedDishesPage — Giới hạn 7 món, thử lại mạng và đ�
     );
 
     const addBtn = screen.getByRole("button", {
-      name: "Thêm Bò lúc lắc vào Món sắp nấu",
+      name: "Thêm vào Món sắp nấu: Bò lúc lắc",
     });
     await user.click(addBtn);
     expect(await screen.findByRole("alert")).toBeInTheDocument();
@@ -178,7 +178,7 @@ describe("PlannedDishesPage — Giới hạn 7 món, thử lại mạng và đ�
 
     renderPlannedDishesPage(fetchMock);
     const addBtn = await screen.findByRole("button", {
-      name: "Thêm Canh chua vào Món sắp nấu",
+      name: "Thêm vào Món sắp nấu: Canh chua",
     });
     const addClick = user.click(addBtn);
     await waitFor(() => expect(releaseQueueRefresh).not.toBeNull());
@@ -230,7 +230,7 @@ describe("PlannedDishesPage — Giới hạn 7 món, thử lại mạng và đ�
 
     renderPlannedDishesPage(fetchMock);
     const addBtn = await screen.findByRole("button", {
-      name: "Thêm Cá kho tộ vào Món sắp nấu",
+      name: "Thêm vào Món sắp nấu: Cá kho tộ",
     });
     await user.click(addBtn);
     await user.click(await screen.findByRole("button", { name: "Thử lại" }));
