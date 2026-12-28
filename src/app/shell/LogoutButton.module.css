@@ -6,12 +6,48 @@
   width: 100%;
 }
 
+.wrapperHeader {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--kitchen-space-4);
+  width: auto;
+  flex-shrink: 0;
+}
+
 .button {
   composes: actionButton from "../AppShell.module.css";
   overflow-wrap: anywhere;
 }
 
-.button:disabled {
+.buttonHeader {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border-radius: var(--kitchen-radius-pill);
+  border: var(--kitchen-border-1) solid #e4ddd3;
+  background-color: var(--kitchen-color-surface);
+  color: var(--kitchen-color-text-secondary);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--kitchen-motion-fast),
+    color var(--kitchen-motion-fast),
+    border-color var(--kitchen-motion-fast);
+}
+
+.buttonHeader:hover:not(:disabled) {
+  background-color: var(--kitchen-color-surface-warm);
+  color: var(--kitchen-color-text-primary);
+  border-color: #d6cdc0;
+}
+
+.button:disabled,
+.buttonHeader:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }

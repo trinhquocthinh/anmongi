@@ -1,4 +1,5 @@
 .form,
+.topInputGroup,
 .field,
 .fieldset {
   display: flex;
@@ -7,63 +8,309 @@
 }
 
 .form {
-  gap: var(--kitchen-space-16);
+  gap: 16px;
+}
+
+.topInputGroup {
+  gap: 6px;
+}
+
+.nameDateGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
 }
 
 .field,
 .fieldset {
-  gap: var(--kitchen-space-8);
+  gap: 6px;
 }
 
-.fieldset {
+.fieldset,
+.inlineFieldset {
   border: 0;
   margin: 0;
   padding: 0;
 }
 
 .fieldset > .fieldLabel {
-  margin-bottom: var(--kitchen-space-8);
+  margin-bottom: 6px;
 }
 
 .fieldLabel,
-.categoryTitle,
-.preview {
+.fieldLabelMuted,
+.inlineLegend {
   margin: 0;
-  overflow-wrap: anywhere;
-  font: var(--kitchen-font-label-weight) var(--kitchen-font-label-size) /
-    var(--kitchen-font-label-line) var(--kitchen-font-family);
+  font: 700 13px / 18px var(--kitchen-font-family);
 }
 
+.fieldLabel {
+  color: var(--kitchen-color-text-primary);
+}
+
+.fieldLabelMuted,
+.inlineLegend {
+  color: var(--kitchen-color-text-secondary);
+}
+
+.softInput,
+.dateInput {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font: 500 15px / 22px var(--kitchen-font-family);
+  color: var(--kitchen-color-text-primary);
+  transition:
+    border-color var(--kitchen-motion-fast),
+    background-color var(--kitchen-motion-fast);
+}
+
+.softInput {
+  background: var(--kitchen-color-surface);
+  border: var(--kitchen-border-1) solid rgba(140, 133, 123, 0.42);
+}
+
+.softInput::-webkit-calendar-picker-indicator {
+  display: none !important;
+  opacity: 0;
+}
+
+.dateInput {
+  background: var(--kitchen-color-bg);
+  border: var(--kitchen-border-1) solid rgba(140, 133, 123, 0.32);
+  font-size: 14px;
+}
+
+.softInput:focus,
+.dateInput:focus {
+  outline: none;
+  border-color: var(--kitchen-color-brand);
+  background: var(--kitchen-color-surface);
+}
+
+.privacyHint {
+  margin: 0;
+  font: 400 12px / 17px var(--kitchen-font-family);
+  color: var(--kitchen-color-text-secondary);
+}
+
+/* 3-Column Visual Clay 3D Category Grid */
 .categoryGrid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--kitchen-space-8);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 
 .categoryCard {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--kitchen-space-4);
-  min-height: var(--kitchen-touch-min);
-  padding: var(--kitchen-space-12);
-  border-radius: var(--kitchen-radius-12);
-  border: var(--kitchen-border-1) solid var(--kitchen-color-border-control);
-  background: var(--kitchen-color-surface);
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: 18px;
+  border: var(--kitchen-border-1) solid rgba(228, 224, 218, 0.9);
+  background: var(--kitchen-color-bg);
   color: var(--kitchen-color-text-primary);
   cursor: pointer;
+  transition:
+    background-color var(--kitchen-motion-fast),
+    border-color var(--kitchen-motion-fast),
+    transform var(--kitchen-motion-fast);
+}
+
+.categoryCard:hover {
+  background: var(--kitchen-color-surface);
+}
+
+.categoryCard:active {
+  transform: scale(0.97);
+}
+
+.categoryCardActive,
+.categoryCardActive:hover {
+  background: var(--kitchen-color-brand-soft);
+  border-color: rgba(184, 74, 39, 0.45);
+  box-shadow: 0 2px 8px rgba(184, 74, 39, 0.1);
+}
+
+.categoryIcon {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  display: block;
+}
+
+.categoryTitle {
+  font: 700 12px / 16px var(--kitchen-font-family);
+  color: var(--kitchen-color-text-primary);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.categoryExample {
+  font: 400 11px / 14px var(--kitchen-font-family);
+  color: var(--kitchen-color-text-secondary);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 3 Visual Fridge Zone Cards */
+.zoneGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.zoneCard {
+  position: relative;
+  min-height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 6px;
+  border-radius: 18px;
+  border: var(--kitchen-border-1) solid rgba(228, 224, 218, 0.95);
+  background: var(--kitchen-color-surface);
+  color: var(--kitchen-color-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--kitchen-motion-fast),
+    border-color var(--kitchen-motion-fast),
+    color var(--kitchen-motion-fast),
+    transform var(--kitchen-motion-fast);
+}
+
+.zoneCard:hover {
+  background: var(--kitchen-color-bg);
+}
+
+.zoneCard:active {
+  transform: scale(0.97);
+}
+
+.zoneCardChillerActive,
+.zoneCardChillerActive:hover {
+  background: #eaf5ee;
+  border-color: rgba(35, 104, 63, 0.42);
+  color: var(--kitchen-color-success);
+}
+
+.zoneCardFreezerActive,
+.zoneCardFreezerActive:hover {
+  background: var(--kitchen-color-info-soft);
+  border-color: rgba(35, 71, 96, 0.42);
+  color: var(--kitchen-color-info);
+}
+
+.zoneCardAmbientActive,
+.zoneCardAmbientActive:hover {
+  background: #f6efe6;
+  border-color: rgba(180, 140, 94, 0.45);
+  color: #7a5229;
+}
+
+.zoneCardIcon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  display: block;
+}
+
+.zoneCardLabel {
+  font: 700 13px / 18px var(--kitchen-font-family);
+}
+
+.zoneCardSub {
+  font: 500 11px / 14px var(--kitchen-font-family);
+  opacity: 0.75;
+}
+
+/* Lot Size Row & Preview Pill */
+.sizeAndPreviewRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.inlineFieldset {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.inlineLegend {
+  float: left;
+  margin-right: 4px;
+}
+
+.sizePillRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sizePill {
+  position: relative;
+  min-height: 38px;
+  padding: 6px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--kitchen-radius-pill);
+  border: var(--kitchen-border-1) solid rgba(140, 133, 123, 0.38);
+  background: var(--kitchen-color-surface);
+  color: var(--kitchen-color-text-secondary);
+  font: 700 13px / 18px var(--kitchen-font-family);
+  cursor: pointer;
+  transition:
+    background-color var(--kitchen-motion-fast),
+    color var(--kitchen-motion-fast),
+    border-color var(--kitchen-motion-fast);
+}
+
+.sizePillActive {
+  background: var(--kitchen-color-brand);
+  border-color: var(--kitchen-color-brand);
+  color: var(--kitchen-color-surface);
+}
+
+.previewPill {
+  margin: 0;
+  align-self: flex-start;
+  padding: 6px 14px;
+  border-radius: var(--kitchen-radius-pill);
+  background: var(--kitchen-color-warning-soft);
+  border: var(--kitchen-border-1) solid rgba(138, 90, 0, 0.22);
+  color: var(--kitchen-color-warning);
+  font: 700 13px / 18px var(--kitchen-font-family);
 }
 
 .focusWithinRing:has(input:focus-visible) {
   box-shadow: var(--kitchen-focus-ring);
 }
 
-.preview {
-  padding: var(--kitchen-space-12);
-  border-radius: var(--kitchen-radius-8);
-  background: var(--kitchen-color-surface-warm);
-}
-
 .fullWidthButton {
   width: 100%;
+  border-radius: 16px;
+}
+
+@media (min-width: 520px) {
+  .nameDateGrid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: end;
+  }
 }

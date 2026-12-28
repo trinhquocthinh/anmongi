@@ -6,49 +6,91 @@ import { PANTRY_INPUT_PRIVACY_HINT } from "../../../domain/pantryLabels";
 import pantryStyles from "../pantry.module.css";
 import styles from "./QuickAddLotSheet.module.css";
 
-export function LabelInputField({
-  value,
-  ingredients,
+function ExpiryDateInput({
+  expiryDate,
   disabled,
-  error,
-  inputRef,
-  onChange,
+  onChangeExpiry,
 }: {
+  expiryDate: string;
+  disabled: boolean;
+  onChangeExpiry: (value: string) => void;
+}) {
+  const expiryId = useId();
+  return (
+    <div className={styles.field}>
+      <label htmlFor={expiryId} className={styles.fieldLabelMuted}>
+        Ngày in trên bao bì
+      </label>
+      <input
+        id={expiryId}
+        type="date"
+        value={expiryDate}
+        disabled={disabled}
+        className={styles.dateInput}
+        onChange={(e) => onChangeExpiry(e.target.value)}
+      />
+    </div>
+  );
+}
+
+interface NameAndDateRowProps {
   value: string;
+  expiryDate: string;
   ingredients: readonly IngredientDto[];
   disabled: boolean;
   error: string | null;
   inputRef: RefObject<HTMLInputElement | null>;
-  onChange: (value: string) => void;
-}) {
-  const inputId = useId();
-  const datalistId = useId();
-  const hintId = useId();
-  const errId = useId();
+  onChangeLabel: (value: string) => void;
+  onChangeExpiry: (value: string) => void;
+}
+
+export function NameAndDateRow({
+  value,
+  expiryDate,
+  ingredients,
+  disabled,
+  error,
+  inputRef,
+  onChangeLabel,
+  onChangeExpiry,
+}: NameAndDateRowProps) {
+  const baseId = useId();
+  const hintId = `${baseId}-hint`;
+  const errId = `${baseId}-err`;
 
   return (
-    <div className={styles.field}>
-      <label htmlFor={inputId} className={styles.fieldLabel}>
-        Tên nguyên liệu
-      </label>
-      <input
-        ref={inputRef}
-        id={inputId}
-        type="text"
-        autoComplete="off"
-        list={datalistId}
-        value={value}
-        disabled={disabled}
-        aria-describedby={error ? `${hintId} ${errId}` : hintId}
-        className={ui.textInput}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      <datalist id={datalistId}>
-        {ingredients.map((item) => (
-          <option key={item.id} value={item.name} />
-        ))}
-      </datalist>
-      <p id={hintId} className={`${ui.captionText} ${pantryStyles.mutedText}`}>
+    <div className={styles.topInputGroup}>
+      <div className={styles.nameDateGrid}>
+        <div className={styles.field}>
+          <label htmlFor={`${baseId}-name`} className={styles.fieldLabel}>
+            Tên nguyên liệu
+          </label>
+          <input
+            ref={inputRef}
+            id={`${baseId}-name`}
+            type="text"
+            autoComplete="off"
+            list={`${baseId}-list`}
+            placeholder="Ví dụ: Thịt ba chỉ, cá lóc..."
+            value={value}
+            disabled={disabled}
+            aria-describedby={error ? `${hintId} ${errId}` : hintId}
+            className={styles.softInput}
+            onChange={(e) => onChangeLabel(e.target.value)}
+          />
+          <datalist id={`${baseId}-list`}>
+            {ingredients.map((item) => (
+              <option key={item.id} value={item.name} />
+            ))}
+          </datalist>
+        </div>
+        <ExpiryDateInput
+          expiryDate={expiryDate}
+          disabled={disabled}
+          onChangeExpiry={onChangeExpiry}
+        />
+      </div>
+      <p id={hintId} className={styles.privacyHint}>
         {PANTRY_INPUT_PRIVACY_HINT}
       </p>
       {error ? (
@@ -60,37 +102,19 @@ export function LabelInputField({
   );
 }
 
-export function QuickAddFormFooter({
-  expiryDate,
+export function QuickAddSubmitBar({
   previewDate,
   generalError,
   isSubmitting,
-  onChangeExpiry,
 }: {
-  expiryDate: string;
   previewDate: string | null;
   generalError: string | null;
   isSubmitting: boolean;
-  onChangeExpiry: (value: string) => void;
 }) {
-  const expiryId = useId();
   return (
     <>
-      <div className={styles.field}>
-        <label htmlFor={expiryId} className={styles.fieldLabel}>
-          Ngày in trên bao bì
-        </label>
-        <input
-          id={expiryId}
-          type="date"
-          value={expiryDate}
-          disabled={isSubmitting}
-          className={ui.textInput}
-          onChange={(e) => onChangeExpiry(e.target.value)}
-        />
-      </div>
       {previewDate ? (
-        <p className={styles.preview}>
+        <p className={styles.previewPill}>
           {`Mốc kiểm tra dự kiến: ${formatDayMonth(previewDate)}`}
         </p>
       ) : null}

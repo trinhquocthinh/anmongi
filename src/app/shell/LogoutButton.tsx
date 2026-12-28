@@ -6,6 +6,7 @@ import styles from "./LogoutButton.module.css";
 
 interface LogoutButtonProps {
   label: string;
+  variant?: "default" | "header";
   className?: string | undefined;
   onRedirect?: ((url: string) => void) | undefined;
 }
@@ -16,6 +17,7 @@ function redirectToRoot(url: string): void {
 
 export function LogoutButton({
   label,
+  variant = "default",
   className,
   onRedirect = redirectToRoot,
 }: LogoutButtonProps) {
@@ -46,12 +48,19 @@ export function LogoutButton({
     }
   };
 
+  const baseButtonClass =
+    variant === "header" ? styles.buttonHeader : styles.button;
+  const wrapperClass =
+    variant === "header" ? styles.wrapperHeader : styles.wrapper;
+
   return (
-    <div className={styles.wrapper}>
+    <div className={wrapperClass}>
       <button
         type="button"
         disabled={isPending}
-        className={className ? `${styles.button} ${className}` : styles.button}
+        className={
+          className ? `${baseButtonClass} ${className}` : baseButtonClass
+        }
         onClick={() => {
           void handleClick();
         }}

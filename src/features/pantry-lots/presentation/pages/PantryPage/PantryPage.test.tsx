@@ -128,6 +128,13 @@ describe("PantryPage (K06 Bếp nhà)", () => {
       name: "Tất cả lô đang mở",
     });
     expect(allLotsHeading).toHaveFocus();
+
+    // Lọc theo ngăn tủ
+    await user.click(screen.getByRole("tab", { name: "Ngăn đông (1)" }));
+    expect(screen.getByText("Cá thu cấp đông")).toBeInTheDocument();
+    expect(screen.queryByText("Cà rốt")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "Tất cả (4)" }));
+    expect(screen.getByText("Cà rốt")).toBeInTheDocument();
   });
 
   it("hiện lỗi và cho thử lại; lỗi use-soon không làm mất danh sách lô", async () => {

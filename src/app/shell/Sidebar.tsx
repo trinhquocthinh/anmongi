@@ -3,28 +3,74 @@ import styles from "../AppShell.module.css";
 import { ShellIcon } from "./ShellIcons";
 import { PRIMARY_NAV_ITEMS } from "./TabBar";
 
-const SIDEBAR_ITEMS = [
-  ...PRIMARY_NAV_ITEMS,
-  { to: "/settings", label: "Cài đặt", icon: "settings" as const },
-];
+const TOP_NAV_ITEMS = PRIMARY_NAV_ITEMS.filter(
+  (item) => item.to !== "/settings",
+);
 
 interface SidebarProps {
   isOnline: boolean;
-  isLargeText: boolean;
-  onToggleLargeText: () => void;
 }
 
-export function Sidebar({
-  isOnline,
-  isLargeText,
-  onToggleLargeText,
-}: SidebarProps) {
+function SidebarBrand() {
+  return (
+    <div className={styles.sidebarBrand}>
+      <span className={styles.sidebarLogoBadge} aria-hidden="true">
+        <img
+          src="/welcome-assets/logo-anmongi.webp"
+          alt=""
+          width={28}
+          height={28}
+          decoding="async"
+          className={styles.sidebarLogoImg}
+        />
+      </span>
+      <div className={styles.sidebarBrandText}>
+        <span className={styles.sidebarBrandTitle}>ANMONGI</span>
+        <span className={styles.sidebarBrandSub}>Sổ tay bếp nhà</span>
+      </div>
+    </div>
+  );
+}
+
+function SidebarFooter({ isOnline }: SidebarProps) {
+  return (
+    <div className={styles.sidebarFooter}>
+      <NavLink
+        to="/settings"
+        className={({ isActive }) =>
+          isActive
+            ? `${styles.sidebarSettingsLink} ${styles.sidebarLinkActive}`
+            : styles.sidebarSettingsLink
+        }
+      >
+        <span className={styles.sidebarSettingsIcon}>
+          <ShellIcon name="settings" />
+        </span>
+        <span className={styles.sidebarLinkLabel}>Cài đặt</span>
+      </NavLink>
+
+      <div
+        className={
+          isOnline
+            ? styles.networkStatus
+            : `${styles.networkStatus} ${styles.networkStatusOffline}`
+        }
+        role="status"
+      >
+        <span className={styles.networkDot} aria-hidden="true" />
+        <span>{isOnline ? "Trực tuyến" : "Mất mạng"}</span>
+      </div>
+    </div>
+  );
+}
+
+export function Sidebar({ isOnline }: SidebarProps) {
   return (
     <aside className={styles.sidebar}>
-      <div>
-        <div className={styles.sidebarBrand}>anmongi</div>
+      <div className={styles.sidebarTop}>
+        <SidebarBrand />
         <nav className={styles.sidebarNav} aria-label="Điều hướng thanh bên">
-          {SIDEBAR_ITEMS.map((item) => (
+          {TOP_NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -34,28 +80,16 @@ export function Sidebar({
                   : styles.sidebarLink
               }
             >
-              <ShellIcon name={item.icon} />
-              <span>{item.label}</span>
+              <span className={styles.sidebarIconSlot}>
+                <ShellIcon name={item.icon} />
+              </span>
+              <span className={styles.sidebarLinkLabel}>{item.label}</span>
             </NavLink>
           ))}
         </nav>
       </div>
 
-      <div className={styles.sidebarFooter}>
-        <div className={styles.networkStatus} role="status">
-          {isOnline ? "Trực tuyến" : "Mất mạng"}
-        </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={isLargeText}
-          className={styles.switchButton}
-          onClick={onToggleLargeText}
-        >
-          <span>Chữ lớn</span>
-          <span>{isLargeText ? "Bật" : "Tắt"}</span>
-        </button>
-      </div>
+      <SidebarFooter isOnline={isOnline} />
     </aside>
   );
 }

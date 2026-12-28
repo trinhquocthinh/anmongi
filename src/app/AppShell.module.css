@@ -6,6 +6,18 @@
   color: var(--kitchen-color-text-primary);
 }
 
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .skipLink {
   position: absolute;
   left: -9999px;
@@ -30,6 +42,15 @@
   display: none;
 }
 
+.navIcon3d {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  flex-shrink: 0;
+  display: block;
+}
+
 .contentColumn {
   flex: 1 1 auto;
   min-width: 0;
@@ -37,16 +58,179 @@
   flex-direction: column;
 }
 
+.contentColumnFocused {
+  margin-left: 0;
+}
+
+/* Shared Header & Breadcrumb */
 .header {
-  min-height: 56px;
-  padding: 0 var(--kitchen-space-16);
+  min-height: 60px;
+  padding: 12px var(--kitchen-space-16);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--kitchen-space-8);
-  background-color: var(--kitchen-color-surface);
-  border-bottom: var(--kitchen-border-1) solid
-    var(--kitchen-color-border-subtle);
+  gap: var(--kitchen-space-12);
+  background-color: var(--kitchen-color-bg);
+}
+
+.headerFocused {
+  flex-wrap: nowrap;
+  padding: 12px var(--kitchen-space-16);
+  border-bottom: var(--kitchen-border-1) solid #eae3da;
+  gap: 10px;
+}
+
+.focusedBrandGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.focusedLogoBadge {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background-color: var(--kitchen-color-source-kitchen-soft);
+  border: var(--kitchen-border-1) solid #f3d9c4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.focusedLogoImg {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.focusedTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.focusedTitleRow .pageTitle {
+  font-size: 20px;
+  line-height: 26px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.focusedTitleRow .headerBadge {
+  display: none;
+}
+
+@media (min-width: 600px) {
+  .focusedTitleRow .pageTitle {
+    font-size: var(--kitchen-font-title-size);
+    line-height: var(--kitchen-font-title-line);
+  }
+
+  .focusedTitleRow .headerBadge {
+    display: inline-flex;
+  }
+}
+
+.focusedActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.focusedTextToggle {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: var(--kitchen-radius-pill);
+  border: var(--kitchen-border-1) solid #e6dfd5;
+  background-color: var(--kitchen-color-surface-warm);
+  color: var(--kitchen-color-text-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--kitchen-motion-fast),
+    border-color var(--kitchen-motion-fast),
+    color var(--kitchen-motion-fast);
+}
+
+.focusedTextToggle:hover {
+  background-color: #ece3d7;
+}
+
+.focusedTextToggle[aria-checked="true"] {
+  background-color: var(--kitchen-color-source-kitchen-soft);
+  border-color: rgba(184, 74, 39, 0.34);
+  color: var(--kitchen-color-brand);
+}
+
+.focusedAa {
+  font-weight: 700;
+}
+
+.focusedTextLabel {
+  display: none;
+}
+
+@media (min-width: 480px) {
+  .focusedTextLabel {
+    display: inline;
+  }
+}
+
+.breadcrumbTrail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.breadcrumbCurrent {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--kitchen-color-review-text);
+}
+
+.breadcrumbCurrentText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.breadcrumbSep {
+  color: #c7beb4;
+  flex-shrink: 0;
+}
+
+.headerSubpage {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding-top: 10px;
+  padding-bottom: 12px;
+}
+
+.breadcrumbBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kitchen-space-12);
 }
 
 .headerLeft {
@@ -61,38 +245,126 @@
   font-size: var(--kitchen-font-title-size);
   line-height: var(--kitchen-font-title-line);
   font-weight: var(--kitchen-font-title-weight);
+  letter-spacing: -0.025em;
   overflow-wrap: anywhere;
 }
 
-.backButton,
-.settingsIconLink {
-  min-width: var(--kitchen-touch-min);
-  min-height: var(--kitchen-touch-min);
+.backButton {
+  min-height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--kitchen-space-4);
+  gap: 6px;
   flex-shrink: 0;
   white-space: nowrap;
-  padding: 0 var(--kitchen-space-8);
-  border: 0;
-  border-radius: var(--kitchen-radius-8);
-  background: transparent;
+  padding: 6px 14px 6px 10px;
+  border: var(--kitchen-border-1) solid #eae3da;
+  border-radius: var(--kitchen-radius-pill);
+  background-color: var(--kitchen-color-surface);
   color: var(--kitchen-color-text-primary);
   text-decoration: none;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(31, 42, 42, 0.03);
+  transition:
+    background-color var(--kitchen-motion-fast),
+    border-color var(--kitchen-motion-fast);
+}
+
+.backButton:hover {
+  background-color: var(--kitchen-color-surface-warm);
+  border-color: #dcd3c7;
+}
+
+.headerBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: var(--kitchen-radius-pill);
+  background-color: var(--kitchen-color-source-kitchen-soft);
+  color: var(--kitchen-color-brand);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.notificationButton {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: var(--kitchen-border-1) solid #eae3da;
+  border-radius: var(--kitchen-radius-pill);
+  background-color: var(--kitchen-color-surface);
+  color: var(--kitchen-color-text-primary);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(31, 42, 42, 0.05);
+  transition:
+    background-color var(--kitchen-motion-fast),
+    border-color var(--kitchen-motion-fast),
+    color var(--kitchen-motion-fast);
+}
+
+.notificationButton:hover {
+  background-color: var(--kitchen-color-surface-warm);
+  border-color: #dcd3c7;
+  color: var(--kitchen-color-brand);
+}
+
+.notificationButton .navIcon3d {
+  width: 32px;
+  height: 32px;
+}
+
+.notificationBadgeDot {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--kitchen-radius-pill);
+  background-color: var(--kitchen-color-source-kitchen-dot);
+  border: 2px solid var(--kitchen-color-surface);
+}
+
+.notificationCard,
+.notificationEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--kitchen-space-8);
+  padding: var(--kitchen-space-16);
+  border-radius: var(--kitchen-radius-12);
+  border: var(--kitchen-border-1) solid var(--kitchen-color-border-subtle);
+  background-color: var(--kitchen-color-surface-warm);
+}
+
+.notificationTitle {
+  margin: 0;
   font-size: var(--kitchen-font-label-size);
   line-height: var(--kitchen-font-label-line);
-  font-weight: var(--kitchen-font-label-weight);
-  cursor: pointer;
+  font-weight: 700;
+  color: var(--kitchen-color-text-primary);
+}
+
+.notificationText {
+  margin: 0;
+  font-size: var(--kitchen-font-body-size);
+  line-height: var(--kitchen-font-body-line);
+  color: var(--kitchen-color-text-secondary);
 }
 
 .main {
   flex: 1 1 auto;
   width: 100%;
-  padding: var(--kitchen-space-16);
-  padding-bottom: calc(
-    60px + var(--kitchen-space-24) + env(safe-area-inset-bottom)
-  );
+  padding: var(--kitchen-space-8) var(--kitchen-space-16)
+    calc(90px + var(--kitchen-space-24) + env(safe-area-inset-bottom));
 }
 
 .mainNoTabBar {
@@ -135,54 +407,85 @@
   color: var(--kitchen-color-info);
 }
 
+/* Mobile Stitch Bottom Tab Bar with 5 3D Clay Icons */
 .tabBar {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  height: calc(60px + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
+  min-height: calc(78px + env(safe-area-inset-bottom));
+  padding: 6px var(--kitchen-space-4) calc(8px + env(safe-area-inset-bottom));
   background-color: var(--kitchen-color-surface);
   border-top: var(--kitchen-border-1) solid var(--kitchen-color-border-subtle);
+  border-radius: 22px 22px 0 0;
+  box-shadow: 0 -6px 24px rgba(31, 42, 42, 0.06);
   display: grid;
-  grid-template-columns: repeat(4, minmax(var(--kitchen-touch-min), auto));
-  gap: var(--kitchen-space-8);
-  padding-inline: var(--kitchen-space-8);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
   z-index: 20;
 }
 
 .tabLink {
   min-height: var(--kitchen-touch-min);
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--kitchen-space-4);
+  gap: 3px;
+  padding: 2px 2px;
   text-decoration: none;
   color: var(--kitchen-color-text-secondary);
   font-size: var(--kitchen-font-caption-size);
   line-height: var(--kitchen-font-caption-line);
   font-weight: var(--kitchen-font-caption-weight);
-  border-radius: var(--kitchen-radius-8);
+  border-radius: var(--kitchen-radius-12);
   white-space: nowrap;
+  overflow: hidden;
+  transition: color var(--kitchen-motion-fast);
 }
 
-.tabLink svg {
-  flex-shrink: 0;
+.tabIconWrap {
+  width: 48px;
+  height: 40px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--kitchen-border-1) solid transparent;
+  transition:
+    background-color var(--kitchen-motion-fast),
+    border-color var(--kitchen-motion-fast),
+    transform var(--kitchen-motion-fast);
 }
 
-/* 320 px + Chữ lớn: bốn nhãn chỉ vừa một dòng ở cỡ 14 px. */
-@media (max-width: 359px) {
-  .tabLink {
-    font-size: min(var(--kitchen-font-caption-size), 14px);
+.tabIconWrap .navIcon3d {
+  width: 34px;
+  height: 34px;
+}
+
+.tabLabel {
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 320–420 px (cỡ chữ thường): năm nhãn gọn trong một dòng. */
+@media (max-width: 420px) {
+  :global(:root:not([data-text-size="large"])) .tabLink {
+    font-size: 12px;
   }
 }
 
 .tabLinkActive {
-  color: var(--kitchen-color-source-kitchen-text);
+  color: var(--kitchen-color-brand);
+  font-weight: 700;
+}
+
+.tabLinkActive .tabIconWrap {
   background-color: var(--kitchen-color-source-kitchen-soft);
-  box-shadow: inset 0 0 0 var(--kitchen-border-1)
-    var(--kitchen-color-source-kitchen-text);
+  border-color: rgba(184, 74, 39, 0.34);
 }
 
 .actionLink,
@@ -217,7 +520,13 @@
 
 @media (min-width: 600px) and (max-width: 1023px) {
   .main {
-    width: min(560px, calc(100% - 48px));
+    width: min(600px, calc(100% - 48px));
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+
+  .header {
+    width: min(600px, calc(100% - 48px));
     margin-inline: auto;
     padding-inline: 0;
   }
@@ -228,121 +537,262 @@
     flex-direction: row;
   }
 
+  /* Desktop Stitch Floating Ceramic Sidebar with 2x 3D Clay Icons */
   .sidebar {
     position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: 220px;
+    top: 16px;
+    left: 16px;
+    bottom: 16px;
+    width: 248px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: var(--kitchen-space-16);
-    background-color: var(--kitchen-color-surface-warm);
-    border-right: var(--kitchen-border-1) solid
-      var(--kitchen-color-border-subtle);
+    padding: 18px 14px 14px;
+    background-color: var(--kitchen-color-surface);
+    border: var(--kitchen-border-1) solid #eae3da;
+    border-radius: 24px;
+    box-shadow: 0 12px 32px rgba(31, 42, 42, 0.05);
+    z-index: 20;
+  }
+
+  .sidebarTop {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
   }
 
   .sidebarBrand {
-    font-size: var(--kitchen-font-heading-size);
-    line-height: var(--kitchen-font-heading-line);
-    font-weight: var(--kitchen-font-heading-weight);
-    color: var(--kitchen-color-brand);
-    margin-bottom: var(--kitchen-space-16);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 2px 6px;
+  }
+
+  .sidebarLogoBadge {
+    width: 46px;
+    height: 46px;
+    border-radius: 15px;
+    background-color: var(--kitchen-color-source-kitchen-soft);
+    border: var(--kitchen-border-1) solid #f3d9c4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .sidebarLogoImg {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+
+  .sidebarBrandText {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.2;
+  }
+
+  .sidebarBrandTitle {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--kitchen-color-text-primary);
+  }
+
+  .sidebarBrandSub {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--kitchen-color-text-secondary);
+    margin-top: 2px;
   }
 
   .sidebarNav {
     display: flex;
     flex-direction: column;
-    gap: var(--kitchen-space-8);
+    gap: 4px;
   }
 
   .sidebarLink {
-    min-height: var(--kitchen-touch-min);
+    min-height: 56px;
     display: flex;
     align-items: center;
-    gap: var(--kitchen-space-12);
-    padding: 0 var(--kitchen-space-12);
-    border-radius: var(--kitchen-radius-8);
+    gap: 12px;
+    padding: 5px 12px;
+    border-radius: 16px;
+    border: var(--kitchen-border-1) solid transparent;
     text-decoration: none;
     color: var(--kitchen-color-text-primary);
     font-size: var(--kitchen-font-label-size);
     line-height: var(--kitchen-font-label-line);
     font-weight: var(--kitchen-font-label-weight);
+    transition:
+      background-color var(--kitchen-motion-fast),
+      border-color var(--kitchen-motion-fast),
+      color var(--kitchen-motion-fast);
+  }
+
+  .sidebarLink:hover {
+    background-color: #faf5ee;
+  }
+
+  .sidebarIconSlot {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .sidebarIconSlot .navIcon3d {
+    width: 46px;
+    height: 46px;
+  }
+
+  .sidebarLinkLabel {
+    overflow-wrap: anywhere;
   }
 
   .sidebarLinkActive {
     background-color: var(--kitchen-color-source-kitchen-soft);
-    color: var(--kitchen-color-source-kitchen-text);
-    box-shadow: inset 0 0 0 var(--kitchen-border-1)
-      var(--kitchen-color-source-kitchen-text);
+    color: var(--kitchen-color-brand);
+    border-color: rgba(184, 74, 39, 0.34);
+    font-weight: 700;
+  }
+
+  .sidebarLinkActive:hover {
+    background-color: var(--kitchen-color-source-kitchen-soft);
   }
 
   .sidebarFooter {
     display: flex;
     flex-direction: column;
-    gap: var(--kitchen-space-12);
-    padding-top: var(--kitchen-space-16);
-    border-top: var(--kitchen-border-1) solid var(--kitchen-color-border-subtle);
+    gap: 8px;
+    padding-top: 12px;
+    border-top: var(--kitchen-border-1) solid #f0eae2;
   }
 
-  .networkStatus {
-    font-size: var(--kitchen-font-caption-size);
-    line-height: var(--kitchen-font-caption-line);
-    color: var(--kitchen-color-text-secondary);
-  }
-
-  .switchButton {
-    min-height: var(--kitchen-touch-min);
+  .sidebarSettingsLink {
+    min-height: 48px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 0 var(--kitchen-space-12);
-    border-radius: var(--kitchen-radius-8);
-    border: var(--kitchen-border-1) solid var(--kitchen-color-border-control);
-    background-color: var(--kitchen-color-surface);
+    gap: 10px;
+    padding: 5px 12px;
+    border-radius: 14px;
+    border: var(--kitchen-border-1) solid #ece5dc;
+    background-color: #faf6f0;
+    text-decoration: none;
     color: var(--kitchen-color-text-primary);
     font-size: var(--kitchen-font-label-size);
     line-height: var(--kitchen-font-label-line);
     font-weight: var(--kitchen-font-label-weight);
-    cursor: pointer;
+    transition:
+      background-color var(--kitchen-motion-fast),
+      border-color var(--kitchen-motion-fast),
+      color var(--kitchen-motion-fast);
+  }
+
+  .sidebarSettingsLink:hover {
+    background-color: #f4ece1;
+    border-color: #dfd6ca;
+  }
+
+  .sidebarSettingsIcon {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .sidebarSettingsIcon .navIcon3d {
+    width: 34px;
+    height: 34px;
+  }
+
+  .networkStatus {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 14px;
+    background-color: var(--kitchen-color-source-kitchen-soft);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--kitchen-color-review-text);
+  }
+
+  .networkStatusOffline {
+    background-color: var(--kitchen-color-warning-soft);
+    color: var(--kitchen-color-warning);
+  }
+
+  .networkDot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--kitchen-radius-pill);
+    background-color: var(--kitchen-color-success);
+    flex-shrink: 0;
+  }
+
+  .networkStatusOffline .networkDot {
+    background-color: var(--kitchen-color-warning);
   }
 
   .contentColumn {
-    margin-left: 220px;
+    margin-left: 280px;
+  }
+
+  .contentColumnFocused {
+    margin-left: 0;
   }
 
   .header {
     height: auto;
-    padding: var(--kitchen-space-16) var(--kitchen-space-24);
+    padding: 20px var(--kitchen-space-24) 12px;
+    background-color: transparent;
+    border-bottom: 0;
   }
 
-  .settingsIconLink,
   .tabBar {
     display: none;
   }
 
+  /* Web content opens full width */
   .main {
-    padding: var(--kitchen-space-24);
-    max-width: calc(680px + 2 * var(--kitchen-space-24));
+    width: 100%;
+    max-width: none;
+    padding: var(--kitchen-space-12) var(--kitchen-space-24)
+      var(--kitchen-space-24);
   }
 }
 
 @media (min-width: 1280px) {
   .sidebar {
-    width: 240px;
+    width: 264px;
   }
 
   .contentColumn {
-    margin-left: 240px;
+    margin-left: 296px;
+  }
+
+  .contentColumnFocused {
+    margin-left: 0;
   }
 
   .header {
-    padding: var(--kitchen-space-20) var(--kitchen-space-32);
+    padding: 24px var(--kitchen-space-32) 12px;
   }
 
   .main {
-    padding: var(--kitchen-space-32);
-    max-width: calc(1040px + 2 * var(--kitchen-space-32));
+    width: 100%;
+    max-width: none;
+    padding: var(--kitchen-space-12) var(--kitchen-space-32)
+      var(--kitchen-space-32);
   }
 }

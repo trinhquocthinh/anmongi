@@ -20,8 +20,15 @@ export function FavoriteDishesSection({
 }: FavoriteDishesSectionProps) {
   return (
     <section className={styles.section}>
-      <h2 className={styles.sectionTitle}>Món ruột (chọn vài món)</h2>
       <div className={styles.card}>
+        <div className={styles.cardHeaderRow}>
+          <h2 className={styles.sectionTitle}>Món ruột (chọn vài món)</h2>
+          {favoriteDishIds.length > 0 ? (
+            <span className={styles.selectedCount}>
+              Đã chọn {favoriteDishIds.length}
+            </span>
+          ) : null}
+        </div>
         {DISH_ROLE_OPTIONS.map((roleOpt) => {
           const options = dishes
             .filter((dish) => dish.role === roleOpt.value)

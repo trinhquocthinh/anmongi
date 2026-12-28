@@ -4,10 +4,10 @@ import type { HttpRequestFn } from "../../../../../shared/api/httpClient";
 import { getErrorMessage } from "../../../../../shared/utils/errors/getErrorMessage";
 import { useKitchenOnboarding } from "../../../application/useKitchenOnboarding";
 import { resolveReturnPath } from "../../../domain/onboardingDraft";
-import { ALLERGY_DISCLAIMER_TEXT } from "../../../../../shared/constants/allergyDisclaimer";
 import { createKitchenProfileApi } from "../../../infrastructure/kitchenProfileApi";
 import { FavoriteDishesSection } from "../../components/FavoriteDishesSection";
-import { MemberPreferencePicker } from "../../components/MemberPreferencePicker";
+import { MembersSection } from "../../components/MembersSection";
+import { StickySaveBar } from "../../components/StickySaveBar";
 import { TasteAndServingsSection } from "../../components/TasteAndServingsSection";
 import styles from "../../components/onboarding.module.css";
 
@@ -54,7 +54,7 @@ function OnboardingLoadError({
   );
 }
 
-function MembersSection({
+function OnboardingBento({
   onboarding,
   isDisabled,
 }: {
@@ -62,75 +62,35 @@ function MembersSection({
   isDisabled: boolean;
 }) {
   const { draft, saveError } = onboarding;
-  if (!draft || draft.members.length === 0) {
-    return null;
-  }
+  if (!draft) return null;
   return (
-    <section className={styles.section}>
-      <h2 className={styles.sectionTitle}>Sở thích thành viên</h2>
-      <p className={styles.disclaimer}>{ALLERGY_DISCLAIMER_TEXT}</p>
-      <div className={styles.memberList}>
-        {draft.members.map((member) => (
-          <MemberPreferencePicker
-            key={member.memberId}
-            member={member}
-            ingredients={onboarding.ingredients}
-            isDisabled={isDisabled}
-            showDisclaimer={false}
-            error={
-              saveError?.target === "member" &&
-              saveError.memberId === member.memberId
-                ? {
-                    message: saveError.message,
-                    canReload: saveError.canReload,
-                  }
-                : null
-            }
-            onTogglePrepTag={onboarding.togglePrepTag}
-            onToggleCookMethod={onboarding.toggleCookMethod}
-            onToggleLikedIngredient={onboarding.toggleLikedIngredient}
-            onToggleDislikedIngredient={onboarding.toggleDislikedIngredient}
-            onReload={onboarding.reloadAll}
-          />
-        ))}
+    <div className={styles.bentoGrid}>
+      <div className={styles.tasteArea}>
+        <TasteAndServingsSection
+          region={draft.region}
+          defaultServings={draft.defaultServings}
+          isDisabled={isDisabled}
+          servingsError={
+            saveError?.target === "servings" ? saveError.message : null
+          }
+          onSelectRegion={onboarding.setRegion}
+          onChangeServings={onboarding.changeServings}
+        />
       </div>
-    </section>
-  );
-}
-
-function StickySaveBar({
-  hasTabBar,
-  isSaving,
-  submitError,
-  onSave,
-}: {
-  hasTabBar: boolean;
-  isSaving: boolean;
-  submitError: string | null;
-  onSave: () => void;
-}) {
-  return (
-    <div
-      className={
-        hasTabBar
-          ? `${styles.stickyBar} ${styles.stickyBarAboveTabBar}`
-          : styles.stickyBar
-      }
-    >
-      {submitError ? (
-        <p role="alert" className={styles.alertMessage}>
-          {submitError}
-        </p>
-      ) : null}
-      <button
-        type="button"
-        className={styles.primaryButton}
-        disabled={isSaving}
-        aria-busy={isSaving}
-        onClick={onSave}
-      >
-        {isSaving ? "Đang lưu…" : "Lưu & Xem gợi ý món"}
-      </button>
+      <div className={styles.membersArea}>
+        <MembersSection onboarding={onboarding} isDisabled={isDisabled} />
+      </div>
+      <div className={styles.favoritesArea}>
+        <FavoriteDishesSection
+          dishes={onboarding.dishes}
+          favoriteDishIds={draft.favoriteDishIds}
+          isDisabled={isDisabled}
+          favoritesError={
+            saveError?.target === "favorites" ? saveError.message : null
+          }
+          onToggleFavorite={onboarding.toggleFavoriteDish}
+        />
+      </div>
     </div>
   );
 }
@@ -138,13 +98,15 @@ function StickySaveBar({
 function OnboardingContent({
   onboarding,
   isReadOnly,
-  hasTabBar,
+  isSettingsEdit,
   onSave,
+  onSkipWithDefaults,
 }: {
   onboarding: ReturnType<typeof useKitchenOnboarding>;
   isReadOnly: boolean;
-  hasTabBar: boolean;
+  isSettingsEdit: boolean;
   onSave: () => void;
+  onSkipWithDefaults: () => void;
 }) {
   const { draft, saveError } = onboarding;
   const pageRef = useRef<HTMLDivElement>(null);
@@ -162,34 +124,17 @@ function OnboardingContent({
 
   return (
     <div ref={pageRef} className={styles.page}>
-      <TasteAndServingsSection
-        region={draft.region}
-        defaultServings={draft.defaultServings}
-        isDisabled={isDisabled}
-        servingsError={
-          saveError?.target === "servings" ? saveError.message : null
-        }
-        onSelectRegion={onboarding.setRegion}
-        onChangeServings={onboarding.changeServings}
-      />
-      <MembersSection onboarding={onboarding} isDisabled={isDisabled} />
-      <FavoriteDishesSection
-        dishes={onboarding.dishes}
-        favoriteDishIds={draft.favoriteDishIds}
-        isDisabled={isDisabled}
-        favoritesError={
-          saveError?.target === "favorites" ? saveError.message : null
-        }
-        onToggleFavorite={onboarding.toggleFavoriteDish}
-      />
+      <OnboardingBento onboarding={onboarding} isDisabled={isDisabled} />
       {!isReadOnly ? (
         <StickySaveBar
-          hasTabBar={hasTabBar}
+          hasTabBar={isSettingsEdit}
+          isSettingsEdit={isSettingsEdit}
           isSaving={onboarding.isSaving}
           submitError={
             saveError?.target === "submit" ? saveError.message : null
           }
           onSave={onSave}
+          onSkipWithDefaults={onSkipWithDefaults}
         />
       ) : null}
     </div>
@@ -222,16 +167,27 @@ export function OnboardingPage({ request, isReadOnly }: OnboardingPageProps) {
     return <OnboardingSkeleton />;
   }
 
+  const isSettingsEdit = location.pathname.startsWith("/settings");
+  const navigateAfterSave = () => {
+    const target = isSettingsEdit
+      ? "/settings"
+      : resolveReturnPath(location.state);
+    void navigate(target, { replace: true });
+  };
+
   return (
     <OnboardingContent
       onboarding={onboarding}
       isReadOnly={isReadOnly}
-      hasTabBar={location.pathname.startsWith("/settings")}
+      isSettingsEdit={isSettingsEdit}
       onSave={() => {
         void onboarding.save().then((ok) => {
-          if (ok && isMountedRef.current) {
-            void navigate(resolveReturnPath(location.state), { replace: true });
-          }
+          if (ok && isMountedRef.current) navigateAfterSave();
+        });
+      }}
+      onSkipWithDefaults={() => {
+        void onboarding.skipWithDefaults().then((ok) => {
+          if (ok && isMountedRef.current) navigateAfterSave();
         });
       }}
     />

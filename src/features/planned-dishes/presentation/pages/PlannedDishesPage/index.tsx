@@ -7,14 +7,18 @@ import {
   type RefObject,
 } from "react";
 import type { HttpRequestFn } from "../../../../../shared/api/httpClient";
-import ui from "../../../../../shared/styles/kitchenUi.module.css";
 import { useMarketSwap } from "../../../application/useMarketSwap";
 import { usePlannedDishes } from "../../../application/usePlannedDishes";
 import { useSuggestions } from "../../../application/useSuggestions";
+import { MAX_PLANNED_DISHES } from "../../../domain/plannedDishReorder";
 import { createPlannedDishesApi } from "../../../infrastructure/plannedDishesApi";
-import { MarketSwapSheet } from "../../components/MarketSwapSheet";
 import styles from "../../components/plannedDishes.module.css";
-import { PlannedDishConflictSheet } from "./PlannedDishConflictSheet";
+import { MobileQueueTray } from "./MobileQueueTray";
+import {
+  PageIntroBar,
+  PageTopNotices,
+  PlannedDishesSheets,
+} from "./PlannedDishesParts";
 import { PlannedQueueSection } from "./PlannedQueueSection";
 import { SuggestionsSection } from "./SuggestionsSection";
 
@@ -23,70 +27,25 @@ export interface PlannedDishesPageProps {
   isReadOnly: boolean;
 }
 
-function PageTopNotices({
-  isQueueFull,
-  queueFullNoticeId,
-  status,
-  bannerError,
-  canRetryBanner,
-  onRetryBanner,
-}: {
-  isQueueFull: boolean;
-  queueFullNoticeId: string;
-  status: { id: number; text: string } | null;
-  bannerError: string | null;
-  canRetryBanner: boolean;
-  onRetryBanner: () => void;
-}) {
-  return (
-    <>
-      {isQueueFull ? (
-        <p id={queueFullNoticeId} className={styles.queueFullNotice}>
-          Đã đủ 7 món. Check-in hoặc gỡ bớt 1 món để thêm món mới.
-        </p>
-      ) : null}
-      {status ? (
-        <p key={status.id} role="status" className={ui.statusToast}>
-          {status.text}
-        </p>
-      ) : null}
-      {bannerError ? (
-        <div className={`${ui.actionAlert} ${styles.bannerRow}`}>
-          <p role="alert" className={ui.captionText}>
-            {bannerError}
-          </p>
-          {canRetryBanner ? (
-            <button
-              type="button"
-              className={ui.secondaryControl}
-              onClick={onRetryBanner}
-            >
-              Thử lại
-            </button>
-          ) : null}
-        </div>
-      ) : null}
-    </>
-  );
-}
-
-function PlannedDishesColumns({
-  planned,
-  suggestions,
-  isReadOnly,
-  queueFullNoticeId,
-  queueHeadingRef,
-  onSwapDish,
-}: {
+interface PlannedDishesColumnsProps {
   planned: ReturnType<typeof usePlannedDishes>;
   suggestions: ReturnType<typeof useSuggestions>;
   isReadOnly: boolean;
   queueFullNoticeId: string;
   queueHeadingRef: RefObject<HTMLHeadingElement | null>;
+  isMobileQueueOpen: boolean;
+  onCloseMobileQueue: () => void;
   onSwapDish: ReturnType<typeof useMarketSwap>["openSwap"];
-}) {
+}
+
+function PlannedDishesColumns(props: PlannedDishesColumnsProps) {
+  const { planned, suggestions, isReadOnly } = props;
   const isAddLocked =
     planned.isQueueFull || planned.queue === null || planned.isSaving;
+  const queuedDishIds = useMemo(
+    () => new Set((planned.queue?.items ?? []).map((item) => item.dishId)),
+    [planned.queue?.items],
+  );
   return (
     <div className={styles.columns}>
       <PlannedQueueSection
@@ -96,12 +55,14 @@ function PlannedDishesColumns({
         isReadOnly={isReadOnly}
         isSaving={planned.isSaving}
         servingsError={planned.servingsError}
-        headingRef={queueHeadingRef}
+        headingRef={props.queueHeadingRef}
+        isMobileOpen={props.isMobileQueueOpen}
+        onCloseMobile={props.onCloseMobileQueue}
         onRetryLoad={planned.retryLoad}
         onChangeServings={(item, n) => void planned.updateServings(item, n)}
         onReorder={planned.reorderDishes}
         onRemove={planned.removeDish}
-        onSwap={onSwapDish}
+        onSwap={props.onSwapDish}
       />
       <SuggestionsSection
         role={suggestions.role}
@@ -113,64 +74,16 @@ function PlannedDishesColumns({
         actionError={planned.suggestionError}
         isReadOnly={isReadOnly}
         isAddLocked={isAddLocked}
-        queueFullNoticeId={planned.isQueueFull ? queueFullNoticeId : undefined}
+        queuedDishIds={queuedDishIds}
+        queueFullNoticeId={
+          planned.isQueueFull ? props.queueFullNoticeId : undefined
+        }
         onRoleChange={suggestions.setRole}
         onToggleDisliked={suggestions.setIncludeDisliked}
         onRetryLoad={suggestions.retry}
         onAddDish={(id, name) => void planned.addDish(id, name)}
       />
     </div>
-  );
-}
-
-function PlannedDishesSheets({
-  planned,
-  marketSwap,
-  queueHeadingRef,
-  onConflictRetryDone,
-}: {
-  planned: ReturnType<typeof usePlannedDishes>;
-  marketSwap: ReturnType<typeof useMarketSwap>;
-  queueHeadingRef: RefObject<HTMLHeadingElement | null>;
-  onConflictRetryDone: (shouldFocusHeading: boolean) => void;
-}) {
-  return (
-    <>
-      <MarketSwapSheet
-        target={marketSwap.target}
-        marketGroup={marketSwap.marketGroup}
-        includeDisliked={marketSwap.includeDisliked}
-        items={marketSwap.items}
-        hiddenDislikedCount={marketSwap.hiddenDislikedCount}
-        isLoading={marketSwap.isLoading}
-        loadError={marketSwap.loadError}
-        selectedDishId={marketSwap.selectedDishId}
-        isSwapping={marketSwap.isSwapping}
-        swapError={marketSwap.swapError}
-        canRetrySwap={marketSwap.canRetrySwap}
-        fallbackFocusRef={queueHeadingRef}
-        onSelectMarketGroup={marketSwap.setMarketGroup}
-        onToggleDisliked={marketSwap.setIncludeDisliked}
-        onSelectDish={marketSwap.selectDish}
-        onConfirmSwap={() => void marketSwap.confirmSwap()}
-        onRetrySwap={() => void marketSwap.retrySwap()}
-        onRetryLoad={marketSwap.retryLoad}
-        onClose={marketSwap.closeSwap}
-      />
-      <PlannedDishConflictSheet
-        conflict={planned.conflict}
-        isSaving={planned.isSaving}
-        fallbackFocusRef={queueHeadingRef}
-        onRetry={() => {
-          const type = planned.conflict?.intendedAction.type;
-          const shouldFocusHeading = type === "remove" || type === "swap";
-          void planned.retryConflict().then((ok) => {
-            if (ok) onConflictRetryDone(shouldFocusHeading);
-          });
-        }}
-        onDismiss={planned.dismissConflict}
-      />
-    </>
   );
 }
 
@@ -189,15 +102,11 @@ function useHeadingFocusAfterClose(
   return () => setFocusRequest((n) => n + 1);
 }
 
-export function PlannedDishesPage({
-  request,
-  isReadOnly,
-}: PlannedDishesPageProps) {
+function usePlannedDishesState(request: HttpRequestFn) {
   const api = useMemo(() => createPlannedDishesApi(request), [request]);
   const planned = usePlannedDishes(api);
   const suggestions = useSuggestions(api);
   const queueHeadingRef = useRef<HTMLHeadingElement>(null);
-  const queueFullNoticeId = useId();
   const marketSwap = useMarketSwap(api, {
     onSwapSuccess: (statusText) => {
       requestHeadingFocus();
@@ -209,15 +118,36 @@ export function PlannedDishesPage({
       planned.reportBannerError(message);
     },
   });
-  const isAnySheetOpen =
-    marketSwap.target !== null || planned.conflict !== null;
   const requestHeadingFocus = useHeadingFocusAfterClose(
-    isAnySheetOpen,
+    marketSwap.target !== null || planned.conflict !== null,
     queueHeadingRef,
   );
+  return {
+    planned,
+    suggestions,
+    marketSwap,
+    queueHeadingRef,
+    requestHeadingFocus,
+  };
+}
+
+export function PlannedDishesPage({
+  request,
+  isReadOnly,
+}: PlannedDishesPageProps) {
+  const {
+    planned,
+    suggestions,
+    marketSwap,
+    queueHeadingRef,
+    requestHeadingFocus,
+  } = usePlannedDishesState(request);
+  const queueFullNoticeId = useId();
+  const [isMobileQueueOpen, setIsMobileQueueOpen] = useState(false);
 
   return (
     <div className={styles.page}>
+      <PageIntroBar />
       <PageTopNotices
         isQueueFull={planned.isQueueFull}
         queueFullNoticeId={queueFullNoticeId}
@@ -235,7 +165,15 @@ export function PlannedDishesPage({
         isReadOnly={isReadOnly}
         queueFullNoticeId={queueFullNoticeId}
         queueHeadingRef={queueHeadingRef}
+        isMobileQueueOpen={isMobileQueueOpen}
+        onCloseMobileQueue={() => setIsMobileQueueOpen(false)}
         onSwapDish={marketSwap.openSwap}
+      />
+      <MobileQueueTray
+        items={planned.queue?.items ?? null}
+        maxDishes={MAX_PLANNED_DISHES}
+        isOpen={isMobileQueueOpen}
+        onOpen={() => setIsMobileQueueOpen(true)}
       />
       <PlannedDishesSheets
         planned={planned}

@@ -50,4 +50,34 @@ describe("AppShell: nút Quay lại", () => {
       expect(router.state.location.pathname).toBe("/pantry");
     });
   });
+
+  it("ẩn sidebar, tab bar và nút Quay lại ở /onboarding; hiện nút Cài đặt ở /settings/kitchen-profile", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(statusResponse());
+    const user = userEvent.setup();
+    const { router } = renderAppAt("/onboarding");
+
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+        "Thiết lập bếp",
+      );
+    });
+    expect(
+      screen.queryByRole("navigation", { name: "Điều hướng thanh bên" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Quay lại/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: /Chữ lớn/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Đăng xuất" }),
+    ).toBeInTheDocument();
+
+    await act(async () => {
+      await router.navigate("/settings/kitchen-profile");
+    });
+    await user.click(await screen.findByRole("button", { name: "Cài đặt" }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/settings");
+    });
+  });
 });

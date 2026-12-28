@@ -9,7 +9,7 @@ import {
   PREP_TAG_OPTIONS,
 } from "../../../shared/constants/dishLabels";
 
-export type SuggestionRoleFilter = "ALL" | DishRole;
+export type SuggestionRoleFilter = "ALL" | DishRole | "RESCUE";
 
 export const SUGGESTION_ROLE_OPTIONS: ReadonlyArray<{
   value: SuggestionRoleFilter;
@@ -17,8 +17,33 @@ export const SUGGESTION_ROLE_OPTIONS: ReadonlyArray<{
 }> = [
   { value: "ALL", label: "Tất cả" },
   { value: "MAIN", label: "Món mặn" },
-  { value: "SIDE_SOUP_VEG", label: "Canh, rau" },
+  { value: "SIDE_SOUP_VEG", label: "Canh / Rau" },
+  { value: "RESCUE", label: "Giải cứu tủ lạnh" },
 ];
+
+const SEED_IMAGE_ALIASES: Record<string, string> = {
+  dish_seed_canh_chua: "dish_seed_canh_chua_ca",
+  dish_seed_dau_hu: "dish_seed_dau_sot_ca",
+  dish_seed_rau_xao: "dish_seed_cai_thia_xao",
+};
+
+export function isPantryRescueReason(code: string): boolean {
+  return (
+    code === "PANTRY_USE_SOON" ||
+    code === "PANTRY_STORED" ||
+    code === "USE_SOON"
+  );
+}
+
+export function isPantryRescueItem(item: SuggestionItemDto): boolean {
+  return item.reasons.some((reason) => isPantryRescueReason(reason.code));
+}
+
+export function getDishImageSrc(dishId: string): string | null {
+  if (!dishId.startsWith("dish_seed_")) return null;
+  const resolved = SEED_IMAGE_ALIASES[dishId] ?? dishId;
+  return `/dish-images/${resolved}.webp`;
+}
 
 export interface GroupedPrepMismatch {
   memberId: string;
@@ -27,7 +52,7 @@ export interface GroupedPrepMismatch {
 }
 
 export function getDishRoleLabel(role: DishRole): string {
-  return role === "MAIN" ? "Món mặn" : "Canh, rau";
+  return role === "MAIN" ? "Món mặn" : "Canh / Rau";
 }
 
 export function findCookMethodLabel(

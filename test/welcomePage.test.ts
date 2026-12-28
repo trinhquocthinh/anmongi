@@ -46,10 +46,21 @@ describe("K00 welcome.html và welcome.js", () => {
 
     expect(document.title).toBe("anmongi của famizi");
     expect(googleLink?.textContent).toContain("Đăng nhập bằng Google");
-    expect(managedLink?.textContent).toContain("Tài khoản famizi");
+    expect(managedLink?.textContent).toContain("Đăng nhập tài khoản famizi");
     expect(document.body.textContent).toContain(
       "Hai cách đăng nhập là hai tài khoản khác nhau",
     );
+    expect(googleLink?.getAttribute("href")).toBe(
+      "/api/auth/start?method=google&returnTo=%2Ftoday",
+    );
+    expect(managedLink?.getAttribute("href")).toBe(
+      "/api/auth/start?method=managed&returnTo=%2Ftoday",
+    );
+  });
+
+  it("đưa về /today khi mở thẳng /welcome.html, để đăng nhập xong không quay lại trang chào", () => {
+    const { googleLink, managedLink } = runWelcomePage("/welcome.html?a=1");
+
     expect(googleLink?.getAttribute("href")).toBe(
       "/api/auth/start?method=google&returnTo=%2Ftoday",
     );

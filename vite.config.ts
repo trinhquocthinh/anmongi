@@ -3,7 +3,25 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: "anmongi-dev",
+      apply: (_config, { command, mode, isPreview }) =>
+        command === "serve" && mode === "development" && !isPreview,
+      async configureServer(server) {
+        const { createDevMiddleware } =
+          await server.ssrLoadModule("/dev/middleware.ts");
+        server.middlewares.use(
+          createDevMiddleware({
+            backend: process.env.ANMONGI_DEV_API === "backend",
+            newKitchen: process.env.ANMONGI_DEV_NEW_KITCHEN === "1",
+            root: server.config.root,
+          }),
+        );
+      },
+    },
+  ],
   resolve: {
     alias: {
       "@src": fileURLToPath(new URL("./src", import.meta.url)),
@@ -12,10 +30,14 @@ export default defineConfig({
   server: {
     port: 5175,
     strictPort: true,
-    proxy: {
-      "/api/v1/kitchen": "http://localhost:3001",
-      "/api": "http://localhost:3000",
-    },
+    ...(process.env.ANMONGI_DEV_API === "backend"
+      ? {
+          proxy: {
+            "/api/v1/kitchen": "http://localhost:3001",
+            "/api": "http://localhost:3000",
+          },
+        }
+      : {}),
   },
   build: {
     outDir: "dist",

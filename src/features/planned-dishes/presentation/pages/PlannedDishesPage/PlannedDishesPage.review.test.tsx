@@ -176,7 +176,7 @@ describe("PlannedDishesPage — Kéo thả an toàn và giữ focus", () => {
         makeSuggestionResponse({
           items: [
             makeSuggestionItem({
-              dish: makeDish({ id: "dish_seed_ca_kho", name: "Cá kho tộ" }),
+              dish: makeDish({ id: "dish_seed_bo_kho", name: "Bò kho" }),
             }),
           ],
         }),
@@ -186,7 +186,7 @@ describe("PlannedDishesPage — Kéo thả an toàn và giữ focus", () => {
     renderPlannedDishesPage(fetchMock);
     await user.click(
       await screen.findByRole("button", {
-        name: "Thêm vào Món sắp nấu: Cá kho tộ",
+        name: "Thêm vào Món sắp nấu: Bò kho",
       }),
     );
     await user.click(await screen.findByRole("button", { name: "Thử lại" }));

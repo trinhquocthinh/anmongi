@@ -142,12 +142,12 @@ describe("OnboardingPage (K02)", () => {
     });
 
     const { router } = renderOnboardingPage(fetchMock);
-    await screen.findByRole("heading", { name: "Mẹ" });
+    await screen.findByRole("tab", { name: "Mẹ" });
 
     const user = userEvent.setup();
-    const softButtons = screen.getAllByRole("button", { name: /Mềm/ });
-    await user.click(softButtons[0]!);
-    await user.click(softButtons[1]!);
+    await user.click(screen.getByRole("button", { name: /Mềm/ }));
+    await user.click(screen.getByRole("tab", { name: "Bé Bi" }));
+    await user.click(screen.getByRole("button", { name: /Mềm/ }));
     await user.click(screen.getByRole("button", { name: /Thịt kho tàu/ }));
 
     await user.click(
@@ -190,5 +190,42 @@ describe("OnboardingPage (K02)", () => {
     expect(
       screen.queryByRole("button", { name: "Lưu & Xem gợi ý món" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("nút Bỏ qua, dùng mặc định bỏ qua mọi chỉnh sửa dở và chỉ lưu MIXED, 2 phần", async () => {
+    const putCalls: Array<{ url: string; body: Record<string, unknown> }> = [];
+    const fetchMock = vi.fn<typeof fetch>(async (input, init) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (init?.method === "PUT") {
+        putCalls.push({
+          url,
+          body: JSON.parse(String(init.body)) as Record<string, unknown>,
+        });
+        return jsonRes(200, makeSavedProfileBody());
+      }
+      if (url === "/api/v1/kitchen/profile")
+        return jsonRes(200, { profile: null, favoriteDishIds: [] });
+      if (url === "/api/v1/kitchen/member-preferences")
+        return jsonRes(200, makeMembersBody());
+      return jsonRes(200, makeDishesBody());
+    });
+
+    const { router } = renderOnboardingPage(fetchMock);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("radio", { name: "Miền Bắc" }));
+    await user.click(screen.getByRole("button", { name: "Tăng số phần" }));
+    await user.click(screen.getByRole("button", { name: /Mềm/ }));
+    await user.click(
+      screen.getByRole("button", { name: "Bỏ qua, dùng mặc định" }),
+    );
+
+    await waitFor(() =>
+      expect(router.state.location.pathname).toBe("/planned-dishes"),
+    );
+    expect(putCalls).toHaveLength(1);
+    expect(putCalls[0]?.url).toBe("/api/v1/kitchen/profile");
+    expect(putCalls[0]?.body.region).toBe("MIXED");
+    expect(putCalls[0]?.body.defaultServings).toBe(2);
+    expect("favoriteDishIds" in (putCalls[0]?.body ?? {})).toBe(false);
   });
 });

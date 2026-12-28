@@ -23,7 +23,7 @@ function RegionFieldset({
   return (
     <fieldset className={`${styles.fieldset} ${styles.group}`}>
       <legend className={styles.groupLabel}>Khẩu vị vùng miền</legend>
-      <div className={styles.chipList}>
+      <div className={styles.regionGrid}>
         {REGION_OPTIONS.map((opt) => {
           const selected = region === opt.value;
           return (
@@ -64,30 +64,32 @@ function ServingsStepper({
   onChangeServings: (delta: -1 | 1) => void;
 }) {
   return (
-    <div className={styles.group}>
-      <span className={styles.groupLabel}>Số phần nấu mặc định</span>
-      <div className={styles.stepper}>
-        <button
-          type="button"
-          aria-label="Giảm số phần"
-          className={styles.stepperButton}
-          disabled={isDisabled || defaultServings <= 1}
-          onClick={() => onChangeServings(-1)}
-        >
-          −
-        </button>
-        <span className={styles.servingsValue} aria-live="polite">
-          {defaultServings} phần
-        </span>
-        <button
-          type="button"
-          aria-label="Tăng số phần"
-          className={styles.stepperButton}
-          disabled={isDisabled}
-          onClick={() => onChangeServings(1)}
-        >
-          +
-        </button>
+    <div className={styles.servingsGroup}>
+      <div className={styles.servingsRow}>
+        <span className={styles.groupLabel}>Số phần nấu mặc định</span>
+        <div className={styles.stepper}>
+          <button
+            type="button"
+            aria-label="Giảm số phần"
+            className={styles.stepperButton}
+            disabled={isDisabled || defaultServings <= 1}
+            onClick={() => onChangeServings(-1)}
+          >
+            −
+          </button>
+          <span className={styles.servingsValue} aria-live="polite">
+            {defaultServings} phần
+          </span>
+          <button
+            type="button"
+            aria-label="Tăng số phần"
+            className={styles.stepperButton}
+            disabled={isDisabled}
+            onClick={() => onChangeServings(1)}
+          >
+            +
+          </button>
+        </div>
       </div>
       {servingsError ? (
         <p role="alert" className={styles.alertMessage}>
@@ -108,8 +110,8 @@ export function TasteAndServingsSection({
 }: TasteAndServingsSectionProps) {
   return (
     <section className={styles.section}>
-      <h2 className={styles.sectionTitle}>Khẩu vị &amp; số phần</h2>
       <div className={styles.card}>
+        <h2 className={styles.sectionTitle}>Khẩu vị &amp; số phần</h2>
         <RegionFieldset
           region={region}
           isDisabled={isDisabled}

@@ -11,7 +11,10 @@ import styles from "./BottomSheet.module.css";
 export interface BottomSheetProps {
   open: boolean;
   title: string;
+  headerBadge?: string;
   preventClose?: boolean;
+  desktopVariant?: "drawer" | "modal";
+  modalWidth?: "sm" | "md";
   fallbackFocusRef?: RefObject<HTMLElement | null> | undefined;
   onClose: () => void;
   children: ReactNode;
@@ -62,6 +65,16 @@ function useDialogSync(
 
   useEffect(() => {
     if (!open) return;
+    const html = document.documentElement;
+    const prevOverflow = html.style.overflow;
+    html.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = prevOverflow;
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -73,10 +86,52 @@ function useDialogSync(
   }, [open, preventClose, onClose]);
 }
 
+function SheetHeader({
+  titleId,
+  title,
+  headerBadge,
+  preventClose,
+  onClose,
+}: {
+  titleId: string;
+  title: string;
+  headerBadge?: string | undefined;
+  preventClose: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <div className={styles.header}>
+      <span className={styles.grabber} aria-hidden="true" />
+      <div className={styles.headerRow}>
+        <div className={styles.titleGroup}>
+          <h2 id={titleId} className={styles.title}>
+            {title}
+          </h2>
+          {headerBadge ? (
+            <span className={styles.headerBadge}>{headerBadge}</span>
+          ) : null}
+        </div>
+        <button
+          type="button"
+          aria-label="Đóng"
+          className={styles.closeButton}
+          disabled={preventClose}
+          onClick={onClose}
+        >
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function BottomSheet({
   open,
   title,
+  headerBadge,
   preventClose = false,
+  desktopVariant = "drawer",
+  modalWidth = "sm",
   fallbackFocusRef,
   onClose,
   children,
@@ -95,11 +150,16 @@ export function BottomSheet({
     if (event.target === dialogRef.current) tryClose();
   };
 
+  const dialogClass =
+    desktopVariant === "modal"
+      ? `${styles.dialog} ${styles.dialogModal} ${modalWidth === "md" ? styles.dialogModalMd : ""}`
+      : styles.dialog;
+
   return (
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      className={styles.dialog}
+      className={dialogClass}
       onCancel={(event) => {
         event.preventDefault();
         tryClose();
@@ -107,19 +167,13 @@ export function BottomSheet({
       onClick={handleBackdropClick}
     >
       <div className={styles.sheet}>
-        <div className={styles.header}>
-          <h2 id={titleId} className={styles.title}>
-            {title}
-          </h2>
-          <button
-            type="button"
-            className={styles.closeButton}
-            disabled={preventClose}
-            onClick={tryClose}
-          >
-            Đóng
-          </button>
-        </div>
+        <SheetHeader
+          titleId={titleId}
+          title={title}
+          headerBadge={headerBadge}
+          preventClose={preventClose}
+          onClose={tryClose}
+        />
         <div className={styles.body}>{children}</div>
       </div>
     </dialog>

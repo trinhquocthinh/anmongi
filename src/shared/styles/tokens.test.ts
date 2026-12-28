@@ -19,7 +19,7 @@ describe("Design tokens và global CSS", () => {
     expect(tokensCss).toContain("prefers-reduced-motion: reduce");
   });
 
-  it("khai báo bố cục tablet 560px, lưới desktop 340px và font Be Vietnam Pro trong global.css", () => {
+  it("khai báo bố cục tablet 600px, lưới desktop 340px và font Be Vietnam Pro trong global.css", () => {
     const globalCss = readFileSync(globalPath, "utf8");
 
     expect(globalCss).toContain('"Be Vietnam Pro", system-ui, sans-serif');
@@ -27,7 +27,7 @@ describe("Design tokens và global CSS", () => {
       path.join(rootDir, "src/app/AppShell.module.css"),
       "utf8",
     );
-    expect(shellCss).toContain("min(560px, calc(100% - 48px))");
+    expect(shellCss).toContain("min(600px, calc(100% - 48px))");
     expect(globalCss).toContain("minmax(0, 1fr) 340px");
     expect(globalCss).toContain(":focus-visible");
   });

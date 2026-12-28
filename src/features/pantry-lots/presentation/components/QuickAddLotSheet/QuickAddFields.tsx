@@ -6,65 +6,84 @@ import {
   type StorageZone,
 } from "@trinhquocthinh/contracts";
 import type { RefObject } from "react";
+import { getIngredientIconSrc } from "../../../../../shared/constants/ingredientIcons";
 import ui from "../../../../../shared/styles/kitchenUi.module.css";
 import {
   CATEGORY_OPTIONS,
   LOT_SIZE_LABELS,
   STORAGE_ZONE_LABELS,
 } from "../../../domain/pantryLabels";
-import pantryStyles from "../pantry.module.css";
 import styles from "./QuickAddLotSheet.module.css";
 
-function RadioChipGroup<T extends string>({
-  legend,
-  name,
-  options,
-  selected,
+const CATEGORY_EXAMPLES: Readonly<Record<ShelfLifeCategoryCode, string>> = {
+  RAW_MEAT_SEAFOOD: "thịt heo, ức gà, cá, tôm",
+  FROZEN_PORTION: "thịt cá chia phần",
+  LEAFY_VEG_TOFU: "cải thìa, đậu hũ, nấm",
+  HARDY_VEG_FRUIT: "cà rốt, cà chua, bí",
+  EGGS_DAIRY_CHILLED: "trứng gà, sữa mở nắp",
+  FRESH_HERB_CONDIMENT: "ớt, chanh, hành lá, sả",
+};
+
+const ZONE_SUB_LABELS: Readonly<Record<StorageZone, string>> = {
+  CHILLER: "4°C",
+  FREEZER: "-18°C",
+  PANTRY_AMBIENT: "Kệ bếp",
+};
+
+const ZONE_ICON_SRC: Readonly<Record<StorageZone, string>> = {
+  CHILLER: "/ingredient-icons/zone_chiller.webp",
+  FREEZER: "/ingredient-icons/zone_freezer.webp",
+  PANTRY_AMBIENT: "/ingredient-icons/zone_ambient.webp",
+};
+
+const ZONE_ACTIVE_CLASS: Readonly<Record<StorageZone, string | undefined>> = {
+  CHILLER: styles.zoneCardChillerActive,
+  FREEZER: styles.zoneCardFreezerActive,
+  PANTRY_AMBIENT: styles.zoneCardAmbientActive,
+};
+
+function CategoryOptionTile({
+  option,
+  isSelected,
   disabled,
-  error,
-  errorId,
+  inputRef,
   onSelect,
 }: {
-  legend: string;
-  name: string;
-  options: ReadonlyArray<{ value: T; label: string }>;
-  selected: T;
+  option: (typeof CATEGORY_OPTIONS)[number];
+  isSelected: boolean;
   disabled: boolean;
-  error?: string | null;
-  errorId?: string;
-  onSelect: (value: T) => void;
+  inputRef?: RefObject<HTMLInputElement | null> | undefined;
+  onSelect: (code: ShelfLifeCategoryCode) => void;
 }) {
   return (
-    <fieldset
-      className={styles.fieldset}
-      aria-describedby={error && errorId ? errorId : undefined}
+    <label
+      className={`${styles.categoryCard} ${styles.focusWithinRing} ${isSelected ? styles.categoryCardActive : ""}`}
     >
-      <legend className={styles.fieldLabel}>{legend}</legend>
-      <div className={pantryStyles.chipRow}>
-        {options.map((option) => (
-          <label
-            key={option.value}
-            className={`${ui.chip} ${styles.focusWithinRing} ${selected === option.value ? ui.chipSelected : ""}`}
-          >
-            <input
-              type="radio"
-              name={name}
-              value={option.value}
-              checked={selected === option.value}
-              disabled={disabled}
-              className={ui.srOnlyRadio}
-              onChange={() => onSelect(option.value)}
-            />
-            {option.label}
-          </label>
-        ))}
-      </div>
-      {error && errorId ? (
-        <p id={errorId} role="alert" className={ui.actionAlert}>
-          {error}
-        </p>
-      ) : null}
-    </fieldset>
+      <input
+        ref={inputRef}
+        type="radio"
+        name="shelfLifeCategory"
+        value={option.code}
+        checked={isSelected}
+        disabled={disabled}
+        className={ui.srOnlyRadio}
+        onChange={() => onSelect(option.code)}
+      />
+      <img
+        src={getIngredientIconSrc(null, option.code)}
+        alt=""
+        aria-hidden="true"
+        width={44}
+        height={44}
+        loading="lazy"
+        decoding="async"
+        className={styles.categoryIcon}
+      />
+      <span className={styles.categoryTitle}>{option.label}</span>
+      <span className={styles.categoryExample} aria-hidden="true">
+        {option.example ?? CATEGORY_EXAMPLES[option.code]}
+      </span>
+    </label>
   );
 }
 
@@ -91,27 +110,14 @@ export function CategoryRadioGrid({
       <legend className={styles.fieldLabel}>Nhóm bảo quản</legend>
       <div className={styles.categoryGrid}>
         {CATEGORY_OPTIONS.map((option, index) => (
-          <label
+          <CategoryOptionTile
             key={option.code}
-            className={`${styles.categoryCard} ${styles.focusWithinRing} ${selected === option.code ? ui.chipSelected : ""}`}
-          >
-            <input
-              ref={index === 0 ? firstRadioRef : undefined}
-              type="radio"
-              name="shelfLifeCategory"
-              value={option.code}
-              checked={selected === option.code}
-              disabled={disabled}
-              className={ui.srOnlyRadio}
-              onChange={() => onSelect(option.code)}
-            />
-            <span className={styles.categoryTitle}>{option.label}</span>
-            {option.example ? (
-              <span className={`${ui.captionText} ${pantryStyles.mutedText}`}>
-                {`(${option.example})`}
-              </span>
-            ) : null}
-          </label>
+            option={option}
+            isSelected={selected === option.code}
+            disabled={disabled}
+            inputRef={index === 0 ? firstRadioRef : undefined}
+            onSelect={onSelect}
+          />
         ))}
       </div>
       {error ? (
@@ -120,6 +126,49 @@ export function CategoryRadioGrid({
         </p>
       ) : null}
     </fieldset>
+  );
+}
+
+function ZoneOptionCard({
+  zone,
+  isSelected,
+  disabled,
+  onSelect,
+}: {
+  zone: StorageZone;
+  isSelected: boolean;
+  disabled: boolean;
+  onSelect: (zone: StorageZone) => void;
+}) {
+  const activeClass = isSelected ? (ZONE_ACTIVE_CLASS[zone] ?? "") : "";
+  return (
+    <label
+      className={`${styles.zoneCard} ${styles.focusWithinRing} ${activeClass}`}
+    >
+      <input
+        type="radio"
+        name="storageZone"
+        value={zone}
+        checked={isSelected}
+        disabled={disabled}
+        className={ui.srOnlyRadio}
+        onChange={() => onSelect(zone)}
+      />
+      <img
+        src={ZONE_ICON_SRC[zone]}
+        alt=""
+        aria-hidden="true"
+        width={32}
+        height={32}
+        loading="lazy"
+        decoding="async"
+        className={styles.zoneCardIcon}
+      />
+      <span className={styles.zoneCardLabel}>{STORAGE_ZONE_LABELS[zone]}</span>
+      <span className={styles.zoneCardSub} aria-hidden="true">
+        {ZONE_SUB_LABELS[zone]}
+      </span>
+    </label>
   );
 }
 
@@ -137,19 +186,28 @@ export function StorageZoneField({
   onSelect: (zone: StorageZone) => void;
 }) {
   return (
-    <RadioChipGroup
-      legend="Vị trí cất"
-      name="storageZone"
-      options={STORAGE_ZONES.map((value) => ({
-        value,
-        label: STORAGE_ZONE_LABELS[value],
-      }))}
-      selected={storageZone}
-      disabled={disabled}
-      error={error}
-      errorId={errorId}
-      onSelect={onSelect}
-    />
+    <fieldset
+      className={styles.fieldset}
+      aria-describedby={error ? errorId : undefined}
+    >
+      <legend className={styles.fieldLabel}>Vị trí cất</legend>
+      <div className={styles.zoneGrid}>
+        {STORAGE_ZONES.map((zone) => (
+          <ZoneOptionCard
+            key={zone}
+            zone={zone}
+            isSelected={storageZone === zone}
+            disabled={disabled}
+            onSelect={onSelect}
+          />
+        ))}
+      </div>
+      {error ? (
+        <p id={errorId} role="alert" className={ui.actionAlert}>
+          {error}
+        </p>
+      ) : null}
+    </fieldset>
   );
 }
 
@@ -163,16 +221,30 @@ export function LotSizeField({
   onSelect: (size: LotSize) => void;
 }) {
   return (
-    <RadioChipGroup
-      legend="Cỡ lô"
-      name="lotSize"
-      options={LOT_SIZES.map((value) => ({
-        value,
-        label: LOT_SIZE_LABELS[value],
-      }))}
-      selected={lotSize}
-      disabled={disabled}
-      onSelect={onSelect}
-    />
+    <fieldset className={styles.inlineFieldset}>
+      <legend className={styles.inlineLegend}>Cỡ lô</legend>
+      <div className={styles.sizePillRow}>
+        {LOT_SIZES.map((value) => {
+          const isSelected = lotSize === value;
+          return (
+            <label
+              key={value}
+              className={`${styles.sizePill} ${styles.focusWithinRing} ${isSelected ? styles.sizePillActive : ""}`}
+            >
+              <input
+                type="radio"
+                name="lotSize"
+                value={value}
+                checked={isSelected}
+                disabled={disabled}
+                className={ui.srOnlyRadio}
+                onChange={() => onSelect(value)}
+              />
+              {LOT_SIZE_LABELS[value]}
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
   );
 }

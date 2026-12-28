@@ -5,6 +5,8 @@ export interface RouteMeta {
   readonly title: string;
   readonly showTabBar: boolean;
   readonly showBackButton: boolean;
+  readonly backLabel?: string;
+  readonly backTo?: string;
 }
 
 const ROUTE_META_LIST: ReadonlyArray<RouteMeta> = [
@@ -42,19 +44,23 @@ const ROUTE_META_LIST: ReadonlyArray<RouteMeta> = [
     pattern: "/settings/kitchen-profile",
     title: "Hồ sơ bếp",
     showTabBar: true,
-    showBackButton: false,
+    showBackButton: true,
+    backLabel: "Cài đặt",
+    backTo: "/settings",
   },
   {
     pattern: "/onboarding",
     title: "Thiết lập bếp",
     showTabBar: false,
-    showBackButton: true,
+    showBackButton: false,
   },
   {
     pattern: "/dishes",
     title: "Sổ món",
     showTabBar: true,
-    showBackButton: false,
+    showBackButton: true,
+    backLabel: "Món sắp nấu",
+    backTo: "/planned-dishes",
   },
   {
     pattern: "/check-in/:plannedDishId",
@@ -66,7 +72,9 @@ const ROUTE_META_LIST: ReadonlyArray<RouteMeta> = [
     pattern: "/capture/review",
     title: "Cần xác nhận lại",
     showTabBar: true,
-    showBackButton: false,
+    showBackButton: true,
+    backLabel: "Bếp nhà",
+    backTo: "/pantry",
   },
 ];
 

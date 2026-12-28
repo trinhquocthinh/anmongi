@@ -18,5 +18,5 @@
     },
     "types": ["vite/client", "node", "@testing-library/jest-dom"]
   },
-  "include": ["src", "test", "scripts", "e2e", "*.config.ts"]
+  "include": ["dev", "src", "test", "scripts", "e2e", "*.config.ts"]
 }

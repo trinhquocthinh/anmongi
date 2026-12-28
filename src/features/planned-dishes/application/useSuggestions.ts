@@ -1,6 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import type { SuggestionRoleFilter } from "../domain/suggestionMeta";
+import { useMemo, useState } from "react";
+import {
+  isPantryRescueItem,
+  type SuggestionRoleFilter,
+} from "../domain/suggestionMeta";
 import {
   buildSuggestionsQueryKey,
   type PlannedDishesApi,
@@ -9,12 +12,15 @@ import {
 export function useSuggestions(api: PlannedDishesApi) {
   const [role, setRole] = useState<SuggestionRoleFilter>("ALL");
   const [includeDisliked, setIncludeDisliked] = useState(false);
+  const queryRole = role === "RESCUE" ? "ALL" : role;
 
   const query = useQuery({
-    queryKey: buildSuggestionsQueryKey(role, includeDisliked),
+    queryKey: buildSuggestionsQueryKey(queryRole, includeDisliked),
     queryFn: ({ signal }) =>
       api.getSuggestions(
-        role === "ALL" ? { includeDisliked } : { role, includeDisliked },
+        queryRole === "ALL"
+          ? { includeDisliked }
+          : { role: queryRole, includeDisliked },
         signal,
       ),
     // Hồ sơ bếp, món ruột hoặc tủ bếp có thể vừa đổi ở màn khác
@@ -26,7 +32,7 @@ export function useSuggestions(api: PlannedDishesApi) {
         typeof prevParams === "object" &&
         prevParams !== null &&
         "role" in prevParams &&
-        (prevParams as { role?: unknown }).role === role
+        (prevParams as { role?: unknown }).role === queryRole
       ) {
         return previousData;
       }
@@ -34,12 +40,18 @@ export function useSuggestions(api: PlannedDishesApi) {
     },
   });
 
+  const items = useMemo(() => {
+    const raw = query.data?.items ?? null;
+    if (raw === null || role !== "RESCUE") return raw;
+    return raw.filter(isPantryRescueItem);
+  }, [query.data?.items, role]);
+
   return {
     role,
     setRole,
     includeDisliked,
     setIncludeDisliked,
-    items: query.data?.items ?? null,
+    items,
     hiddenDislikedCount: query.data?.hiddenDislikedCount ?? 0,
     isLoading: query.isPending && query.data === undefined,
     error: query.error,

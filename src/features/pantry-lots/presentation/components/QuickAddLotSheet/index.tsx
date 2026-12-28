@@ -27,7 +27,7 @@ import {
   LotSizeField,
   StorageZoneField,
 } from "./QuickAddFields";
-import { LabelInputField, QuickAddFormFooter } from "./QuickAddTextFields";
+import { NameAndDateRow, QuickAddSubmitBar } from "./QuickAddTextFields";
 
 interface QuickAddLotSheetProps {
   open: boolean;
@@ -57,12 +57,8 @@ function resolveFieldErrors(
   };
 }
 
-function useQuickAddForm(
-  open: boolean,
-  onClose: () => void,
-  onSubmit: (draft: QuickAddLotDraft) => Promise<PantryLotDto | null>,
-  onResetError: () => void,
-) {
+function useQuickAddForm(props: QuickAddLotSheetProps) {
+  const { open, onClose, onSubmit, onResetError } = props;
   const [draft, setDraft] = useState(createInitialQuickAddDraft);
   const [clientError, setClientError] =
     useState<QuickAddValidationError | null>(null);
@@ -125,38 +121,37 @@ function useQuickAddForm(
 export function QuickAddLotSheet(props: QuickAddLotSheetProps) {
   const { open, ingredients, isSubmitting, submitError, fallbackFocusRef } =
     props;
-  const form = useQuickAddForm(
-    open,
-    props.onClose,
-    props.onSubmit,
-    props.onResetError,
-  );
-  const catErrId = useId();
-  const zoneErrId = useId();
+  const form = useQuickAddForm(props);
+  const baseId = useId();
   const errors = resolveFieldErrors(form.clientError, submitError);
 
   return (
     <BottomSheet
       open={open}
       title="Cất đồ vào tủ"
+      headerBadge="Nhanh ≤ 10s"
       preventClose={isSubmitting}
+      desktopVariant="modal"
+      modalWidth="md"
       fallbackFocusRef={fallbackFocusRef}
       onClose={form.handleClose}
     >
       <form className={styles.form} onSubmit={(e) => void form.handleSubmit(e)}>
-        <LabelInputField
+        <NameAndDateRow
           value={form.draft.label}
+          expiryDate={form.draft.packageExpiryDate}
           ingredients={ingredients}
           disabled={isSubmitting}
           error={errors.label}
           inputRef={form.nameRef}
-          onChange={form.handleLabelChange}
+          onChangeLabel={form.handleLabelChange}
+          onChangeExpiry={form.handleExpiryChange}
         />
         <CategoryRadioGrid
           selected={form.draft.categoryCode}
           disabled={isSubmitting}
           error={errors.category}
-          errorId={catErrId}
+          errorId={`${baseId}-cat`}
           firstRadioRef={form.firstCatRef}
           onSelect={form.handleSelectCategory}
         />
@@ -164,7 +159,7 @@ export function QuickAddLotSheet(props: QuickAddLotSheetProps) {
           storageZone={form.draft.storageZone}
           disabled={isSubmitting}
           error={errors.zone}
-          errorId={zoneErrId}
+          errorId={`${baseId}-zone`}
           onSelect={form.handleZoneChange}
         />
         <LotSizeField
@@ -172,12 +167,10 @@ export function QuickAddLotSheet(props: QuickAddLotSheetProps) {
           disabled={isSubmitting}
           onSelect={form.handleSizeChange}
         />
-        <QuickAddFormFooter
-          expiryDate={form.draft.packageExpiryDate}
+        <QuickAddSubmitBar
           previewDate={computePreviewReviewDate(form.draft)}
           generalError={errors.general}
           isSubmitting={isSubmitting}
-          onChangeExpiry={form.handleExpiryChange}
         />
       </form>
     </BottomSheet>
