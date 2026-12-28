@@ -59,8 +59,6 @@ export function makePantryFetch(
     onBatchPost?: (
       body: Record<string, unknown>,
     ) => Promise<Response> | Response;
-    onPost?: (body: Record<string, unknown>) => Promise<Response> | Response;
-    onDishes?: () => Promise<Response> | Response;
   } = {},
 ) {
   return vi.fn<typeof fetch>(async (input, init) => {
@@ -90,21 +88,13 @@ export function makePantryFetch(
             openDefrostReminder: null,
           });
     }
-    if (url === "/api/v1/kitchen/pantry-lots" && init?.method === "POST") {
-      const body = JSON.parse(String(init.body)) as Record<string, unknown>;
-      return options.onPost
-        ? options.onPost(body)
-        : jsonRes(201, makeTestLot({ label: String(body.label) }));
-    }
     if (url === "/api/v1/kitchen/pantry-lots") {
       return jsonRes(200, { lots: [makeTestLot()] });
     }
     if (url === "/api/v1/kitchen/use-soon") {
       return jsonRes(200, { items: [], overflowCount: 0 });
     }
-    return options.onDishes
-      ? options.onDishes()
-      : jsonRes(200, makeDishesResponse());
+    return jsonRes(404, { error: { code: "ERR_NOT_FOUND" } });
   });
 }
 

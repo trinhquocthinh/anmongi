@@ -181,11 +181,11 @@ describe("KitchenTodayPage — dữ liệu cũ, tải lệch nhịp và nhắc r
     },
   );
 
-  it("cất thêm đồ vào tủ buộc tải lại nhắc rã đông", async () => {
+  it("[SPEC-013] TC-155 cất thêm đồ vào tủ buộc tải lại nhắc rã đông", async () => {
     const user = userEvent.setup();
     const { queryClient } = renderPantryPage(
       makePantryFetch({
-        onPost: () => makeErrorJson(503, "ERR_UNAVAILABLE"),
+        onBatchPost: () => makeErrorJson(503, "ERR_UNAVAILABLE"),
       }),
     );
     queryClient.setQueryData(DEFROST_REMINDER_QUERY_KEY, { reminder: null });
@@ -193,13 +193,11 @@ describe("KitchenTodayPage — dữ liệu cũ, tải lệch nhịp và nhắc r
       await screen.findByRole("button", { name: "+ Cất đồ vào tủ" }),
     );
     const dialog = screen.getByRole("dialog", { name: "Cất đồ vào tủ" });
-    await user.type(within(dialog).getByLabelText("Tên nguyên liệu"), "Cá lóc");
-    await user.click(
-      within(dialog).getByRole("radio", { name: /Thịt tươi, cá, hải sản/ }),
+    await user.type(
+      within(dialog).getByRole("textbox", { name: "Tên món cần cất" }),
+      "Cá lóc{Enter}",
     );
-    await user.click(
-      within(dialog).getByRole("button", { name: "Cất vào Bếp nhà" }),
-    );
+    await user.click(within(dialog).getByRole("button", { name: "Cất 1 món" }));
     await within(dialog).findByRole("alert");
     await waitFor(() => expect(isReminderStale(queryClient)).toBe(true));
   });

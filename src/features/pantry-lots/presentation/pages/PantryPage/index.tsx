@@ -1,16 +1,17 @@
-import type { PantryLotDto } from "@trinhquocthinh/contracts";
+import type {
+  CreatePantryLotBatchResponse,
+  PantryLotDto,
+} from "@trinhquocthinh/contracts";
 import { useMemo, useRef, useState, type RefObject } from "react";
 import { Link } from "react-router";
 import type { HttpRequestFn } from "../../../../../shared/api/httpClient";
 import ui from "../../../../../shared/styles/kitchenUi.module.css";
-import { useAddPantryLot } from "../../../application/useAddPantryLot";
 import { usePantryLots } from "../../../application/usePantryLots";
 import { getVietnamTodayIso } from "../../../domain/pantryDates";
-import type { QuickAddLotDraft } from "../../../domain/quickAddLotDraft";
 import { createPantryLotsApi } from "../../../infrastructure/pantryLotsApi";
 import { LotDetailSheet } from "../../components/LotDetailSheet";
 import styles from "../../components/pantry.module.css";
-import { QuickAddLotSheet } from "../../components/QuickAddLotSheet";
+import { StorePantrySheet } from "../../components/StorePantrySheet";
 import { UseSoonStrip } from "../../components/UseSoonStrip";
 import { AllOpenLotsSection } from "./PantrySections";
 
@@ -135,52 +136,9 @@ function PantryBody({
   );
 }
 
-function PantrySheets({
-  isSheetOpen,
-  selectedLot,
-  pantry,
-  addLot,
-  todayIso,
-  pageRef,
-  onCloseAdd,
-  onSubmitLot,
-  onCloseDetail,
-}: {
-  isSheetOpen: boolean;
-  selectedLot: PantryLotDto | null;
-  pantry: ReturnType<typeof usePantryLots>;
-  addLot: ReturnType<typeof useAddPantryLot>;
-  todayIso: string;
-  pageRef: RefObject<HTMLDivElement | null>;
-  onCloseAdd: () => void;
-  onSubmitLot: (draft: QuickAddLotDraft) => Promise<PantryLotDto | null>;
-  onCloseDetail: () => void;
-}) {
-  return (
-    <>
-      <QuickAddLotSheet
-        open={isSheetOpen}
-        ingredients={pantry.ingredients}
-        isSubmitting={addLot.isSubmitting}
-        submitError={addLot.submitError}
-        fallbackFocusRef={pageRef}
-        onClose={onCloseAdd}
-        onSubmit={onSubmitLot}
-        onResetError={addLot.resetError}
-      />
-      <LotDetailSheet
-        lot={selectedLot}
-        todayIso={todayIso}
-        onClose={onCloseDetail}
-      />
-    </>
-  );
-}
-
 export function PantryPage({ request, isReadOnly }: PantryPageProps) {
   const api = useMemo(() => createPantryLotsApi(request), [request]);
   const pantry = usePantryLots(api);
-  const addLot = useAddPantryLot(api);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [selectedLot, setSelectedLot] = useState<PantryLotDto | null>(null);
   const [status, setStatus] = useState<StatusAnnouncement | null>(null);
@@ -196,16 +154,16 @@ export function PantryPage({ request, isReadOnly }: PantryPageProps) {
     setIsSheetOpen(true);
   };
 
-  const handleSubmitLot = async (draft: QuickAddLotDraft) => {
-    const created = await addLot.submitLot(draft, pantry.ingredients);
-    if (created) {
-      setIsSheetOpen(false);
-      setStatus((prev) => ({
-        id: (prev?.id ?? 0) + 1,
-        text: `Đã cất ${created.label} vào bếp nhà`,
-      }));
-    }
-    return created;
+  const handleStored = (result: CreatePantryLotBatchResponse) => {
+    setIsSheetOpen(false);
+    const reminder = result.openDefrostReminder;
+    const extra = reminder
+      ? ` · Nhắc rã đông ${reminder.frozenIngredientLabels.join(", ")} cho món ${reminder.plannedDishName}`
+      : "";
+    setStatus((prev) => ({
+      id: (prev?.id ?? 0) + 1,
+      text: `Đã cất ${result.createdLots.length} món vào bếp nhà${extra}`,
+    }));
   };
 
   return (
@@ -225,16 +183,17 @@ export function PantryPage({ request, isReadOnly }: PantryPageProps) {
         onOpenAdd={openAddSheet}
         onSelectLot={setSelectedLot}
       />
-      <PantrySheets
-        isSheetOpen={isSheetOpen}
-        selectedLot={selectedLot}
-        pantry={pantry}
-        addLot={addLot}
+      <StorePantrySheet
+        open={isSheetOpen}
+        api={api}
+        fallbackFocusRef={pageRef}
+        onClose={() => setIsSheetOpen(false)}
+        onStored={handleStored}
+      />
+      <LotDetailSheet
+        lot={selectedLot}
         todayIso={todayIso}
-        pageRef={pageRef}
-        onCloseAdd={() => setIsSheetOpen(false)}
-        onSubmitLot={handleSubmitLot}
-        onCloseDetail={() => setSelectedLot(null)}
+        onClose={() => setSelectedLot(null)}
       />
     </div>
   );

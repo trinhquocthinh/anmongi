@@ -1,5 +1,6 @@
 import {
-  defaultShelfLifeDays,
+  resolvePantryReviewDate,
+  type PantryProduct,
   type ShelfLifeCategoryCode,
   type StorageZone,
 } from "@trinhquocthinh/contracts";
@@ -19,21 +20,6 @@ export function getVietnamTodayIso(now: Date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
-function addDaysToIsoDate(isoDate: string, days: number): string {
-  const match = ISO_DATE_RE.exec(isoDate);
-  if (!match) {
-    return isoDate;
-  }
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const utc = new Date(Date.UTC(year, month - 1, day + days));
-  const nextYear = String(utc.getUTCFullYear()).padStart(4, "0");
-  const nextMonth = String(utc.getUTCMonth() + 1).padStart(2, "0");
-  const nextDay = String(utc.getUTCDate()).padStart(2, "0");
-  return `${nextYear}-${nextMonth}-${nextDay}`;
-}
-
 export function formatDayMonth(isoDate: string): string {
   const match = ISO_DATE_RE.exec(isoDate);
   if (!match) {
@@ -44,20 +30,17 @@ export function formatDayMonth(isoDate: string): string {
 
 export function computePreviewReviewDate(params: {
   categoryCode: ShelfLifeCategoryCode | null;
-  storageZone: StorageZone;
-  packageExpiryDate: string;
+  storageZone: StorageZone | null;
+  product?: PantryProduct | null;
+  packageExpiryDate: string | null;
   todayIso?: string;
 }): string | null {
-  const trimmedExpiry = params.packageExpiryDate.trim();
-  if (ISO_DATE_RE.test(trimmedExpiry)) {
-    return trimmedExpiry;
-  }
-  if (!params.categoryCode) {
-    return null;
-  }
-  const days = defaultShelfLifeDays(params.categoryCode, params.storageZone);
-  if (days === undefined) {
-    return null;
-  }
-  return addDaysToIsoDate(params.todayIso ?? getVietnamTodayIso(), days);
+  if (!params.categoryCode || !params.storageZone) return null;
+  return resolvePantryReviewDate({
+    today: params.todayIso ?? getVietnamTodayIso(),
+    categoryCode: params.categoryCode,
+    storageZone: params.storageZone,
+    product: params.product ?? null,
+    packageExpiryDate: params.packageExpiryDate?.trim() || null,
+  });
 }

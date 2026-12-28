@@ -95,7 +95,10 @@ export const SCREEN_SCENARIOS: readonly ScreenScenario[] = [
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();
       await expect(
-        dialog.getByRole("button", { name: "Cất vào Bếp nhà" }),
+        dialog.getByRole("textbox", { name: "Tên món cần cất" }),
+      ).toBeVisible();
+      await expect(
+        dialog.getByRole("button", { name: "Cất 0 món" }),
       ).toBeVisible();
     },
   },

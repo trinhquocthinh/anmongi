@@ -4,7 +4,7 @@ import {
   type PantryProduct,
 } from "@trinhquocthinh/contracts";
 
-export const numberWords = [
+const numberWords = [
   "một",
   "hai",
   "ba",
@@ -19,7 +19,7 @@ export const numberWords = [
   "rưỡi",
   "chục",
 ] as const;
-export const unitWords = [
+const unitWords = [
   "g",
   "gr",
   "gam",
@@ -49,7 +49,7 @@ export const unitWords = [
   "chai",
   "lít",
 ] as const;
-export const descriptionWords = [
+const descriptionWords = [
   "mua",
   "tươi",
   "ngon",
@@ -66,7 +66,7 @@ export const descriptionWords = [
   "rút xương",
   "làm sẵn",
 ] as const;
-export const cookingWords = [
+const cookingWords = [
   "khô",
   "sấy",
   "rán",
@@ -75,7 +75,7 @@ export const cookingWords = [
   "luộc",
   "kho",
 ] as const;
-export const generalWords = [
+const generalWords = [
   "cá",
   "gà",
   "bò",
@@ -91,7 +91,7 @@ export const generalWords = [
   "chả",
   "giò",
 ] as const;
-export const broadSuggestions: Readonly<Record<string, readonly string[]>> = {
+const broadSuggestions: Readonly<Record<string, readonly string[]>> = {
   thịt: ["Thịt heo", "Thịt bò", "Thịt gà"],
   thăn: ["Thăn heo", "Thăn bò"],
   cải: ["Cải xanh", "Cải ngọt", "Cải thìa", "Cải thảo"],
@@ -102,7 +102,7 @@ export const broadSuggestions: Readonly<Record<string, readonly string[]>> = {
   hành: ["Hành lá", "Hành tím", "Hành tây"],
   "bạc hà": ["Dọc mùng", "Húng lủi"],
 };
-export const dryGoods = [
+const dryGoods = [
   "gạo",
   "nước mắm",
   "nước mắm cá cơm",
@@ -191,3 +191,5 @@ export function createPantryLexicon(fold: (text: string) => string) {
     cooking: new Set(cookingWords.map(fold)),
   };
 }
+
+export { pantryProducts };
