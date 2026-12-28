@@ -31,7 +31,9 @@ it("[SPEC-013] TC-141 Enter thêm ba dòng, ngày nhắc, số món live và g�
     "polite",
   );
   expect(
-    sheet.getByText("Chạm micro trên bàn phím để đọc"),
+    sheet.getByText(
+      "Chạm vào ô trên, rồi bấm micro trên bàn phím để đọc tên món",
+    ),
   ).toBeInTheDocument();
   expect(sheet.queryByText(/Nhanh ≤ 10s|Hạn dùng/)).not.toBeInTheDocument();
   await user.click(sheet.getByRole("button", { name: "Cất 3 món" }));
