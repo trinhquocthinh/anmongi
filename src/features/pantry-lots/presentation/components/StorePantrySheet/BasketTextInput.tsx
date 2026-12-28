@@ -36,7 +36,9 @@ export function BasketTextInput({
           }
         }}
       />
-      <p id={`${id}-hint`}>Chạm micro trên bàn phím để đọc</p>
+      <p id={`${id}-hint`}>
+        Chạm vào ô trên, rồi bấm micro trên bàn phím để đọc tên món
+      </p>
       <p id={`${id}-privacy`}>{PANTRY_INPUT_PRIVACY_HINT}</p>
       <button
         type="button"
