@@ -31,6 +31,11 @@ export function BasketLineRow({
 }) {
   const [editing, setEditing] = useState(false);
   const status = getLineStatus(line);
+  const closeEditor = () => {
+    setEditing(false);
+    // Nút vừa bấm biến mất, trả tiêu điểm về dòng để bàn phím không lạc chỗ
+    document.getElementById(`basket-${line.id}`)?.focus();
+  };
   return (
     <li id={`basket-${line.id}`} tabIndex={-1} className={styles.line}>
       <LineSummary
@@ -41,7 +46,14 @@ export function BasketLineRow({
         onRemove={onRemove}
       />
       {status === "NEEDS_PRODUCT" && (
-        <Suggestions line={line} disabled={disabled} onChoose={onChoose} />
+        <Suggestions
+          line={line}
+          disabled={disabled}
+          onChoose={(product) => {
+            onChoose(product);
+            closeEditor();
+          }}
+        />
       )}
       {status === "NEEDS_CATEGORY" && (
         <div>
@@ -58,11 +70,7 @@ export function BasketLineRow({
           line={line}
           disabled={disabled}
           actions={actions}
-          onDone={() => {
-            setEditing(false);
-            // Phần sửa biến mất, trả tiêu điểm về dòng để bàn phím không lạc chỗ
-            document.getElementById(`basket-${line.id}`)?.focus();
-          }}
+          onDone={closeEditor}
         />
       )}
     </li>

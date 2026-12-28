@@ -194,7 +194,9 @@ export function removeLine(basket: PantryBasket, lineId: string): PantryBasket {
   return basket.filter((line) => line.id !== lineId);
 }
 export function getLineStatus(line: PantryBasketLine): LineStatus {
-  if (!line.product && line.candidates.length) return "NEEDS_PRODUCT";
+  // Tự chọn loại nghĩa là không lấy món nào trong các gợi ý.
+  if (!line.product && !line.categoryCode && line.candidates.length)
+    return "NEEDS_PRODUCT";
   if (!line.categoryCode || !line.storageZone || !line.lotSize)
     return "NEEDS_CATEGORY";
   return "READY";

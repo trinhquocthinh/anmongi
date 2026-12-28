@@ -75,3 +75,17 @@ it("[SPEC-013] TC-141 giỏ trống đóng ngay và trả focus kể cả ô cò
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   expect(screen.getByRole("button", { name: "+ Cất đồ vào tủ" })).toHaveFocus();
 });
+
+it("[SPEC-013] TC-144 đang sửa mà chọn món gợi ý thì tên món vừa chọn được giữ", async () => {
+  const { user, input, sheet } = await setup();
+  await user.type(input, "bo{Enter}");
+  const line = sheet.getByRole("listitem");
+  const row = within(line);
+  await user.click(row.getByRole("button", { name: "Sửa Bo" }));
+  await user.click(row.getByRole("button", { name: "Thịt bò" }));
+  expect(row.queryByRole("textbox", { name: "Tên món" })).toBeNull();
+  expect(line).toHaveFocus();
+  await user.click(row.getByRole("button", { name: "Sửa Thịt bò" }));
+  await user.click(row.getByRole("button", { name: "Xong" }));
+  expect(row.getByText("Thịt bò")).toBeInTheDocument();
+});
