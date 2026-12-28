@@ -24,11 +24,32 @@ interface SuggestionsSectionProps {
   actionError: string | null;
   isReadOnly: boolean;
   isAddLocked: boolean;
+  queuedDishIds: ReadonlySet<string>;
   queueFullNoticeId: string | undefined;
   onRoleChange: (role: SuggestionRoleFilter) => void;
   onToggleDisliked: (next: boolean) => void;
   onRetryLoad: () => void;
   onAddDish: (dishId: string, dishName: string) => void;
+}
+
+function InfoCircleIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={styles.disclaimerIcon}
+    >
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 16v-4m0-4h.01" />
+    </svg>
+  );
 }
 
 function RoleFilterGroup({
@@ -50,7 +71,7 @@ function RoleFilterGroup({
         return (
           <label
             key={option.value}
-            className={`${ui.chip} ${selected ? ui.chipSelected : ""}`}
+            className={`${styles.filterPill} ${selected ? styles.filterPillSelected : ""}`}
           >
             <input
               type="radio"
@@ -73,6 +94,7 @@ function SuggestionsListBody({
   isLoading,
   isReadOnly,
   isAddLocked,
+  queuedDishIds,
   queueFullNoticeId,
   onAddDish,
 }: {
@@ -80,6 +102,7 @@ function SuggestionsListBody({
   isLoading: boolean;
   isReadOnly: boolean;
   isAddLocked: boolean;
+  queuedDishIds: ReadonlySet<string>;
   queueFullNoticeId: string | undefined;
   onAddDish: (dishId: string, dishName: string) => void;
 }) {
@@ -89,7 +112,7 @@ function SuggestionsListBody({
   if (items === null) return null;
   if (items.length === 0) {
     return (
-      <div className={ui.card}>
+      <div className={styles.queueEmptyBox}>
         <p className={styles.emptyText}>Chưa có món phù hợp bộ lọc này.</p>
       </div>
     );
@@ -102,6 +125,7 @@ function SuggestionsListBody({
           item={item}
           isReadOnly={isReadOnly}
           isAddLocked={isAddLocked}
+          isAlreadyQueued={queuedDishIds.has(item.dish.id)}
           queueFullNoticeId={queueFullNoticeId}
           onAdd={onAddDish}
         />
@@ -119,12 +143,15 @@ export function SuggestionsSection(props: SuggestionsSectionProps) {
       className={`${styles.section} ${styles.suggestionsCol}`}
     >
       <h2 id={headingId} className={styles.sectionHeading}>
-        Gợi ý món cho nhà mình
+        Gợi ý có lý do cho nhà mình
       </h2>
-      <p className={`${ui.captionText} ${styles.disclaimer}`}>
-        {ALLERGY_DISCLAIMER_TEXT}
-      </p>
       <RoleFilterGroup role={props.role} onRoleChange={props.onRoleChange} />
+      <div className={styles.disclaimerBar}>
+        <InfoCircleIcon />
+        <p className={`${ui.captionText} ${styles.disclaimer}`}>
+          {ALLERGY_DISCLAIMER_TEXT}
+        </p>
+      </div>
       {props.actionError ? (
         <p role="alert" className={ui.actionAlert}>
           {props.actionError}
@@ -138,6 +165,7 @@ export function SuggestionsSection(props: SuggestionsSectionProps) {
         isLoading={props.isLoading}
         isReadOnly={props.isReadOnly}
         isAddLocked={props.isAddLocked}
+        queuedDishIds={props.queuedDishIds}
         queueFullNoticeId={props.queueFullNoticeId}
         onAddDish={props.onAddDish}
       />

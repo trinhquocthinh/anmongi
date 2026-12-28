@@ -1,0 +1,233 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  height: 68dvh;
+  max-height: calc(92dvh - 140px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--kitchen-color-text-primary);
+  font-family: var(--kitchen-font-family);
+}
+
+.scrollArea {
+  overflow-y: auto;
+  min-height: 0;
+  padding: 2px 4px 16px;
+  scroll-padding-block: 8px;
+}
+
+.form button,
+.form input,
+.form textarea {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--kitchen-color-text-secondary);
+  border-radius: 14px;
+  padding: 8px;
+  background: var(--kitchen-color-bg);
+  color: var(--kitchen-color-text-primary);
+  font: inherit;
+}
+
+.form input,
+.form textarea {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.form button {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.form button:disabled {
+  cursor: wait;
+}
+
+.form button[aria-pressed="true"] {
+  background: var(--kitchen-color-brand-soft);
+  border-color: var(--kitchen-color-brand);
+  box-shadow: inset 0 0 0 1px var(--kitchen-color-brand);
+}
+
+.form :focus-visible,
+.line:focus {
+  outline: 2px solid var(--kitchen-color-brand);
+  outline-offset: 2px;
+}
+
+.inputGroup,
+.editor,
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.inputGroup,
+.picker {
+  margin-bottom: 16px;
+}
+
+.inputGroup label,
+.editor label {
+  font-weight: 700;
+}
+
+.inputGroup p {
+  margin: 0;
+  font-size: var(--kitchen-font-min-size);
+  color: var(--kitchen-color-text-secondary);
+}
+
+.categoryGrid,
+.zoneGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.categoryGrid button,
+.zoneGrid button,
+.productGrid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  font-size: var(--kitchen-font-min-size);
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.form img {
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.productGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.basket {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.line {
+  min-width: 0;
+  padding-block: 12px;
+  border-top: 1px solid var(--kitchen-color-text-secondary);
+}
+
+.lineSummary {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) minmax(44px, auto) minmax(
+      44px,
+      auto
+    );
+  align-items: center;
+  gap: 4px;
+}
+
+.lineSummary button {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.lineText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--kitchen-font-min-size);
+  line-height: 1.5;
+}
+
+.lineText strong {
+  font-size: max(14px, var(--kitchen-font-min-size));
+}
+
+.categoryLabel {
+  color: var(--kitchen-color-text-secondary);
+  font-size: var(--kitchen-font-min-size);
+}
+
+.editor,
+.suggestions {
+  margin-top: 12px;
+}
+
+.suggestions button {
+  margin: 0 4px 4px 0;
+}
+
+.sizeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.footer {
+  flex-shrink: 0;
+  padding: 12px 4px 0;
+  border-top: 1px solid var(--kitchen-color-text-secondary);
+  background: var(--kitchen-color-surface);
+}
+
+.footer p {
+  margin: 0 0 8px;
+}
+
+.footer button + button {
+  margin-left: 8px;
+}
+
+.form .storeButton {
+  width: 100%;
+  margin: 8px 0 0;
+  background: var(--kitchen-color-brand);
+  border-color: var(--kitchen-color-brand);
+  color: #fff;
+  font-weight: 700;
+}
+
+.error,
+.editor [role="alert"] {
+  color: var(--kitchen-color-danger);
+}
+
+dialog:has(.form) button[aria-label="Đóng"] {
+  width: 44px;
+  height: 44px;
+}
+
+:global([data-text-size="large"])
+  .form
+  :is(button, input, textarea, span, strong, p) {
+  font-size: 18px;
+}
+
+@media (prefers-color-scheme: dark) {
+  dialog:has(.form) {
+    --kitchen-color-bg: #182120;
+    --kitchen-color-surface: #202c2b;
+    --kitchen-color-surface-warm: #30413f;
+    --kitchen-color-text-primary: #f4f3ef;
+    --kitchen-color-text-secondary: #c3cecb;
+    --kitchen-color-placeholder: #c3cecb;
+    --kitchen-color-brand: #ffad8e;
+    --kitchen-color-brand-soft: #4b3026;
+    --kitchen-color-danger: #ffb4ab;
+  }
+  .form .storeButton {
+    color: #202c2b;
+  }
+}

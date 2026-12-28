@@ -17,7 +17,8 @@
     "dup": "jscpd .",
     "knip": "knip --production",
     "perf:budget": "node scripts/perf-budget.mjs",
-    "verify": "yarn typecheck && yarn lint && prettier --check . && yarn test && yarn dup && yarn knip && yarn build && yarn perf:budget"
+    "verify": "yarn typecheck && yarn lint && prettier --check . && yarn test && yarn dup && yarn knip && yarn build && yarn perf:budget",
+    "dev:backend": "ANMONGI_DEV_API=backend vite"
   },
   "lint-staged": {
     "*.{js,mjs,ts,tsx}": [
@@ -60,7 +61,7 @@
   "dependencies": {
     "@fontsource/be-vietnam-pro": "5.3.1",
     "@tanstack/react-query": "^5.108.9",
-    "@trinhquocthinh/contracts": "0.1.0",
+    "@trinhquocthinh/contracts": "0.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.5"

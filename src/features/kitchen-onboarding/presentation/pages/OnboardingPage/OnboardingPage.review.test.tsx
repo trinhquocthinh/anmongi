@@ -44,7 +44,7 @@ describe("OnboardingPage — review vòng 1 (mục 1-3)", () => {
     });
     const user = userEvent.setup();
     await user.click(
-      await screen.findByRole("button", { name: "Lưu & Xem gợi ý món" }),
+      await screen.findByRole("button", { name: "Lưu thay đổi" }),
     );
     await screen.findByRole("button", { name: "Đang lưu…" });
 
@@ -153,7 +153,7 @@ describe("OnboardingPage — review vòng 1 (mục 1-3)", () => {
 
     const { router } = renderOnboardingPage(fetchMock);
     const user = userEvent.setup();
-    await screen.findByRole("heading", { name: "Anh A" });
+    await screen.findByRole("tab", { name: "Anh A" });
     await user.click(screen.getAllByRole("button", { name: /Mềm/ })[0]!);
     await user.click(
       screen.getByRole("button", { name: "Lưu & Xem gợi ý món" }),
@@ -169,9 +169,9 @@ describe("OnboardingPage — review vòng 1 (mục 1-3)", () => {
         jsonRes(200, { members: [makeTestMember(TEST_MEMBER_2, "Chị B")] }),
       );
     });
-    await screen.findByRole("heading", { name: "Chị B" });
+    await screen.findByRole("tab", { name: "Chị B" });
     expect(
-      screen.queryByRole("heading", { name: "Anh A" }),
+      screen.queryByRole("tab", { name: "Anh A" }),
     ).not.toBeInTheDocument();
 
     putUrls.length = 0;

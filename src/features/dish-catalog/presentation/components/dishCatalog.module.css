@@ -97,3 +97,9 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+@media (max-width: 1023px) {
+  :global([data-text-size="large"]) .stickyFeedback {
+    bottom: calc(118px + env(safe-area-inset-bottom));
+  }
+}

@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { KITCHEN_DISHES_QUERY_KEY } from "../../../shared/constants/kitchenDishesQueryKey";
 import {
   PANTRY_LOTS_QUERY_KEY,
   PANTRY_USE_SOON_QUERY_KEY,
@@ -15,10 +14,6 @@ export function usePantryLots(api: PantryLotsApi) {
     queryKey: PANTRY_USE_SOON_QUERY_KEY,
     queryFn: ({ signal }) => api.getUseSoon(signal),
   });
-  const dishesQuery = useQuery({
-    queryKey: KITCHEN_DISHES_QUERY_KEY,
-    queryFn: ({ signal }) => api.getDishes(signal),
-  });
 
   const lots = lotsQuery.data?.lots ?? null;
   const useSoon = useSoonQuery.data ?? null;
@@ -30,7 +25,6 @@ export function usePantryLots(api: PantryLotsApi) {
     useSoonItems: useSoon?.items ?? [],
     useSoonOverflowCount: useSoon?.overflowCount ?? 0,
     useSoonError: useSoonQuery.error,
-    ingredients: dishesQuery.data?.ingredients ?? [],
     retryLots: () => {
       void lotsQuery.refetch();
     },

@@ -10,16 +10,18 @@ import {
   CardListSkeleton,
   InlineErrorAlert,
 } from "../../../../../shared/components/QueryFeedback";
-import ui from "../../../../../shared/styles/kitchenUi.module.css";
 import {
+  MAX_PLANNED_DISHES,
   moveItemByStep,
   moveItemToIndex,
 } from "../../../domain/plannedDishReorder";
 import styles from "../../components/plannedDishes.module.css";
 import { PlannedDishRow } from "../../components/PlannedDishRow";
+import { QueueFooter, QueueHeader } from "./PlannedDishesParts";
 import {
+  computeRowShiftY,
   usePointerReorder,
-  type DropIndicatorState,
+  type DragVisualState,
 } from "./usePointerReorder";
 
 interface PlannedQueueSectionProps {
@@ -39,6 +41,8 @@ interface PlannedQueueSectionProps {
   ) => Promise<boolean>;
   onRemove: (item: PlannedDishDto) => Promise<boolean>;
   onSwap: (item: PlannedDishDto) => void;
+  isMobileOpen?: boolean;
+  onCloseMobile?: () => void;
 }
 
 interface PendingMoveFocus {
@@ -68,8 +72,8 @@ interface QueueListBodyProps {
   isLoading: boolean;
   isReadOnly: boolean;
   isSaving: boolean;
-  draggingId: string | null;
-  dropIndicator: DropIndicatorState | null;
+  dragState: DragVisualState;
+  settledId: string | null;
   servingsError: { dishId: string; message: string } | null;
   listRef: RefObject<HTMLOListElement | null>;
   onChangeServings: (item: PlannedDishDto, nextServings: number) => void;
@@ -83,14 +87,15 @@ interface QueueListBodyProps {
 }
 
 function QueueListBody(props: QueueListBodyProps) {
-  const { items, isLoading, servingsError, listRef } = props;
+  const { items, isLoading, servingsError, listRef, dragState, settledId } =
+    props;
   if (isLoading) {
     return <CardListSkeleton count={3} label="Đang tải Món sắp nấu" />;
   }
   if (items === null) return null;
   if (items.length === 0) {
     return (
-      <div className={ui.card}>
+      <div className={styles.queueEmptyBox}>
         <p className={styles.emptyText}>
           Chưa chọn món nào — chọn 1–7 món bên dưới để tự gom danh sách đi chợ
           cho cả kỳ.
@@ -100,31 +105,32 @@ function QueueListBody(props: QueueListBodyProps) {
   }
   return (
     <ol ref={listRef} className={styles.queueList}>
-      {items.map((item, index) => (
-        <PlannedDishRow
-          key={item.id}
-          item={item}
-          index={index}
-          totalCount={items.length}
-          isReadOnly={props.isReadOnly}
-          isSaving={props.isSaving}
-          isDragging={props.draggingId === item.id}
-          dropIndicator={
-            props.dropIndicator?.targetIndex === index
-              ? props.dropIndicator.position
-              : null
-          }
-          servingsError={
-            servingsError?.dishId === item.id ? servingsError.message : null
-          }
-          onChangeServings={props.onChangeServings}
-          onMoveUp={(idx) => props.onStepMove(idx, -1)}
-          onMoveDown={(idx) => props.onStepMove(idx, 1)}
-          onRemove={props.onRemove}
-          onSwap={props.onSwap}
-          onDragHandlePointerDown={props.onDragHandlePointerDown}
-        />
-      ))}
+      {items.map((item, index) => {
+        const isDragging = dragState.draggingId === item.id;
+        return (
+          <PlannedDishRow
+            key={item.id}
+            item={item}
+            index={index}
+            totalCount={items.length}
+            isReadOnly={props.isReadOnly}
+            isSaving={props.isSaving}
+            isDragging={isDragging}
+            dragOffsetY={isDragging ? dragState.dragDeltaY : 0}
+            shiftOffsetY={isDragging ? 0 : computeRowShiftY(index, dragState)}
+            isSettled={settledId === item.id}
+            servingsError={
+              servingsError?.dishId === item.id ? servingsError.message : null
+            }
+            onChangeServings={props.onChangeServings}
+            onMoveUp={(idx) => props.onStepMove(idx, -1)}
+            onMoveDown={(idx) => props.onStepMove(idx, 1)}
+            onRemove={props.onRemove}
+            onSwap={props.onSwap}
+            onDragHandlePointerDown={props.onDragHandlePointerDown}
+          />
+        );
+      })}
     </ol>
   );
 }
@@ -179,59 +185,71 @@ function useQueueReorderHandlers(
   return { handleStepMove, ...pointer };
 }
 
-export function PlannedQueueSection({
-  headingRef,
-  items,
-  isLoading,
-  loadError,
-  isReadOnly,
-  isSaving,
-  servingsError,
-  onRetryLoad,
-  onChangeServings,
-  onReorder,
-  onRemove,
-  onSwap,
-}: PlannedQueueSectionProps) {
+function useEscapeToClose(isOpen: boolean, onClose?: () => void) {
+  useEffect(() => {
+    if (!isOpen || !onClose) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
+}
+
+export function PlannedQueueSection(props: PlannedQueueSectionProps) {
+  const { headingRef, items, isMobileOpen = false, onCloseMobile } = props;
   const headingId = useId();
   const listRef = useRef<HTMLOListElement>(null);
-  const reorder = useQueueReorderHandlers(items, listRef, onReorder);
+  const reorder = useQueueReorderHandlers(items, listRef, props.onReorder);
+  useEscapeToClose(isMobileOpen, onCloseMobile);
 
   const handleRemove = async (item: PlannedDishDto) => {
-    if (await onRemove(item)) headingRef.current?.focus();
+    if (await props.onRemove(item)) headingRef.current?.focus();
   };
 
   return (
-    <section
-      aria-labelledby={headingId}
-      className={`${styles.section} ${styles.queueCol}`}
-    >
-      <h2
-        id={headingId}
-        ref={headingRef}
-        tabIndex={-1}
-        className={styles.sectionHeading}
-      >
-        Món sắp nấu
-      </h2>
-      {loadError ? (
-        <InlineErrorAlert error={loadError} onRetry={onRetryLoad} />
-      ) : null}
-      <QueueListBody
-        items={items}
-        isLoading={isLoading}
-        isReadOnly={isReadOnly}
-        isSaving={isSaving}
-        draggingId={reorder.draggingId}
-        dropIndicator={reorder.dropIndicator}
-        servingsError={servingsError}
-        listRef={listRef}
-        onChangeServings={onChangeServings}
-        onStepMove={reorder.handleStepMove}
-        onRemove={(target) => void handleRemove(target)}
-        onSwap={onSwap}
-        onDragHandlePointerDown={reorder.handlePointerDown}
+    <>
+      <div
+        aria-hidden="true"
+        className={`${styles.sheetBackdrop} ${isMobileOpen ? styles.sheetBackdropOpen : ""}`}
+        onClick={onCloseMobile}
       />
-    </section>
+      <section
+        aria-labelledby={headingId}
+        className={`${styles.section} ${styles.queueCol} ${styles.queueCard} ${isMobileOpen ? styles.queueSheetOpen : ""}`}
+      >
+        <QueueHeader
+          headingId={headingId}
+          headingRef={headingRef}
+          itemCount={items ? items.length : null}
+          maxDishes={MAX_PLANNED_DISHES}
+          onCloseMobile={onCloseMobile}
+        />
+        <div className={styles.queueScrollBody}>
+          {props.loadError ? (
+            <InlineErrorAlert
+              error={props.loadError}
+              onRetry={props.onRetryLoad}
+            />
+          ) : null}
+          <QueueListBody
+            items={items}
+            isLoading={props.isLoading}
+            isReadOnly={props.isReadOnly}
+            isSaving={props.isSaving}
+            dragState={reorder.dragState}
+            settledId={reorder.settledId}
+            servingsError={props.servingsError}
+            listRef={listRef}
+            onChangeServings={props.onChangeServings}
+            onStepMove={reorder.handleStepMove}
+            onRemove={(target) => void handleRemove(target)}
+            onSwap={props.onSwap}
+            onDragHandlePointerDown={reorder.handlePointerDown}
+          />
+          <QueueFooter count={items?.length ?? 0} />
+        </div>
+      </section>
+    </>
   );
 }

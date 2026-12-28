@@ -15,6 +15,8 @@
   function resolveReturnTo(pathname, search) {
     var raw = (pathname || '') + (search || '');
     if (raw === '' || raw === '/') return '/today';
+    // Mở thẳng file trang chào: quay lại chính nó thì đăng nhập xong trông như chưa bấm.
+    if (pathname === '/welcome.html') return '/today';
     try {
       var decoded = decodeURI(raw);
       if (isSafePath(raw) && getUtf8ByteLength(raw) <= 700) return raw;

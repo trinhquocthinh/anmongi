@@ -1,48 +1,202 @@
-import { Link, useLocation, useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import styles from "../AppShell.module.css";
+import { LogoutButton } from "./LogoutButton";
 import { ShellIcon } from "./ShellIcons";
 
-interface ShellHeaderProps {
+export interface ShellHeaderProps {
   title: string;
   showBackButton: boolean;
+  backLabel?: string | undefined;
+  backTo?: string | undefined;
+  showNotificationButton?: boolean;
+  hasUnreadNotification?: boolean;
+  onOpenNotifications?: (() => void) | undefined;
+  headerBadge?: string | null;
+  focusedOnboarding?: boolean;
+  isLargeText?: boolean;
+  onToggleLargeText?: (() => void) | undefined;
 }
 
-export function ShellHeader({ title, showBackButton }: ShellHeaderProps) {
+function NotificationActionButton({
+  hasUnreadNotification,
+  onClick,
+}: {
+  hasUnreadNotification: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={styles.notificationButton}
+      aria-label={
+        hasUnreadNotification ? "Thông báo (có nhắc mới)" : "Thông báo"
+      }
+      onClick={onClick}
+    >
+      <ShellIcon name="bell" />
+      {hasUnreadNotification ? (
+        <span className={styles.notificationBadgeDot} aria-hidden="true" />
+      ) : null}
+    </button>
+  );
+}
+
+function FocusedOnboardingHeader({
+  title,
+  headerBadge,
+  isLargeText,
+  onToggleLargeText,
+}: {
+  title: string;
+  headerBadge: string | null;
+  isLargeText: boolean;
+  onToggleLargeText?: (() => void) | undefined;
+}) {
+  return (
+    <header className={`${styles.header} ${styles.headerFocused}`}>
+      <div className={styles.focusedBrandGroup}>
+        <span className={styles.focusedLogoBadge} aria-hidden="true">
+          <img
+            src="/welcome-assets/logo-anmongi.webp"
+            alt=""
+            width={28}
+            height={28}
+            decoding="async"
+            className={styles.focusedLogoImg}
+          />
+        </span>
+        <div className={styles.focusedTitleRow}>
+          <h1 className={styles.pageTitle}>{title}</h1>
+          {headerBadge ? (
+            <span className={styles.headerBadge}>{headerBadge}</span>
+          ) : null}
+        </div>
+      </div>
+
+      <div className={styles.focusedActions}>
+        {onToggleLargeText ? (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isLargeText}
+            className={styles.focusedTextToggle}
+            onClick={onToggleLargeText}
+          >
+            <span className={styles.focusedAa} aria-hidden="true">
+              Aa
+            </span>
+            <span className={styles.focusedTextLabel}>Chữ lớn</span>
+            <span className={styles.srOnly}>{isLargeText ? "Bật" : "Tắt"}</span>
+          </button>
+        ) : null}
+        <LogoutButton label="Đăng xuất" variant="header" />
+      </div>
+    </header>
+  );
+}
+
+function SubpageHeader({
+  title,
+  backLabel,
+  showNotificationButton,
+  hasUnreadNotification,
+  onOpenNotifications,
+  onBack,
+}: {
+  title: string;
+  backLabel?: string | undefined;
+  showNotificationButton: boolean;
+  hasUnreadNotification: boolean;
+  onOpenNotifications?: (() => void) | undefined;
+  onBack: () => void;
+}) {
+  return (
+    <header className={`${styles.header} ${styles.headerSubpage}`}>
+      <div className={styles.breadcrumbBar}>
+        <nav className={styles.breadcrumbTrail} aria-label="Đường dẫn trang">
+          <button type="button" className={styles.backButton} onClick={onBack}>
+            <ShellIcon name="back" />
+            <span>{backLabel ?? "Quay lại"}</span>
+          </button>
+          <span className={styles.breadcrumbCurrent} aria-current="page">
+            <span className={styles.breadcrumbSep} aria-hidden="true">
+              /
+            </span>
+            <span className={styles.breadcrumbCurrentText}>{title}</span>
+          </span>
+        </nav>
+        {showNotificationButton && onOpenNotifications ? (
+          <NotificationActionButton
+            hasUnreadNotification={hasUnreadNotification}
+            onClick={onOpenNotifications}
+          />
+        ) : null}
+      </div>
+      <h1 className={styles.pageTitle}>{title}</h1>
+    </header>
+  );
+}
+
+export function ShellHeader({
+  title,
+  showBackButton,
+  backLabel,
+  backTo,
+  showNotificationButton = true,
+  hasUnreadNotification = false,
+  onOpenNotifications,
+  headerBadge = null,
+  focusedOnboarding = false,
+  isLargeText = false,
+  onToggleLargeText,
+}: ShellHeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
 
+  if (focusedOnboarding) {
+    return (
+      <FocusedOnboardingHeader
+        title={title}
+        headerBadge={headerBadge}
+        isLargeText={isLargeText}
+        onToggleLargeText={onToggleLargeText}
+      />
+    );
+  }
+
   const handleBack = () => {
-    // Mở thẳng bằng link thì chưa có màn trước trong ứng dụng.
-    if (location.key === "default") {
-      void navigate("/today");
-    } else {
-      void navigate(-1);
+    if (backTo) {
+      void navigate(backTo);
+      return;
     }
+    // Mở thẳng bằng link thì chưa có màn trước trong ứng dụng.
+    void navigate(location.key === "default" ? "/today" : (-1 as never));
   };
+
+  if (showBackButton) {
+    return (
+      <SubpageHeader
+        title={title}
+        backLabel={backLabel}
+        showNotificationButton={showNotificationButton}
+        hasUnreadNotification={hasUnreadNotification}
+        onOpenNotifications={onOpenNotifications}
+        onBack={handleBack}
+      />
+    );
+  }
 
   return (
     <header className={styles.header}>
       <div className={styles.headerLeft}>
-        {showBackButton ? (
-          <button
-            type="button"
-            className={styles.backButton}
-            onClick={handleBack}
-          >
-            <ShellIcon name="back" />
-            <span>Quay lại</span>
-          </button>
-        ) : null}
         <h1 className={styles.pageTitle}>{title}</h1>
       </div>
-
-      <Link
-        to="/settings"
-        className={styles.settingsIconLink}
-        aria-label="Cài đặt"
-      >
-        <ShellIcon name="settings" />
-      </Link>
+      {showNotificationButton && onOpenNotifications ? (
+        <NotificationActionButton
+          hasUnreadNotification={hasUnreadNotification}
+          onClick={onOpenNotifications}
+        />
+      ) : null}
     </header>
   );
 }

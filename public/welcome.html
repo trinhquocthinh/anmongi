@@ -15,29 +15,34 @@
   <style>
     :root {
       --color-bg: #FAF8F5;
+      --color-canvas: #FCF9F5;
       --color-surface: #FFFFFF;
-      --color-surface-warm: #F4EFE8;
+      --color-surface-warm: #F5EDE3;
+      --color-surface-warm-hover: #EFE3D5;
       --color-text-primary: #1F2A2A;
       --color-text-secondary: #55615F;
-      --color-border-subtle: #E4E0DA;
-      --color-border-control: #8C857B;
+      --color-text-warm-muted: #5D4E45;
+      --color-border-subtle: #E9E2D8;
+      --color-border-warm: rgba(184, 74, 39, 0.14);
       --color-brand: #B84A27;
       --color-brand-hover: #9C3D1E;
       --color-brand-deep: #8F3418;
-      --color-brand-soft: #FBECE6;
+      --color-ink-btn: #232E2D;
+      --color-ink-btn-hover: #18201F;
       --color-kitchen-dot: #F07824;
       --color-kitchen-soft: #FFF0E4;
-      --color-kitchen-ring: #F4D8C2;
-      --color-kitchen-text: #B34E09;
+      --color-kitchen-text: #9C4B26;
       --color-warning: #8A5A00;
-      --color-warning-soft: #FFF4DC;
+      --color-warning-soft: #FFF4E0;
       --color-success: #23683F;
-      --color-success-soft: #E6F4EA;
+      --color-success-soft: #E8F4EC;
       --color-info: #234760;
       --color-info-soft: #E6F0F6;
-      --shadow-float: 0 10px 28px rgba(31, 42, 42, 0.08);
-      --radius-sm: 8px;
-      --radius-md: 12px;
+      --shadow-frame: 0 20px 50px rgba(31, 42, 42, 0.06);
+      --shadow-pill: 0 6px 18px rgba(143, 52, 24, 0.06);
+      --shadow-brand: 0 4px 12px rgba(184, 74, 39, 0.24);
+      --radius-sm: 10px;
+      --radius-md: 14px;
       --radius-lg: 20px;
       --radius-xl: 28px;
       --radius-full: 9999px;
@@ -66,26 +71,27 @@
     .frame {
       width: 100%;
       max-width: 1180px;
-      background: var(--color-surface);
+      background: var(--color-canvas);
       border: 1px solid var(--color-border-subtle);
       border-radius: var(--radius-xl);
-      overflow: hidden;
+      padding: 10px;
       display: grid;
       grid-template-columns: 1fr;
-      box-shadow: 0 20px 50px rgba(31, 42, 42, 0.06);
+      gap: 12px;
+      box-shadow: var(--shadow-frame);
     }
 
-    /* Left Story Stage */
+    /* Left Story Stage (Option 3: Inset Warm Stage) */
     .story-col {
-      background: var(--color-kitchen-soft);
-      padding: 24px 20px 20px;
+      background: linear-gradient(180deg, #FBF0E6 0%, #F7E5D5 100%);
+      border-radius: var(--radius-lg);
+      padding: 20px 18px 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       position: relative;
       overflow: hidden;
-      border-bottom: 1px solid var(--color-border-subtle);
     }
 
     .story-top {
@@ -97,41 +103,30 @@
       z-index: 2;
     }
 
-    .brand-chip {
+    .brand-mark {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 14px 6px 10px;
-      background: var(--color-surface);
-      border: 1px solid var(--color-border-subtle);
-      border-radius: var(--radius-full);
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 700;
-      color: var(--color-text-primary);
+      color: #4B3124;
     }
 
-    .brand-chip img {
+    .brand-mark img {
       width: 24px;
       height: 24px;
       object-fit: contain;
-    }
-
-    .brand-chip-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: var(--radius-full);
-      background: var(--color-kitchen-dot);
+      mix-blend-mode: multiply;
     }
 
     .step-counter {
       display: none;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: var(--color-kitchen-text);
-      background: var(--color-surface);
-      border: 1px solid var(--color-kitchen-ring);
-      padding: 5px 12px;
+      background: rgba(252, 249, 245, 0.62);
+      padding: 4px 10px;
       border-radius: var(--radius-full);
     }
 
@@ -144,26 +139,18 @@
       padding: 4px 0;
     }
 
-    .ring-outer {
+    .stage-halo {
       position: absolute;
-      width: 240px;
-      height: 240px;
+      width: 196px;
+      height: 196px;
       border-radius: var(--radius-full);
-      border: 1.5px dashed var(--color-kitchen-ring);
-      pointer-events: none;
-    }
-
-    .ring-inner {
-      position: absolute;
-      width: 180px;
-      height: 180px;
-      border-radius: var(--radius-full);
-      background: #FFE5D0;
+      background: rgba(255, 250, 244, 0.62);
       pointer-events: none;
     }
 
     .mascot-frame {
       position: relative;
+      z-index: 2;
       width: 184px;
       height: 184px;
       display: flex;
@@ -188,14 +175,16 @@
       display: none;
       position: absolute;
       z-index: 3;
-      background: var(--color-surface);
-      border: 1px solid var(--color-border-subtle);
-      border-radius: 14px;
-      padding: 10px 14px;
-      box-shadow: var(--shadow-float);
+      background: rgba(252, 249, 245, 0.74);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--color-border-warm);
+      border-radius: var(--radius-full);
+      padding: 7px 14px 7px 9px;
+      box-shadow: var(--shadow-pill);
       align-items: center;
-      gap: 10px;
-      max-width: 230px;
+      gap: 9px;
+      max-width: 240px;
       transition: opacity 200ms ease-out, transform 200ms ease-out;
     }
 
@@ -205,60 +194,48 @@
     }
 
     .float-card.top-right {
-      top: 12px;
-      right: 4px;
+      top: 14px;
+      right: 2px;
     }
 
     .float-card.bottom-left {
       bottom: 14px;
-      left: 4px;
+      left: 2px;
     }
 
     .fc-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-full);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 17px;
+      font-size: 14px;
       flex-shrink: 0;
-      border: 1px solid;
     }
 
-    .fc-icon.warn {
-      background: var(--color-warning-soft);
-      border-color: var(--color-warning);
-    }
-
-    .fc-icon.success {
-      background: var(--color-success-soft);
-      border-color: var(--color-success);
-    }
-
-    .fc-icon.info {
-      background: var(--color-info-soft);
-      border-color: var(--color-info);
-    }
+    .fc-icon.warn { background: var(--color-warning-soft); }
+    .fc-icon.success { background: var(--color-success-soft); }
+    .fc-icon.info { background: var(--color-info-soft); }
 
     .fc-label {
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.03em;
       line-height: 1.2;
     }
 
-    .fc-label.warn { color: var(--color-warning); }
+    .fc-label.warn { color: var(--color-kitchen-text); }
     .fc-label.success { color: var(--color-success); }
     .fc-label.info { color: var(--color-info); }
 
     .fc-title {
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--color-text-primary);
-      line-height: 1.3;
-      margin-top: 2px;
+      line-height: 1.25;
+      margin-top: 1px;
     }
 
     .story-bottom {
@@ -290,137 +267,94 @@
     .story-sub {
       margin: 0;
       font-size: 14px;
-      color: var(--color-text-secondary);
+      color: var(--color-text-warm-muted);
       text-wrap: balance;
     }
 
     .pose-switcher {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      gap: 6px;
     }
 
     .pose-btn {
       appearance: none;
-      background: var(--color-surface);
-      border: 1px solid var(--color-border-subtle);
-      border-radius: 14px;
-      padding: 6px 6px 8px;
+      background: rgba(143, 52, 24, 0.06);
+      border: 1px solid transparent;
+      border-radius: var(--radius-full);
+      padding: 8px 10px;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 4px;
+      justify-content: center;
       cursor: pointer;
-      color: var(--color-text-secondary);
+      color: #6D564A;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       min-height: 48px;
-      transition: border-color 140ms ease-out, background-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
+      transition: background-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out, transform 120ms ease-out;
     }
 
     .pose-btn:hover {
-      border-color: var(--color-kitchen-text);
+      background: rgba(143, 52, 24, 0.11);
       color: var(--color-text-primary);
     }
 
     .pose-btn:active { transform: scale(0.97); }
 
     .pose-btn.active {
-      background: var(--color-surface);
-      border: 2px solid var(--color-brand);
-      padding: 5px 5px 7px;
-      color: var(--color-brand-deep);
+      background: var(--color-brand);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-brand);
     }
 
     .pose-btn:focus-visible {
       outline: none;
-      box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--color-brand);
+      box-shadow: 0 0 0 2px var(--color-canvas), 0 0 0 4px var(--color-brand);
     }
 
-    .pose-thumb {
-      width: 34px;
-      height: 34px;
-      border-radius: var(--radius-full);
-      background: var(--color-kitchen-soft);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2px;
-    }
-
-    .pose-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      mix-blend-mode: multiply;
-    }
-
-    /* Right Auth Studio */
+    /* Right Auth Studio (Option 2: Editorial Auth + Warm Ink + Contextual Learn Card) */
     .auth-col {
-      background: var(--color-surface);
-      padding: 28px 20px 24px;
+      padding: 20px 14px 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 24px;
-    }
-
-    .auth-top {
-      display: none;
-      align-items: center;
-      justify-content: flex-end;
+      gap: 20px;
     }
 
     .auth-main {
       width: 100%;
       max-width: 376px;
-      margin: 0 auto;
+      margin: auto;
       display: flex;
       flex-direction: column;
     }
 
-    .auth-logo-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .auth-logo-badge {
-      width: 60px;
-      height: 60px;
-      border-radius: 16px;
-      background: var(--color-kitchen-soft);
-      border: 1px solid var(--color-kitchen-ring);
-      padding: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .auth-logo-badge img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      mix-blend-mode: multiply;
-    }
-
-    .eyebrow {
+    .eyebrow-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 13px;
+      align-self: flex-start;
+      gap: 9px;
+      padding: 6px 13px 6px 8px;
+      border-radius: var(--radius-full);
+      background: var(--color-surface-warm);
+      margin-bottom: 16px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--color-kitchen-text);
+    }
+
+    .eyebrow-pill img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
     }
 
     h1 {
       margin: 0 0 8px;
       font-size: 28px;
-      line-height: 1.2;
+      line-height: 1.18;
       font-weight: 700;
       letter-spacing: -0.025em;
       color: var(--color-text-primary);
@@ -429,7 +363,7 @@
 
     .auth-sub {
       margin: 0 0 24px;
-      font-size: 15.5px;
+      font-size: 15px;
       line-height: 1.5;
       color: var(--color-text-secondary);
       text-wrap: balance;
@@ -448,20 +382,20 @@
       gap: 12px;
       width: 100%;
       min-height: 54px;
-      padding: 12px 20px;
+      padding: 12px 18px;
       border-radius: var(--radius-md);
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 600;
       text-decoration: none;
-      transition: background-color 120ms ease-out, border-color 120ms ease-out, transform 120ms ease-out;
+      transition: background-color 140ms ease-out, border-color 140ms ease-out, transform 120ms ease-out;
     }
 
-    .btn:active { transform: scale(0.98); }
+    .btn:active { transform: scale(0.985); }
 
     .btn:focus-visible,
-    .learn-link:focus-visible {
+    .learn-card:focus-visible {
       outline: none;
-      box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--color-brand);
+      box-shadow: 0 0 0 2px var(--color-canvas), 0 0 0 4px var(--color-brand);
     }
 
     .btn-primary {
@@ -486,78 +420,141 @@
       flex-shrink: 0;
     }
 
-    .divider {
-      display: flex;
+    .btn-famizi {
+      justify-content: flex-start;
+      min-height: 58px;
+      padding: 10px 16px;
+      background: var(--color-ink-btn);
+      border: 1px solid var(--color-ink-btn);
+      color: #FFFFFF;
+    }
+
+    .btn-famizi:hover {
+      background: var(--color-ink-btn-hover);
+      border-color: var(--color-ink-btn-hover);
+      transform: translateY(-1px);
+    }
+
+    .famizi-icon-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.12);
+      display: inline-flex;
       align-items: center;
-      gap: 12px;
-      color: var(--color-text-secondary);
-      font-size: 13px;
-      font-weight: 500;
-      margin: 2px 0;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
-    .divider::before,
-    .divider::after {
-      content: "";
+    .famizi-btn-copy {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
       flex: 1;
-      height: 1px;
-      background: var(--color-border-subtle);
+      text-align: left;
     }
 
-    .btn-secondary {
-      background: var(--color-surface);
-      color: var(--color-text-primary);
-      border: 1px solid var(--color-border-control);
+    .famizi-btn-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #FFFFFF;
     }
 
-    .btn-secondary:hover {
-      background: var(--color-surface-warm);
-      border-color: var(--color-text-primary);
+    .famizi-btn-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: 2px;
+    }
+
+    .famizi-btn-arrow {
+      flex-shrink: 0;
+      color: rgba(255, 255, 255, 0.68);
+      transition: transform 150ms ease-out;
+    }
+
+    .btn-famizi:hover .famizi-btn-arrow {
+      transform: translateX(2px);
     }
 
     .account-note {
-      margin-top: 16px;
-      padding: 12px 14px;
-      background: var(--color-bg);
-      border: 1px solid var(--color-border-subtle);
-      border-left: 3px solid var(--color-kitchen-text);
-      border-radius: var(--radius-sm);
+      margin: 12px 2px 20px;
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 13.5px;
+      gap: 7px;
+      font-size: 13px;
       line-height: 1.4;
       color: var(--color-text-secondary);
     }
 
     .account-note svg {
       flex-shrink: 0;
-      color: var(--color-kitchen-text);
+      color: var(--color-brand-deep);
     }
 
-    .mobile-learn {
-      margin-top: 18px;
-      text-align: center;
+    .learn-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 56px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--color-surface-warm);
+      border: 1px solid #EAE0D4;
+      text-decoration: none;
+      transition: background-color 150ms ease-out, border-color 150ms ease-out;
     }
 
-    .learn-link {
+    .learn-card:hover {
+      background: var(--color-surface-warm-hover);
+      border-color: rgba(184, 74, 39, 0.28);
+    }
+
+    .learn-card-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .learn-card-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      background: var(--color-kitchen-soft);
+      color: var(--color-brand);
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      min-height: 44px;
-      padding: 6px 12px;
-      font-size: 14.5px;
-      font-weight: 600;
-      color: var(--color-kitchen-text);
-      text-decoration: underline;
-      text-underline-offset: 4px;
-      border-radius: var(--radius-sm);
+      justify-content: center;
+      flex-shrink: 0;
     }
 
-    .learn-link:hover { color: var(--color-brand-deep); }
+    .learn-card-question {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      line-height: 1.25;
+    }
+
+    .learn-card-cta {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--color-brand-deep);
+      margin-top: 2px;
+    }
+
+    .learn-card-arrow {
+      flex-shrink: 0;
+      color: var(--color-brand-deep);
+      transition: transform 150ms ease-out;
+    }
+
+    .learn-card:hover .learn-card-arrow {
+      transform: translateX(3px);
+    }
 
     .auth-footer {
-      padding-top: 16px;
+      padding-top: 14px;
       border-top: 1px solid var(--color-border-subtle);
       display: flex;
       flex-wrap: wrap;
@@ -585,58 +582,45 @@
       body { padding: 32px; }
 
       .frame {
-        grid-template-columns: 1.15fr 0.85fr;
-        min-height: 700px;
+        grid-template-columns: 1.14fr 0.86fr;
+        min-height: 690px;
+        padding: 12px;
+        gap: 12px;
       }
 
       .story-col {
-        padding: 32px 36px 30px;
-        border-bottom: none;
-        border-right: 1px solid var(--color-border-subtle);
+        padding: 26px 30px 24px;
       }
 
       .step-counter { display: inline-flex; }
 
       .stage-wrap {
         flex: 1;
-        padding: 12px 0;
+        padding: 10px 0;
       }
 
-      .ring-outer {
-        width: 370px;
-        height: 370px;
-      }
-
-      .ring-inner {
-        width: 280px;
-        height: 280px;
+      .stage-halo {
+        width: 300px;
+        height: 300px;
       }
 
       .mascot-frame {
-        width: 330px;
-        height: 330px;
+        width: 316px;
+        height: 316px;
       }
 
       .float-card { display: flex; }
 
       .story-bottom { text-align: left; }
-
-      .story-title { font-size: 22px; }
-      .story-sub { font-size: 15px; }
+      .story-title { font-size: 21px; }
+      .story-sub { font-size: 14.5px; }
 
       .pose-btn {
-        flex-direction: row;
-        justify-content: center;
-        padding: 8px 10px;
-        gap: 8px;
-        font-size: 13px;
+        min-height: 44px;
+        padding: 8px 12px;
       }
 
-      .pose-btn.active { padding: 7px 9px; }
-
-      .auth-col { padding: 28px 44px 28px; }
-      .auth-top { display: flex; }
-      .mobile-learn { display: none; }
+      .auth-col { padding: 26px 36px 22px 28px; }
       h1 { font-size: 32px; }
     }
 
@@ -651,17 +635,15 @@
   <main class="frame" aria-labelledby="page-title">
     <section class="story-col" aria-label="Khám phá bếp nhà anmongi">
       <div class="story-top">
-        <div class="brand-chip">
+        <div class="brand-mark">
           <img src="/welcome-assets/logo-anmongi.webp" alt="" width="24" height="24">
           <span>anmongi · Bếp nhà</span>
-          <span class="brand-chip-dot" aria-hidden="true"></span>
         </div>
         <div class="step-counter" id="step-counter" aria-live="polite">01 / 04</div>
       </div>
 
       <div class="stage-wrap">
-        <div class="ring-outer" aria-hidden="true"></div>
-        <div class="ring-inner" aria-hidden="true"></div>
+        <div class="stage-halo" aria-hidden="true"></div>
 
         <div class="float-card top-right" id="float-1">
           <div class="fc-icon warn" id="fc1-icon" aria-hidden="true">🍅</div>
@@ -672,7 +654,7 @@
         </div>
 
         <div class="mascot-frame" id="mascot-frame">
-          <img id="mascot-img" src="/welcome-assets/bemainoi-4-nau-an.webp" alt="Bé Mái Ngói chibi đứng nấu nồi đất kho tộ" width="330" height="330">
+          <img id="mascot-img" src="/welcome-assets/bemainoi-4-nau-an.webp" alt="Bé Mái Ngói chibi đứng nấu nồi đất kho tộ" width="316" height="316">
         </div>
 
         <div class="float-card bottom-left" id="float-2">
@@ -691,46 +673,19 @@
         </div>
 
         <div class="pose-switcher" role="tablist" aria-label="Chọn góc nhìn bếp nhà">
-          <button class="pose-btn active" type="button" role="tab" aria-selected="true" data-slide="0">
-            <span class="pose-thumb"><img src="/welcome-assets/bemainoi-4-nau-an.webp" alt="" width="34" height="34"></span>
-            <span>Nấu ăn</span>
-          </button>
-          <button class="pose-btn" type="button" role="tab" aria-selected="false" data-slide="1">
-            <span class="pose-thumb"><img src="/welcome-assets/bemainoi-1-cam-gio.webp" alt="" width="34" height="34"></span>
-            <span>Tủ nhà</span>
-          </button>
-          <button class="pose-btn" type="button" role="tab" aria-selected="false" data-slide="2">
-            <span class="pose-thumb"><img src="/welcome-assets/bemainoi-3-day-xe.webp" alt="" width="34" height="34"></span>
-            <span>Đẩy xe</span>
-          </button>
-          <button class="pose-btn" type="button" role="tab" aria-selected="false" data-slide="3">
-            <span class="pose-thumb"><img src="/welcome-assets/bemainoi-2-di-cho.webp" alt="" width="34" height="34"></span>
-            <span>Đi chợ</span>
-          </button>
+          <button class="pose-btn active" type="button" role="tab" aria-selected="true" data-slide="0">Nấu ăn</button>
+          <button class="pose-btn" type="button" role="tab" aria-selected="false" data-slide="1">Tủ nhà</button>
+          <button class="pose-btn" type="button" role="tab" aria-selected="false" data-slide="2">Đẩy xe</button>
+          <button class="pose-btn" type="button" role="tab" aria-selected="false" data-slide="3">Đi chợ</button>
         </div>
       </div>
     </section>
 
     <section class="auth-col" aria-label="Đăng nhập">
-      <div class="auth-top">
-        <a class="learn-link" href="https://famizi.vn/san-pham/an-uong">
-          <span>Tìm hiểu về anmongi</span>
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14"/>
-            <path d="m12 5 7 7-7 7"/>
-          </svg>
-        </a>
-      </div>
-
       <div class="auth-main">
-        <div class="auth-logo-row">
-          <div class="auth-logo-badge">
-            <img src="/welcome-assets/logo-anmongi.webp" alt="Logo giỏ rau anmongi của famizi" width="48" height="48">
-          </div>
-          <div class="eyebrow">
-            <span class="brand-chip-dot" aria-hidden="true"></span>
-            <span>famizi · Bếp nhà miễn phí</span>
-          </div>
+        <div class="eyebrow-pill">
+          <img src="/welcome-assets/logo-anmongi.webp" alt="" width="24" height="24">
+          <span>famizi · Bếp nhà miễn phí</span>
         </div>
 
         <h1 id="page-title">anmongi của famizi</h1>
@@ -749,36 +704,53 @@
             <span>Đăng nhập bằng Google</span>
           </a>
 
-          <div class="divider" aria-hidden="true"><span>hoặc</span></div>
-
-          <a class="btn btn-secondary" href="/api/auth/start?method=managed&amp;returnTo=%2Ftoday">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 10.5 12 3l9 7.5"/>
-              <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
-              <path d="M9.5 21v-6a2.5 2.5 0 0 1 5 0v6"/>
-            </svg>
-            <span>Tài khoản famizi</span>
-          </a>
-        </div>
-
-        <div class="account-note" role="note">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M12 16v-4"/>
-            <path d="M12 8h.01"/>
-          </svg>
-          <span>Hai cách đăng nhập là hai tài khoản khác nhau</span>
-        </div>
-
-        <div class="mobile-learn">
-          <a class="learn-link" href="https://famizi.vn/san-pham/an-uong">
-            <span>Tìm hiểu về anmongi</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <a class="btn btn-famizi" href="/api/auth/start?method=managed&amp;returnTo=%2Ftoday">
+            <span class="famizi-icon-badge" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M5 10.2V19.5C5 20.05 5.45 20.5 6 20.5H18C18.55 20.5 19 20.05 19 19.5V10.2L12 4.6L5 10.2Z" fill="rgba(240,120,36,0.28)"/>
+                <path d="M3 10.5L12 3.2L21 10.5" stroke="#FFCCA8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M5.5 9.8V19.5C5.5 20.05 5.95 20.5 6.5 20.5H17.5C18.05 20.5 18.5 20.05 18.5 19.5V9.8" stroke="#FFCCA8" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M9.8 20.5V15.3C9.8 14.1 10.78 13.1 12 13.1C13.22 13.1 14.2 14.1 14.2 15.3V20.5" stroke="#FFCCA8" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="famizi-btn-copy">
+              <span class="famizi-btn-title">Đăng nhập tài khoản famizi</span>
+              <span class="famizi-btn-sub">Dùng tài khoản gia đình sẵn có</span>
+            </span>
+            <svg class="famizi-btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 12h14"/>
               <path d="m12 5 7 7-7 7"/>
             </svg>
           </a>
         </div>
+
+        <p class="account-note" role="note">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 16v-4"/>
+            <path d="M12 8h.01"/>
+          </svg>
+          <span>Hai cách đăng nhập là hai tài khoản khác nhau</span>
+        </p>
+
+        <a class="learn-card" href="https://famizi.vn/san-pham/an-uong">
+          <span class="learn-card-left">
+            <span class="learn-card-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+              </svg>
+            </span>
+            <span>
+              <span class="learn-card-question">Chưa rõ anmongi hoạt động thế nào?</span><br>
+              <span class="learn-card-cta">Tìm hiểu về anmongi</span>
+            </span>
+          </span>
+          <svg class="learn-card-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/>
+            <path d="m12 5 7 7-7 7"/>
+          </svg>
+        </a>
       </div>
 
       <footer class="auth-footer">

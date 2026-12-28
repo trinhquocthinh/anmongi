@@ -66,6 +66,7 @@
   --kitchen-font-label-size: 15px;
   --kitchen-font-label-line: 20px;
   --kitchen-font-label-weight: 600;
+  --kitchen-font-min-size: 13px;
   --kitchen-font-caption-size: 13px;
   --kitchen-font-caption-line: 18px;
   --kitchen-font-caption-weight: 500;
@@ -85,6 +86,7 @@
   --kitchen-font-body-line: 28px;
   --kitchen-font-label-size: 18px;
   --kitchen-font-label-line: 24px;
+  --kitchen-font-min-size: 18px;
   --kitchen-font-caption-size: 16px;
   --kitchen-font-caption-line: 22px;
   --kitchen-card-gap: 16px;

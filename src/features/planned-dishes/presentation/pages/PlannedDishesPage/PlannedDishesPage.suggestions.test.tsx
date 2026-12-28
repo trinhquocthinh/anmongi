@@ -225,7 +225,7 @@ describe("PlannedDishesPage — Gợi ý, bộ lọc, giới hạn 7 món và tr
       screen.getByRole("button", { name: "Hiện thêm 1 món có người không ăn" }),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole("radio", { name: "Canh, rau" }));
+    await user.click(screen.getByRole("radio", { name: "Canh / Rau" }));
     await waitFor(() =>
       expect(
         suggestionUrls.some(
@@ -235,5 +235,8 @@ describe("PlannedDishesPage — Gợi ý, bộ lọc, giới hạn 7 món và tr
         ),
       ).toBe(true),
     );
+    expect(
+      screen.getByRole("radio", { name: "Giải cứu tủ lạnh" }),
+    ).toBeInTheDocument();
   });
 });

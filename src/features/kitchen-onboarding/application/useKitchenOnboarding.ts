@@ -136,9 +136,45 @@ function useOnboardingQueries(api: KitchenProfileApi) {
   return { profileQuery, membersQuery, dishesQuery };
 }
 
-export function useKitchenOnboarding(api: KitchenProfileApi) {
-  const { profileQuery, membersQuery, dishesQuery } = useOnboardingQueries(api);
+function createDefaultOnboardingDraft(
+  baseline: OnboardingDraft,
+): OnboardingDraft {
+  return {
+    region: "MIXED",
+    defaultServings: 2,
+    favoriteDishIds: [],
+    members: baseline.members,
+  };
+}
 
+function computeQueryStatus(
+  queries: ReturnType<typeof useOnboardingQueries>,
+  hasDraft: boolean,
+) {
+  const { profileQuery, membersQuery, dishesQuery } = queries;
+  const dishesLoadError = dishesQuery.data ? null : dishesQuery.error;
+  const loadError =
+    profileQuery.error ?? membersQuery.error ?? dishesLoadError ?? null;
+  const isLoading =
+    !loadError &&
+    (profileQuery.isPending ||
+      profileQuery.isFetching ||
+      membersQuery.isPending ||
+      membersQuery.isFetching ||
+      dishesQuery.isPending ||
+      !hasDraft);
+  return { loadError, isLoading };
+}
+
+function retryFailedQueries(queries: ReturnType<typeof useOnboardingQueries>) {
+  if (queries.profileQuery.isError) void queries.profileQuery.refetch();
+  if (queries.membersQuery.isError) void queries.membersQuery.refetch();
+  if (queries.dishesQuery.isError) void queries.dishesQuery.refetch();
+}
+
+export function useKitchenOnboarding(api: KitchenProfileApi) {
+  const queries = useOnboardingQueries(api);
+  const { profileQuery, membersQuery, dishesQuery } = queries;
   const initialDraft = useMemo(
     () =>
       profileQuery.data && membersQuery.data
@@ -160,18 +196,10 @@ export function useKitchenOnboarding(api: KitchenProfileApi) {
       state.onProfileSaved,
       reloadDraft,
     );
-
-  const dishesLoadError = dishesQuery.data ? null : dishesQuery.error;
-  const loadError =
-    profileQuery.error ?? membersQuery.error ?? dishesLoadError ?? null;
-  const isLoading =
-    !loadError &&
-    (profileQuery.isPending ||
-      profileQuery.isFetching ||
-      membersQuery.isPending ||
-      membersQuery.isFetching ||
-      dishesQuery.isPending ||
-      state.draft === null);
+  const { loadError, isLoading } = computeQueryStatus(
+    queries,
+    state.draft !== null,
+  );
   const dishes = dishesQuery.data?.dishes ?? [];
 
   return {
@@ -182,19 +210,23 @@ export function useKitchenOnboarding(api: KitchenProfileApi) {
     loadError,
     isSaving,
     saveError,
-    retryLoad: () => {
-      if (profileQuery.isError) void profileQuery.refetch();
-      if (membersQuery.isError) void membersQuery.refetch();
-      if (dishesQuery.isError) void dishesQuery.refetch();
-    },
+    retryLoad: () => retryFailedQueries(queries),
     reloadAll: () => {
       resetSaveState();
       reloadDraft();
     },
-    save: async () => {
-      const { draft, baseline } = state;
-      return draft && baseline ? save({ draft, baseline, dishes }) : false;
-    },
+    save: async () =>
+      state.draft && state.baseline
+        ? save({ draft: state.draft, baseline: state.baseline, dishes })
+        : false,
+    skipWithDefaults: async () =>
+      state.baseline
+        ? save({
+            draft: createDefaultOnboardingDraft(state.baseline),
+            baseline: state.baseline,
+            dishes,
+          })
+        : false,
     ...createDraftActions(state.updateDraft),
   };
 }

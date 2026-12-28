@@ -3,9 +3,9 @@
   padding: 0;
   width: 100%;
   max-width: 100%;
-  max-height: 90dvh;
+  max-height: 92dvh;
   border: 0;
-  border-radius: var(--kitchen-radius-20) var(--kitchen-radius-20) 0 0;
+  border-radius: 26px 26px 0 0;
   background-color: var(--kitchen-color-surface);
   color: var(--kitchen-color-text-primary);
   box-shadow: var(--kitchen-shadow-overlay);
@@ -15,45 +15,91 @@
 
 .dialog::backdrop {
   background-color: var(--kitchen-color-scrim);
+  backdrop-filter: blur(2px);
 }
 
 .sheet {
   display: flex;
   flex-direction: column;
-  max-height: 90dvh;
+  max-height: 92dvh;
 }
 
 .header {
   display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 20px 14px;
+  border-bottom: var(--kitchen-border-1) solid rgba(228, 224, 218, 0.8);
+  background: var(--kitchen-color-surface);
+}
+
+.grabber {
+  width: 40px;
+  height: 4px;
+  border-radius: var(--kitchen-radius-pill);
+  background: #d8cfc4;
+  align-self: center;
+}
+
+.headerRow {
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--kitchen-space-12);
-  padding: var(--kitchen-space-16);
-  border-bottom: var(--kitchen-border-1) solid
-    var(--kitchen-color-border-subtle);
+}
+
+.titleGroup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
 }
 
 .title {
   margin: 0;
   font-size: var(--kitchen-font-heading-size);
   line-height: var(--kitchen-font-heading-line);
-  font-weight: var(--kitchen-font-heading-weight);
+  font-weight: 700;
   color: var(--kitchen-color-text-primary);
+}
+
+.headerBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--kitchen-radius-pill);
+  background: var(--kitchen-color-success-soft);
+  color: var(--kitchen-color-success);
+  font: 700 var(--kitchen-font-min-size) / 1.333 var(--kitchen-font-family);
 }
 
 .closeButton {
   flex-shrink: 0;
-  min-width: var(--kitchen-touch-min);
-  min-height: var(--kitchen-touch-min);
-  padding: 0 var(--kitchen-space-12);
-  border: var(--kitchen-border-1) solid var(--kitchen-color-border-control);
-  border-radius: var(--kitchen-radius-8);
-  background-color: var(--kitchen-color-surface);
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--kitchen-radius-pill);
+  background-color: var(--kitchen-color-surface-warm);
   color: var(--kitchen-color-text-primary);
-  font-size: var(--kitchen-font-label-size);
-  line-height: var(--kitchen-font-label-line);
-  font-weight: var(--kitchen-font-label-weight);
+  font-size: max(15px, var(--kitchen-font-min-size));
+  font-weight: 700;
   cursor: pointer;
+  transition:
+    background-color var(--kitchen-motion-fast),
+    transform var(--kitchen-motion-fast);
+}
+
+.closeButton:hover:not(:disabled) {
+  background-color: #e8e0d5;
+}
+
+.closeButton:active:not(:disabled) {
+  transform: scale(0.94);
 }
 
 .closeButton:disabled {
@@ -64,13 +110,13 @@
 .body {
   flex: 1 1 auto;
   overflow-y: auto;
-  padding: var(--kitchen-space-16);
+  padding: 18px 20px;
   padding-bottom: calc(var(--kitchen-space-24) + env(safe-area-inset-bottom));
 }
 
 @keyframes slideUp {
   from {
-    transform: translateY(24px);
+    transform: translateY(20px);
     opacity: 0.9;
   }
   to {
@@ -91,6 +137,18 @@
 }
 
 @media (min-width: 1024px) {
+  .grabber {
+    display: none;
+  }
+
+  .header {
+    padding: 16px 22px 14px;
+  }
+
+  .body {
+    padding: 20px 22px 22px;
+  }
+
   .dialog {
     margin: 0 0 0 auto;
     width: min(420px, 100vw);
@@ -104,4 +162,42 @@
     height: 100%;
     max-height: 100dvh;
   }
+
+  .dialogModal {
+    margin: auto;
+    width: min(440px, calc(100vw - 32px));
+    height: fit-content;
+    max-height: 88dvh;
+    border-radius: 26px;
+    border: var(--kitchen-border-1) solid rgba(228, 224, 218, 0.9);
+    animation: slideUp var(--kitchen-motion-normal);
+  }
+
+  .dialogModalMd {
+    width: min(560px, calc(100vw - 32px));
+  }
+
+  .dialogModal .sheet {
+    height: fit-content;
+    max-height: 88dvh;
+  }
+
+  .dialogModal .body {
+    flex: 0 1 auto;
+  }
+}
+
+:global([data-text-size="large"]) .headerRow {
+  flex-wrap: wrap;
+}
+
+:global([data-text-size="large"]) .header,
+:global([data-text-size="large"]) .grabber {
+  flex-shrink: 0;
+}
+
+:global([data-text-size="large"]) .title,
+:global([data-text-size="large"]) .body {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

@@ -22,6 +22,7 @@ export interface MemberPreferencePickerProps {
   ingredients: readonly IngredientDto[];
   isDisabled: boolean;
   showDisclaimer?: boolean;
+  embedded?: boolean;
   error?: MemberPreferencePickerError | null;
   onTogglePrepTag: (memberId: string, tag: PrepTag) => void;
   onToggleCookMethod: (memberId: string, method: CookMethod) => void;
@@ -93,18 +94,20 @@ function MemberErrorAlert({
   );
 }
 
-export function MemberPreferencePicker({
+function MemberIngredientGroups({
   member,
   ingredients,
   isDisabled,
-  showDisclaimer = true,
-  error,
-  onTogglePrepTag,
-  onToggleCookMethod,
   onToggleLikedIngredient,
   onToggleDislikedIngredient,
-  onReload,
-}: MemberPreferencePickerProps) {
+}: Pick<
+  MemberPreferencePickerProps,
+  | "member"
+  | "ingredients"
+  | "isDisabled"
+  | "onToggleLikedIngredient"
+  | "onToggleDislikedIngredient"
+>) {
   const likedOptions = ingredients.map((item) => ({
     id: item.id,
     label: item.name,
@@ -115,13 +118,47 @@ export function MemberPreferencePicker({
     label: item.name,
     disabled: member.likedIngredientIds.includes(item.id),
   }));
-
   return (
-    <article className={styles.card}>
+    <div className={styles.collapsibleGrid}>
+      <CollapsibleChipGroup
+        title="Thích"
+        selectedIds={member.likedIngredientIds}
+        options={likedOptions}
+        isDisabled={isDisabled}
+        onToggle={(id) => onToggleLikedIngredient(member.memberId, id)}
+      />
+      <CollapsibleChipGroup
+        title="Không ăn"
+        selectedIds={member.dislikedIngredientIds}
+        options={dislikedOptions}
+        isDisabled={isDisabled}
+        onToggle={(id) => onToggleDislikedIngredient(member.memberId, id)}
+      />
+    </div>
+  );
+}
+
+export function MemberPreferencePicker({
+  member,
+  ingredients,
+  isDisabled,
+  showDisclaimer = true,
+  embedded = false,
+  error,
+  onTogglePrepTag,
+  onToggleCookMethod,
+  onToggleLikedIngredient,
+  onToggleDislikedIngredient,
+  onReload,
+}: MemberPreferencePickerProps) {
+  return (
+    <article className={embedded ? styles.memberEmbedded : styles.card}>
       {showDisclaimer ? (
         <p className={styles.disclaimer}>{ALLERGY_DISCLAIMER_TEXT}</p>
       ) : null}
-      <h3 className={styles.memberName}>{member.displayName}</h3>
+      {!embedded ? (
+        <h3 className={styles.memberName}>{member.displayName}</h3>
+      ) : null}
       <ToggleChipGroup
         label="Cách nêm nếm / chế biến"
         options={PREP_TAG_OPTIONS}
@@ -136,19 +173,12 @@ export function MemberPreferencePicker({
         isDisabled={isDisabled}
         onToggle={(method) => onToggleCookMethod(member.memberId, method)}
       />
-      <CollapsibleChipGroup
-        title="Thích"
-        selectedIds={member.likedIngredientIds}
-        options={likedOptions}
+      <MemberIngredientGroups
+        member={member}
+        ingredients={ingredients}
         isDisabled={isDisabled}
-        onToggle={(id) => onToggleLikedIngredient(member.memberId, id)}
-      />
-      <CollapsibleChipGroup
-        title="Không ăn"
-        selectedIds={member.dislikedIngredientIds}
-        options={dislikedOptions}
-        isDisabled={isDisabled}
-        onToggle={(id) => onToggleDislikedIngredient(member.memberId, id)}
+        onToggleLikedIngredient={onToggleLikedIngredient}
+        onToggleDislikedIngredient={onToggleDislikedIngredient}
       />
       {error ? <MemberErrorAlert error={error} onReload={onReload} /> : null}
     </article>

@@ -127,7 +127,7 @@ describe("AppShell: K01, S53, S91/S92 và title", () => {
       expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
         "Cài đặt",
       );
-      expect(screen.getByText("Trên anmongi")).toBeInTheDocument();
+      expect(screen.getByText("Cài đặt chung")).toBeInTheDocument();
     });
   });
 

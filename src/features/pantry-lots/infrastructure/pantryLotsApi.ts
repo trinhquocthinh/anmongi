@@ -1,7 +1,6 @@
 import {
-  createPantryLotSchema,
-  dishListResponseSchema,
-  pantryLotDtoSchema,
+  createPantryLotBatchSchema,
+  createPantryLotBatchResponseSchema,
   pantryLotListResponseSchema,
   useSoonViewDtoSchema,
 } from "@trinhquocthinh/contracts";
@@ -26,18 +25,12 @@ export function createPantryLotsApi(request: HttpRequestFn): PantryLotsApi {
         schema: useSoonViewDtoSchema,
         ...signalOption(signal),
       }),
-    createPantryLot: (body) =>
+    createPantryLotBatch: (body) =>
       request({
-        path: "/api/v1/kitchen/pantry-lots",
+        path: "/api/v1/kitchen/pantry-lots/batch",
         method: "POST",
-        body: createPantryLotSchema.parse(body),
-        schema: pantryLotDtoSchema,
-      }),
-    getDishes: (signal) =>
-      request({
-        path: "/api/v1/kitchen/dishes",
-        schema: dishListResponseSchema,
-        ...signalOption(signal),
+        body: createPantryLotBatchSchema.parse(body),
+        schema: createPantryLotBatchResponseSchema,
       }),
   };
 }

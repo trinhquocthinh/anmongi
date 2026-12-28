@@ -1,3 +1,10 @@
+import {
+  createPantryLotBatchSchema,
+  shelfLifeCategoryCodeSchema,
+  storageZoneSchema,
+} from "@trinhquocthinh/contracts";
+import { computePreviewReviewDate } from "../src/features/pantry-lots/domain/pantryDates";
+import { pantryProducts } from "../src/features/pantry-lots/domain/pantryVocabulary";
 import { expect, type Page, type Route } from "@playwright/test";
 import {
   makeCheckInPreview,
@@ -46,6 +53,34 @@ function resolveApiFixture(
   return exactMap[pathname]?.();
 }
 
+function batchFixture(body: unknown) {
+  const input = createPantryLotBatchSchema.parse(body);
+  return {
+    createdLots: input.items.map((item) => ({
+      ...makePantryLots().lots[0],
+      label: item.label,
+      categoryCode: shelfLifeCategoryCodeSchema.parse(item.categoryCode),
+      storageZone: storageZoneSchema.parse(item.storageZone),
+      lotSize: item.lotSize ?? "SINGLE_MEAL",
+      packageExpiryDate: item.packageExpiryDate ?? null,
+      id: crypto.randomUUID(),
+      ingredientId:
+        pantryProducts.find((p) => p.code === item.productCode)?.ingredientId ??
+        null,
+      originDate: "2027-05-10",
+      reviewDate: computePreviewReviewDate({
+        todayIso: "2027-05-10",
+        categoryCode: shelfLifeCategoryCodeSchema.parse(item.categoryCode),
+        storageZone: storageZoneSchema.parse(item.storageZone),
+        packageExpiryDate: item.packageExpiryDate ?? null,
+        product:
+          pantryProducts.find((p) => p.code === item.productCode) ?? null,
+      }),
+    })),
+    openDefrostReminder: null,
+  };
+}
+
 async function handleInterceptedRoute(
   route: Route,
   hasKitchenProfile: boolean,
@@ -62,11 +97,11 @@ async function handleInterceptedRoute(
   }
 
   if (url.pathname.startsWith("/api/")) {
-    const payload = resolveApiFixture(
-      req.method(),
-      url.pathname,
-      hasKitchenProfile,
-    );
+    const payload =
+      req.method() === "POST" &&
+      url.pathname === "/api/v1/kitchen/pantry-lots/batch"
+        ? batchFixture(req.postDataJSON())
+        : resolveApiFixture(req.method(), url.pathname, hasKitchenProfile);
     if (payload === undefined) {
       unexpectedApiRequests.push(
         `${req.method()} ${url.pathname}${url.search}`,

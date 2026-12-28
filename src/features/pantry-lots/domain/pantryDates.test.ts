@@ -1,18 +1,18 @@
+import { pantryProducts } from "./pantryVocabulary";
 import { describe, expect, it } from "vitest";
 import {
   computePreviewReviewDate,
   formatDayMonth,
   getVietnamTodayIso,
 } from "./pantryDates";
-import { matchIngredientId } from "./quickAddLotDraft";
 
 describe("pantryDates và mốc kiểm tra dự kiến", () => {
-  it("tính đúng ngày hôm nay theo Asia/Ho_Chi_Minh khi 23:30 UTC đã sang ngày mới ở VN", () => {
+  it("[SPEC-013] TC-149 tính đúng ngày hôm nay theo Asia/Ho_Chi_Minh khi 23:30 UTC đã sang ngày mới ở VN", () => {
     const lateUtc = new Date("2026-12-31T23:30:00Z");
     expect(getVietnamTodayIso(lateUtc)).toBe("2027-01-01");
   });
 
-  it("cộng ngày qua cuối tháng và qua năm không lệch múi giờ", () => {
+  it("[SPEC-013] TC-149 cộng ngày qua cuối tháng và qua năm không lệch múi giờ", () => {
     expect(
       computePreviewReviewDate({
         categoryCode: "RAW_MEAT_SEAFOOD",
@@ -40,7 +40,7 @@ describe("pantryDates và mốc kiểm tra dự kiến", () => {
     expect(formatDayMonth("2027-01-04")).toBe("04/01");
   });
 
-  it("tính mốc kiểm tra dự kiến đúng cho ngăn mát, ngăn đông, bên ngoài và ngày in trên bao bì", () => {
+  it("[SPEC-013] TC-149 tính mốc kiểm tra dự kiến đúng cho ngăn mát, ngăn đông, bên ngoài và ngày in trên bao bì", () => {
     // RAW_MEAT_SEAFOOD: mát/ngoài 2 ngày, đông 14 ngày
     expect(
       computePreviewReviewDate({
@@ -78,15 +78,28 @@ describe("pantryDates và mốc kiểm tra dự kiến", () => {
       }),
     ).toBe("2027-01-15");
   });
-
-  it("khớp đúng một nguyên liệu chuẩn theo NFC, trim, không phân biệt hoa thường", () => {
-    const ingredients = [
-      { id: "ing_pork", name: "Thịt heo" },
-      { id: "ing_tomato", name: "Cà chua" },
-    ];
-    // Chuỗi NFD có dấu tách rời vẫn khớp bản NFC
-    const nfdName = "  THỊT HEO  ".normalize("NFD");
-    expect(matchIngredientId(nfdName, ingredients)).toBe("ing_pork");
-    expect(matchIngredientId("Thịt bò Mỹ", ingredients)).toBeNull();
-  });
 });
+
+it.each([
+  ["Đùi gà", "CHILLER", null, "2027-05-12", "TC-149"],
+  ["Cá basa", "CHILLER", null, "2027-05-11", "TC-149"],
+  ["Khoai tây", "PANTRY_AMBIENT", null, "2027-05-24", "TC-149"],
+  ["Khoai tây", "CHILLER", null, "2027-05-17", "TC-150"],
+  ["Đùi gà", "CHILLER", "2027-05-15", "2027-05-15", "TC-151"],
+] as const)(
+  "[SPEC-013] %s ở %s với ngày gói %s → %s (%s)",
+  (...[name, storageZone, packageExpiryDate, expected]) => {
+    const product = pantryProducts.find((p) => p.name === name);
+    expect(product).toBeDefined();
+    if (!product) throw new Error("Thiếu món trong danh mục");
+    expect(
+      computePreviewReviewDate({
+        categoryCode: product.categoryCode,
+        product,
+        storageZone,
+        packageExpiryDate,
+        todayIso: "2027-05-10",
+      }),
+    ).toBe(expected);
+  },
+);

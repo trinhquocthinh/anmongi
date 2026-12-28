@@ -11,7 +11,9 @@ export interface PlannedDishRowProps {
   isReadOnly: boolean;
   isSaving: boolean;
   isDragging?: boolean;
-  dropIndicator?: "before" | "after" | null;
+  dragOffsetY?: number;
+  shiftOffsetY?: number;
+  isSettled?: boolean;
   servingsError: string | null;
   onChangeServings: (item: PlannedDishDto, nextServings: number) => void;
   onMoveUp: (index: number) => void;
@@ -39,7 +41,7 @@ function ServingsStepper({
     <div className={styles.stepperGroup}>
       <button
         type="button"
-        className={`${ui.secondaryControl} ${styles.iconButton} ${styles.controlLocked}`}
+        className={`${styles.stepperButton} ${styles.controlLocked}`}
         aria-label={`Giảm số phần ${dishName}`}
         aria-disabled={isSaving || !canDecrease}
         onClick={() => {
@@ -53,7 +55,7 @@ function ServingsStepper({
       <span className={styles.servingsValue}>{`${item.servings} phần`}</span>
       <button
         type="button"
-        className={`${ui.secondaryControl} ${styles.iconButton} ${styles.controlLocked}`}
+        className={`${styles.stepperButton} ${styles.controlLocked}`}
         aria-label={`Tăng số phần ${dishName}`}
         aria-disabled={isSaving}
         onClick={() => {
@@ -87,7 +89,7 @@ function MoveButtons({
       <button
         type="button"
         data-move-up={item.id}
-        className={`${ui.secondaryControl} ${styles.iconButton} ${styles.controlLocked}`}
+        className={`${styles.rowIconBtn} ${styles.controlLocked}`}
         aria-label={`Đưa ${dishName} lên`}
         disabled={index === 0}
         aria-disabled={isSaving || index === 0}
@@ -100,7 +102,7 @@ function MoveButtons({
       <button
         type="button"
         data-move-down={item.id}
-        className={`${ui.secondaryControl} ${styles.iconButton} ${styles.controlLocked}`}
+        className={`${styles.rowIconBtn} ${styles.controlLocked}`}
         aria-label={`Đưa ${dishName} xuống`}
         disabled={index >= totalCount - 1}
         aria-disabled={isSaving || index >= totalCount - 1}
@@ -118,7 +120,9 @@ type RowActionsProps = Omit<
   PlannedDishRowProps,
   | "isReadOnly"
   | "isDragging"
-  | "dropIndicator"
+  | "dragOffsetY"
+  | "shiftOffsetY"
+  | "isSettled"
   | "servingsError"
   | "onDragHandlePointerDown"
 >;
@@ -133,47 +137,62 @@ function RowActions(props: RowActionsProps) {
         isSaving={isSaving}
         onChangeServings={props.onChangeServings}
       />
-      <MoveButtons
-        item={item}
-        index={index}
-        totalCount={totalCount}
-        isSaving={isSaving}
-        onMoveUp={props.onMoveUp}
-        onMoveDown={props.onMoveDown}
-      />
-      <Link
-        to={`/check-in/${item.id}`}
-        className={ui.secondaryControl}
-        aria-label={`Check-in ${dishName}`}
-      >
-        Check-in
-      </Link>
-      {onSwap ? (
+      <div className={styles.actionCluster}>
+        <MoveButtons
+          item={item}
+          index={index}
+          totalCount={totalCount}
+          isSaving={isSaving}
+          onMoveUp={props.onMoveUp}
+          onMoveDown={props.onMoveDown}
+        />
+        {onSwap ? (
+          <button
+            type="button"
+            className={`${styles.rowSecondaryBtn} ${styles.controlLocked}`}
+            aria-label={`Đổi món ${dishName}`}
+            aria-disabled={isSaving}
+            onClick={() => {
+              if (!isSaving) onSwap(item);
+            }}
+          >
+            Đổi món
+          </button>
+        ) : null}
+        <Link
+          to={`/check-in/${item.id}`}
+          className={styles.rowCheckInLink}
+          aria-label={`Check-in ${dishName}`}
+        >
+          Check-in
+        </Link>
         <button
           type="button"
-          className={`${ui.secondaryControl} ${styles.controlLocked}`}
-          aria-label={`Đổi món ${dishName}`}
+          className={`${styles.rowRemoveBtn} ${styles.controlLocked}`}
+          aria-label={`Gỡ ${dishName}`}
           aria-disabled={isSaving}
           onClick={() => {
-            if (!isSaving) onSwap(item);
+            if (!isSaving) onRemove(item);
           }}
         >
-          Đổi món
+          Gỡ
         </button>
-      ) : null}
-      <button
-        type="button"
-        className={`${ui.secondaryControl} ${styles.controlLocked}`}
-        aria-label={`Gỡ ${dishName}`}
-        aria-disabled={isSaving}
-        onClick={() => {
-          if (!isSaving) onRemove(item);
-        }}
-      >
-        Gỡ
-      </button>
+      </div>
     </div>
   );
+}
+
+function buildRowTransform(
+  isDragging: boolean,
+  dragOffsetY: number,
+  shiftOffsetY: number,
+): string | undefined {
+  if (isDragging) {
+    return `translate3d(0, ${dragOffsetY}px, 0) scale(1.03) rotate(0.9deg)`;
+  }
+  return shiftOffsetY !== 0
+    ? `translate3d(0, ${shiftOffsetY}px, 0)`
+    : undefined;
 }
 
 export function PlannedDishRow(props: PlannedDishRowProps) {
@@ -182,26 +201,31 @@ export function PlannedDishRow(props: PlannedDishRowProps) {
     index,
     isReadOnly,
     isSaving,
-    isDragging,
-    dropIndicator,
+    isDragging = false,
+    dragOffsetY = 0,
+    shiftOffsetY = 0,
+    isSettled = false,
     servingsError,
     onDragHandlePointerDown,
   } = props;
-  const dropClass =
-    dropIndicator === "before"
-      ? styles.dropBefore
-      : dropIndicator === "after"
-        ? styles.dropAfter
-        : "";
+  const isTop = index === 0;
+  const transform = buildRowTransform(isDragging, dragOffsetY, shiftOffsetY);
 
   return (
     <li
       data-planned-dish-id={item.id}
-      className={`${ui.card} ${isDragging ? styles.draggingRow : ""} ${dropClass}`}
+      style={transform ? { transform } : undefined}
+      className={`${styles.queueRowCard} ${isTop ? styles.queueRowTop : ""} ${isDragging ? styles.draggingRow : ""} ${isSettled ? styles.settledRow : ""}`}
     >
       <div className={styles.rowHeader}>
-        <span className={styles.orderBadge}>{index + 1}</span>
-        <h3 className={styles.dishTitle}>{item.dishSnapshot.name}</h3>
+        <span
+          className={`${styles.orderBadge} ${isTop ? styles.orderBadgeTop : ""}`}
+        >
+          {`#${index + 1}`}
+        </span>
+        <div className={styles.rowTitleGroup}>
+          <h3 className={styles.dishTitle}>{item.dishSnapshot.name}</h3>
+        </div>
         {!isReadOnly ? (
           <span
             data-drag-handle=""

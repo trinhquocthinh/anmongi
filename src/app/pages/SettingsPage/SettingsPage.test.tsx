@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -36,7 +36,7 @@ describe("SettingsPage (K10)", () => {
     document.documentElement.removeAttribute("data-text-size");
   });
 
-  it("hiển thị đủ 3 nhóm h2, các link, dòng chữ không link và đồng bộ công tắc Chữ lớn với Sidebar", async () => {
+  it("hiển thị đủ 4 nhóm h2, các link, dòng chữ không link, công tắc Chữ lớn duy nhất và tab Cài đặt ở thanh đáy", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       jsonResponse(200, {
         hasKitchenProfile: true,
@@ -51,14 +51,19 @@ describe("SettingsPage (K10)", () => {
 
     const headings = await screen.findAllByRole("heading", { level: 2 });
     expect(headings.map((heading) => heading.textContent)).toEqual([
-      "Trên anmongi",
+      "Cài đặt chung",
       "Nhà & dữ liệu chung",
+      "Đồng bộ & Ngoại tuyến trên máy",
       "Phiên đăng nhập",
     ]);
 
     expect(
-      screen.getByRole("link", { name: "Hồ sơ bếp & Sở thích thành viên" }),
+      screen.getByRole("link", { name: /Hồ sơ bếp & Sở thích thành viên/ }),
     ).toHaveAttribute("href", "/settings/kitchen-profile");
+
+    expect(
+      screen.getByRole("link", { name: /Sổ món của nhà/ }),
+    ).toHaveAttribute("href", "/dishes");
 
     expect(
       screen.getByRole("link", { name: "Thành viên & Lời mời" }),
@@ -83,6 +88,8 @@ describe("SettingsPage (K10)", () => {
       screen.queryByRole("link", { name: /Tải dữ liệu CSV/ }),
     ).not.toBeInTheDocument();
 
+    expect(screen.getByText("Đã đồng bộ")).toBeInTheDocument();
+
     expect(
       screen.getByRole("button", { name: "Đăng xuất khỏi anmongi" }),
     ).toBeInTheDocument();
@@ -90,13 +97,23 @@ describe("SettingsPage (K10)", () => {
       screen.getByRole("link", { name: "Đăng xuất khỏi toàn bộ famizi" }),
     ).toHaveAttribute("href", "https://accounts-sit.toniboy.io.vn/logout");
 
+    // Công tắc Chữ lớn chỉ còn duy nhất ở trang Cài đặt (không lặp ở Sidebar footer).
     const switches = screen.getAllByRole("switch", { name: /Chữ lớn/ });
-    expect(switches).toHaveLength(2);
+    expect(switches).toHaveLength(1);
     expect(switches[0]).toHaveAttribute("aria-checked", "false");
-    expect(switches[1]).toHaveAttribute("aria-checked", "false");
+
+    // Thanh đáy mobile có đủ 5 tab gồm Cài đặt; thanh tiêu đề có nút Thông báo.
+    const tabBar = screen.getByRole("navigation", { name: "Điều hướng chính" });
+    expect(within(tabBar).getAllByRole("link")).toHaveLength(5);
+    expect(
+      within(tabBar).getByRole("link", { name: "Cài đặt" }),
+    ).toHaveAttribute("href", "/settings");
+    expect(
+      screen.getByRole("button", { name: "Thông báo" }),
+    ).toBeInTheDocument();
 
     const user = userEvent.setup();
-    await user.click(switches[1]!);
+    await user.click(switches[0]!);
 
     await waitFor(() => {
       expect(document.documentElement.getAttribute("data-text-size")).toBe(
@@ -104,6 +121,5 @@ describe("SettingsPage (K10)", () => {
       );
     });
     expect(switches[0]).toHaveAttribute("aria-checked", "true");
-    expect(switches[1]).toHaveAttribute("aria-checked", "true");
   });
 });

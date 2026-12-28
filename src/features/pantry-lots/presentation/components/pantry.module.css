@@ -1,70 +1,112 @@
 .page,
-.layout,
-.section,
-.list {
+.section {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
 .page {
-  gap: var(--kitchen-space-16);
-  width: 100%;
-  max-width: 1040px;
-}
-
-.layout {
   gap: var(--kitchen-space-20);
+  width: 100%;
+  max-width: none;
+  font-variant-numeric: tabular-nums;
 }
 
-.section,
-.list {
-  gap: var(--kitchen-card-gap);
+.section {
+  gap: var(--kitchen-space-16);
 }
 
-.topActions,
-.chipRow {
+/* Top intro bar */
+.introBar {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--kitchen-space-8);
-}
-
-.topActions {
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
   gap: var(--kitchen-space-12);
 }
 
-.sectionHeading {
+.introSubtitle {
   margin: 0;
-  font: var(--kitchen-font-heading-weight) var(--kitchen-font-heading-size) /
-    var(--kitchen-font-heading-line) var(--kitchen-font-family);
-}
-
-.lotName,
-.emptyText {
-  margin: 0;
+  color: var(--kitchen-color-text-secondary);
+  font-size: var(--kitchen-font-min-size);
+  line-height: var(--kitchen-font-caption-line);
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
-.lotName {
-  font-weight: var(--kitchen-font-heading-weight);
+.introActions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--kitchen-space-8);
 }
 
-.mutedText {
-  color: var(--kitchen-color-text-secondary);
+.catalogLink {
+  min-height: var(--kitchen-touch-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 16px 6px 12px;
+  border-radius: 14px;
+  border: var(--kitchen-border-1) solid rgba(140, 133, 123, 0.45);
+  background: var(--kitchen-color-surface);
+  color: var(--kitchen-color-text-primary);
+  text-decoration: none;
+  font: var(--kitchen-font-label-weight) var(--kitchen-font-label-size) /
+    var(--kitchen-font-label-line) var(--kitchen-font-family);
+  white-space: nowrap;
+  box-shadow:
+    0 2px 8px rgba(31, 42, 42, 0.04),
+    0 1px 2px rgba(31, 42, 42, 0.04);
+  transition:
+    background-color var(--kitchen-motion-fast),
+    transform var(--kitchen-motion-fast);
+}
+
+.catalogLink:hover {
+  background: var(--kitchen-color-surface-warm);
+}
+
+.catalogLink:active {
+  transform: scale(0.97);
+}
+
+.catalogIconImg {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
 }
 
 .primaryButton {
   min-height: var(--kitchen-touch-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   padding: var(--kitchen-space-12) var(--kitchen-space-20);
   border: 0;
-  border-radius: var(--kitchen-radius-pill);
+  border-radius: 14px;
   background: var(--kitchen-color-brand);
   color: var(--kitchen-color-surface);
-  font: var(--kitchen-font-label-weight) var(--kitchen-font-label-size) /
-    var(--kitchen-font-label-line) var(--kitchen-font-family);
+  font: 700 var(--kitchen-font-label-size) / var(--kitchen-font-label-line)
+    var(--kitchen-font-family);
+  white-space: nowrap;
   cursor: pointer;
+  box-shadow: 0 4px 14px rgba(184, 74, 39, 0.24);
+  transition:
+    background-color var(--kitchen-motion-fast),
+    box-shadow var(--kitchen-motion-fast),
+    transform var(--kitchen-motion-fast);
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: #9c3d1e;
+  box-shadow: 0 6px 18px rgba(184, 74, 39, 0.3);
+}
+
+.primaryButton:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .primaryButton:disabled {
@@ -72,26 +114,658 @@
   cursor: not-allowed;
 }
 
-.useSoonStrip {
+.addButton {
+  flex: 1 1 auto;
+  order: -1;
+}
+
+/* Priority Shelf — Cần dùng sớm (top illuminated shelf) */
+.priorityShelfBox {
+  display: flex;
+  flex-direction: column;
   gap: var(--kitchen-space-12);
-  background: var(--kitchen-color-source-kitchen-soft);
+  padding: 14px 14px 12px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #fff5e9 0%, #fffbf6 100%);
+  border: var(--kitchen-border-1) solid rgba(240, 120, 36, 0.25);
+  box-shadow:
+    0 8px 24px rgba(184, 74, 39, 0.06),
+    inset 0 2px 0 rgba(255, 255, 255, 0.9);
 }
 
-.emptyState {
+.fridgeLedWarm {
+  height: 5px;
+  width: 72%;
+  margin: 0 auto;
+  border-radius: var(--kitchen-radius-pill);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 245, 224, 0.95) 25%,
+    #ffffff 50%,
+    rgba(255, 245, 224, 0.95) 75%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  box-shadow: 0 3px 12px rgba(240, 160, 60, 0.4);
+}
+
+.trayHeader {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  text-align: center;
-  gap: var(--kitchen-space-16);
-  padding-block: var(--kitchen-space-32);
+  justify-content: space-between;
+  gap: var(--kitchen-space-8);
 }
 
+.trayTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.trayIconBox {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--kitchen-color-warning-soft);
+  border: var(--kitchen-border-1) solid rgba(138, 90, 0, 0.25);
+  color: var(--kitchen-color-warning);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.shelfHeadingPriority {
+  margin: 0;
+  font: var(--kitchen-font-heading-weight) var(--kitchen-font-heading-size) /
+    var(--kitchen-font-heading-line) var(--kitchen-font-family);
+  color: var(--kitchen-color-source-kitchen-text);
+}
+
+.trayMetaActions {
+  display: flex;
+  align-items: center;
+  gap: var(--kitchen-space-8);
+  flex-wrap: wrap;
+}
+
+.trayCountPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--kitchen-radius-pill);
+  background: var(--kitchen-color-surface);
+  border: var(--kitchen-border-1) solid rgba(179, 78, 9, 0.22);
+  color: var(--kitchen-color-source-kitchen-text);
+  font: 700 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
+    var(--kitchen-font-family);
+}
+
+.overflowButton {
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: var(--kitchen-radius-pill);
+  border: var(--kitchen-border-1) solid rgba(140, 133, 123, 0.45);
+  background: var(--kitchen-color-surface);
+  color: var(--kitchen-color-text-primary);
+  font: 600 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
+    var(--kitchen-font-family);
+  cursor: pointer;
+}
+
+.overflowButton:hover {
+  background: var(--kitchen-color-brand-soft);
+}
+
+.useSoonGrid {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+  scrollbar-width: none;
+}
+
+.useSoonGrid::-webkit-scrollbar {
+  display: none;
+}
+
+/* Section heading & Filter chips */
+.sectionHeaderRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kitchen-space-12);
+}
+
+.sectionHeading {
+  margin: 0;
+  font: var(--kitchen-font-heading-weight) var(--kitchen-font-heading-size) /
+    var(--kitchen-font-heading-line) var(--kitchen-font-family);
+  color: var(--kitchen-color-text-primary);
+}
+
+.filterRow {
+  display: flex;
+  gap: var(--kitchen-space-8);
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.filterRow::-webkit-scrollbar {
+  display: none;
+}
+
+.filterChip {
+  min-height: var(--kitchen-touch-min);
+  flex-shrink: 0;
+  padding: var(--kitchen-space-8) var(--kitchen-space-16);
+  border-radius: var(--kitchen-radius-pill);
+  border: var(--kitchen-border-1) solid rgba(140, 133, 123, 0.28);
+  background: var(--kitchen-color-surface-warm);
+  color: var(--kitchen-color-text-primary);
+  font: 500 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
+    var(--kitchen-font-family);
+  cursor: pointer;
+  transition:
+    background-color var(--kitchen-motion-fast),
+    color var(--kitchen-motion-fast),
+    border-color var(--kitchen-motion-fast),
+    transform var(--kitchen-motion-fast);
+}
+
+.filterChip:hover {
+  background: var(--kitchen-color-brand-soft);
+}
+
+.filterChip:active {
+  transform: scale(0.96);
+}
+
+.filterChip.filterChipActive,
+.filterChip.filterChipActive:hover {
+  background: var(--kitchen-color-brand);
+  border-color: var(--kitchen-color-brand);
+  color: var(--kitchen-color-surface);
+  font-weight: 600;
+}
+
+/* Realistic 3D Refrigerator + Wooden Pantry Cabinet Scene */
+.kitchenScene,
+.kitchenSceneSingle {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kitchen-space-20);
+}
+
+.fridgeShell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 540px;
+  padding: 16px;
+  border-radius: 30px;
+  background: linear-gradient(145deg, #f5f1eb 0%, #e7e0d5 52%, #ddd4c7 100%);
+  border: 2px solid #d5cbbf;
+  box-shadow:
+    0 20px 48px rgba(31, 42, 42, 0.12),
+    0 4px 14px rgba(31, 42, 42, 0.06),
+    inset 0 2px 3px rgba(255, 255, 255, 0.9),
+    inset -4px 0 12px rgba(140, 125, 110, 0.12);
+}
+
+.fridgeTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+  gap: 8px;
+}
+
+.fridgeBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 700 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
+    var(--kitchen-font-family);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--kitchen-color-text-secondary);
+}
+
+.fridgePowerDot {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--kitchen-radius-pill);
+  background: var(--kitchen-color-success);
+  box-shadow: 0 0 8px rgba(35, 104, 63, 0.45);
+}
+
+.fridgeCountText {
+  font: 600 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
+    var(--kitchen-font-family);
+  color: var(--kitchen-color-text-secondary);
+}
+
+.fridgeCavityFreezer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 170px;
+  padding: 14px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #d9eef9 0%, #eaf5fc 45%, #f4fafe 100%);
+  box-shadow:
+    inset 0 8px 18px rgba(35, 71, 96, 0.12),
+    inset 0 0 0 1px rgba(125, 185, 220, 0.45);
+}
+
+.fridgeCavityChiller {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 14px;
+  min-height: 340px;
+  padding: 14px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #f7fafb 0%, #ffffff 38%, #fbf9f6 100%);
+  box-shadow:
+    inset 0 10px 22px rgba(31, 42, 42, 0.08),
+    inset 0 0 0 1px rgba(215, 224, 228, 0.85);
+}
+
+.fridgeLed {
+  height: 5px;
+  width: 78%;
+  margin: 0 auto;
+  border-radius: var(--kitchen-radius-pill);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 251, 240, 0.98) 20%,
+    #ffffff 50%,
+    rgba(255, 251, 240, 0.98) 80%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  box-shadow: 0 3px 14px rgba(255, 240, 200, 0.95);
+}
+
+.fridgeLedCool {
+  height: 5px;
+  width: 72%;
+  margin: 0 auto;
+  border-radius: var(--kitchen-radius-pill);
+  background: linear-gradient(
+    90deg,
+    rgba(220, 242, 255, 0) 0%,
+    rgba(240, 250, 255, 0.95) 25%,
+    #ffffff 50%,
+    rgba(240, 250, 255, 0.95) 75%,
+    rgba(220, 242, 255, 0) 100%
+  );
+  box-shadow: 0 3px 12px rgba(130, 200, 245, 0.8);
+}
+
+.fridgeDivider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 4px;
+}
+
+.fridgeSeam {
+  flex: 1;
+  height: 3px;
+  border-radius: var(--kitchen-radius-pill);
+  background: #cfc5b8;
+}
+
+.fridgeHandle {
+  width: 56px;
+  height: 7px;
+  border-radius: var(--kitchen-radius-pill);
+  background: #b9ada0;
+  box-shadow: inset 0 1px 2px rgba(31, 42, 42, 0.25);
+}
+
+.compartmentHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.compartmentTitleFreezer,
+.compartmentTitleChiller,
+.compartmentTitleCrisper,
+.compartmentTitleAmbient {
+  font: 700 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
+    var(--kitchen-font-family);
+}
+
+.compartmentTitleFreezer {
+  color: var(--kitchen-color-info);
+}
+
+.compartmentTitleChiller {
+  color: var(--kitchen-color-text-secondary);
+}
+
+.compartmentTitleCrisper {
+  color: var(--kitchen-color-success);
+}
+
+.compartmentTitleAmbient {
+  color: #5c3d1e;
+}
+
+.compartmentTempFreezer,
+.compartmentTempChiller,
+.ambientCountPill {
+  padding: 2px 10px;
+  border-radius: var(--kitchen-radius-pill);
+  font: 600 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
+    var(--kitchen-font-family);
+}
+
+.compartmentTempFreezer {
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--kitchen-color-info);
+}
+
+.compartmentTempChiller {
+  background: var(--kitchen-color-surface-warm);
+  color: var(--kitchen-color-text-secondary);
+}
+
+.ambientCountPill {
+  background: rgba(255, 255, 255, 0.8);
+  color: #7a5229;
+}
+
+.glassShelf {
+  height: 9px;
+  border-radius: var(--kitchen-radius-pill);
+  background: linear-gradient(
+    180deg,
+    rgba(226, 240, 246, 0.85) 0%,
+    rgba(255, 255, 255, 0.96) 55%,
+    rgba(196, 218, 228, 0.9) 100%
+  );
+  box-shadow:
+    0 4px 10px rgba(31, 42, 42, 0.09),
+    inset 0 1px 0 #ffffff;
+}
+
+.freezerShelf {
+  height: 9px;
+  margin-top: auto;
+  border-radius: var(--kitchen-radius-pill);
+  background: linear-gradient(
+    180deg,
+    rgba(186, 222, 244, 0.9) 0%,
+    rgba(235, 247, 255, 0.96) 55%,
+    rgba(158, 204, 232, 0.9) 100%
+  );
+  box-shadow:
+    0 4px 10px rgba(35, 71, 96, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.crisperDrawer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  min-height: 136px;
+  padding: 14px;
+  border-radius: 18px;
+  background: linear-gradient(
+    180deg,
+    rgba(230, 244, 234, 0.65) 0%,
+    rgba(244, 250, 246, 0.92) 100%
+  );
+  border: 1.5px solid rgba(154, 198, 168, 0.55);
+  box-shadow:
+    inset 0 2px 10px rgba(35, 104, 63, 0.06),
+    0 2px 6px rgba(31, 42, 42, 0.04);
+}
+
+.crisperHandle {
+  width: 42px;
+  height: 5px;
+  border-radius: var(--kitchen-radius-pill);
+  background: rgba(120, 175, 138, 0.55);
+}
+
+/* Wooden Pantry Cabinet (Beside fridge on Web, below on Mobile) */
+.woodCabinet {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--kitchen-space-16);
+  padding: 16px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #f6efe6 0%, #efe4d6 100%);
+  border: 1.5px solid #dfd1be;
+  box-shadow:
+    0 12px 32px rgba(96, 66, 36, 0.08),
+    inset 0 2px 0 rgba(255, 255, 255, 0.7);
+}
+
+.woodCabinetTop {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.woodPlank {
+  height: 11px;
+  border-radius: var(--kitchen-radius-pill);
+  background: linear-gradient(180deg, #d7b892 0%, #c7a277 60%, #b48c5e 100%);
+  box-shadow:
+    0 4px 10px rgba(96, 66, 36, 0.18),
+    inset 0 1px 0 rgba(255, 245, 230, 0.55);
+}
+
+.cabinetNote {
+  margin: 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.82);
+  border: var(--kitchen-border-1) solid #dfd1be;
+  color: var(--kitchen-color-text-secondary);
+  font: 400 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
+    var(--kitchen-font-family);
+}
+
+/* Shelf Grids & Clay 3D Fridge Tiles */
+.shelfGrid,
+.ambientGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+  min-height: 172px;
+}
+
+.chillerMainGrid {
+  min-height: 264px;
+}
+
+.fridgeTile {
+  display: flex;
+  min-width: 0;
+  border-radius: 18px;
+  border: var(--kitchen-border-1) solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 10px rgba(31, 42, 42, 0.06);
+  transition:
+    transform var(--kitchen-motion-fast),
+    box-shadow var(--kitchen-motion-fast);
+}
+
+.fridgeTile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(31, 42, 42, 0.11);
+}
+
+.fridgeTileCompact {
+  min-width: 248px;
+  flex: 0 0 auto;
+}
+
+.fridgeTileStored {
+  border-color: rgba(228, 224, 218, 0.95);
+}
+
+.fridgeTileUseSoon {
+  background: #fffdf8;
+  border: var(--kitchen-border-1) solid rgba(240, 120, 36, 0.32);
+}
+
+.fridgeTileReview {
+  background: #fff9f7;
+  border: var(--kitchen-border-1) solid rgba(184, 74, 39, 0.32);
+}
+
+.fridgeTileButton {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.fridgeIconBox {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--kitchen-color-bg);
+  border: var(--kitchen-border-1) solid rgba(228, 224, 218, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fridgeIcon {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 3px 5px rgba(31, 42, 42, 0.12));
+}
+
+.fridgeIconCompact {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 2px 4px rgba(31, 42, 42, 0.12));
+}
+
+.fridgeItemBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.fridgeItemHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  row-gap: 2px;
+  width: 100%;
+  min-width: 0;
+}
+
+.fridgeItemName {
+  margin: 0;
+  font: 700 var(--kitchen-font-label-size) / var(--kitchen-font-label-line)
+    var(--kitchen-font-family);
+  color: var(--kitchen-color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.fridgeItemMeta {
+  font: 500 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
+    var(--kitchen-font-family);
+  color: var(--kitchen-color-text-secondary);
+}
+
+.shelfAddTile {
+  min-height: 74px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 18px;
+  border: 2px dashed rgba(140, 133, 123, 0.35);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--kitchen-color-text-secondary);
+  font: 600 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
+    var(--kitchen-font-family);
+  cursor: pointer;
+  transition:
+    border-color var(--kitchen-motion-fast),
+    color var(--kitchen-motion-fast),
+    background-color var(--kitchen-motion-fast);
+}
+
+.shelfAddTile:hover {
+  border-color: var(--kitchen-color-brand);
+  color: var(--kitchen-color-brand);
+  background: var(--kitchen-color-brand-soft);
+}
+
+.shelfAddPlus {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.shelfEmptyText {
+  margin: 0;
+  padding: 14px 10px;
+  text-align: center;
+  color: var(--kitchen-color-text-secondary);
+  font: 500 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
+    var(--kitchen-font-family);
+}
+
+/* Badges & Detail Sheet */
 .badge {
   display: inline-flex;
   align-items: center;
-  gap: var(--kitchen-space-8);
-  align-self: flex-start;
-  padding: var(--kitchen-space-4) var(--kitchen-space-12);
+  gap: 5px;
+  padding: 4px 10px;
   border-radius: var(--kitchen-radius-pill);
-  font-weight: var(--kitchen-font-label-weight);
+  font: 600 var(--kitchen-font-min-size) / 1.333 var(--kitchen-font-family);
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.badgeText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .badgeIcon {
@@ -100,31 +774,260 @@
 
 .badgeStored {
   background: var(--kitchen-color-surface-warm);
-  border: var(--kitchen-border-1) solid var(--kitchen-color-border-control);
+  border: var(--kitchen-border-1) solid rgba(140, 133, 123, 0.25);
   color: var(--kitchen-color-text-secondary);
 }
 
 .badgeUseSoon {
   background: var(--kitchen-color-warning-soft);
+  border: var(--kitchen-border-1) solid rgba(138, 90, 0, 0.25);
   color: var(--kitchen-color-warning);
 }
 
 .badgeReview {
   background: var(--kitchen-color-brand-soft);
+  border: var(--kitchen-border-1) solid rgba(143, 52, 24, 0.25);
   color: var(--kitchen-color-review-text);
 }
 
-@media (min-width: 1280px) {
-  .layoutWithAside {
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kitchen-space-8);
+}
+
+.zoneChip,
+.zoneChipFreezer,
+.sizeChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--kitchen-radius-pill);
+  font-weight: 600;
+}
+
+.zoneChip {
+  background: var(--kitchen-color-surface-warm);
+  border: var(--kitchen-border-1) solid rgba(140, 133, 123, 0.25);
+  color: var(--kitchen-color-text-secondary);
+}
+
+.zoneChipFreezer {
+  background: var(--kitchen-color-info-soft);
+  border: var(--kitchen-border-1) solid rgba(35, 71, 96, 0.28);
+  color: var(--kitchen-color-info);
+}
+
+.sizeChip {
+  background: var(--kitchen-color-surface-warm);
+  border: var(--kitchen-border-1) solid rgba(140, 133, 123, 0.22);
+  color: var(--kitchen-color-text-secondary);
+}
+
+.disclaimerRow {
+  margin: 0;
+  color: var(--kitchen-color-text-secondary);
+  font: 400 var(--kitchen-font-caption-size) / var(--kitchen-font-caption-line)
+    var(--kitchen-font-family);
+}
+
+.detailBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kitchen-space-16);
+}
+
+.detailHero {
+  display: flex;
+  align-items: center;
+  gap: var(--kitchen-space-16);
+}
+
+.detailIconBox {
+  width: 76px;
+  height: 76px;
+  border-radius: 20px;
+  background: var(--kitchen-color-bg);
+  border: var(--kitchen-border-1) solid var(--kitchen-color-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.detailIconImg {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.detailMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.detailDisclaimer {
+  margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--kitchen-color-bg);
+  border: var(--kitchen-border-1) solid var(--kitchen-color-border-subtle);
+  color: var(--kitchen-color-text-secondary);
+  font: 400 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
+    var(--kitchen-font-family);
+}
+
+/* Empty state */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--kitchen-space-16);
+  padding: var(--kitchen-space-32) var(--kitchen-space-20);
+  border-radius: 26px;
+  background: var(--kitchen-color-surface);
+  border: var(--kitchen-border-1) solid var(--kitchen-color-border-subtle);
+  box-shadow: 0 4px 16px rgba(31, 42, 42, 0.04);
+}
+
+.emptyIconWrap {
+  width: 88px;
+  height: 88px;
+  border-radius: 24px;
+  background: var(--kitchen-color-surface-warm);
+  color: var(--kitchen-color-text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.emptyText {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mutedText {
+  color: var(--kitchen-color-text-secondary);
+}
+
+/* Responsive Tablet & Desktop (Web Bản 1) */
+@media (min-width: 768px) {
+  .introBar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .introActions {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--kitchen-space-12);
+    flex-shrink: 0;
+  }
+
+  .addButton {
+    flex: 0 0 auto;
+    width: auto;
+    order: 0;
+  }
+
+  .sectionHeaderRow {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  .filterRow {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .filterChip:not(.filterChipActive) {
+    background: var(--kitchen-color-surface);
+  }
+
+  .useSoonGrid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    overflow-x: visible;
+  }
+
+  .fridgeTileCompact {
+    min-width: 0;
+  }
+
+  .shelfGrid {
+    grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+    gap: 12px;
+    min-height: 176px;
+  }
+
+  .chillerMainGrid {
+    min-height: 270px;
+  }
+
+  .ambientGrid {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    min-height: 176px;
+  }
+
+  .fridgeShell {
+    padding: 20px;
+    border-radius: 34px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .kitchenScene {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.9fr);
     align-items: start;
     gap: var(--kitchen-space-24);
   }
-  .asideColumn {
-    order: 2;
+
+  .useSoonGrid {
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
   }
-  .mainColumn {
-    order: 1;
-  }
+}
+
+.useSoonGrid:focus-visible {
+  outline: 2px solid var(--kitchen-color-brand);
+  outline-offset: 2px;
+}
+
+:global([data-text-size="large"]) .introActions,
+:global([data-text-size="large"]) .fridgeTopBar,
+:global([data-text-size="large"]) .compartmentHeader {
+  flex-wrap: wrap;
+}
+
+:global([data-text-size="large"]) .catalogLink,
+:global([data-text-size="large"]) .primaryButton,
+:global([data-text-size="large"]) .badgeText {
+  white-space: normal;
+  overflow: visible;
+}
+
+:global([data-text-size="large"]) .fridgeItemMeta,
+:global([data-text-size="large"]) .badge,
+:global([data-text-size="large"]) .detailMeta,
+:global([data-text-size="large"]) .fridgeBrand,
+:global([data-text-size="large"]) .fridgeCountText,
+:global([data-text-size="large"]) .catalogLink,
+:global([data-text-size="large"]) .primaryButton {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+:global([data-text-size="large"]) .fridgeTileButton,
+:global([data-text-size="large"]) .detailHero {
+  flex-wrap: wrap;
 }

@@ -1,9 +1,15 @@
-import type { PantryLotDto } from "@trinhquocthinh/contracts";
+import {
+  createPantryLotBatchSchema,
+  shelfLifeCategoryCodeSchema,
+  storageZoneSchema,
+  type PantryLotDto,
+} from "@trinhquocthinh/contracts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { vi } from "vitest";
 import { PantryPage } from "../src/features/pantry-lots/presentation/pages/PantryPage";
+import { createPantryLotsApi } from "../src/features/pantry-lots/infrastructure/pantryLotsApi";
 import { createHttpClient } from "../src/shared/api/httpClient";
 
 export function jsonRes(status: number, body: unknown): Response {
@@ -50,17 +56,37 @@ export function makeDishesResponse(
 
 export function makePantryFetch(
   options: {
-    onPost?: (body: Record<string, unknown>) => Promise<Response> | Response;
-    onDishes?: () => Promise<Response> | Response;
+    onBatchPost?: (
+      body: Record<string, unknown>,
+    ) => Promise<Response> | Response;
   } = {},
 ) {
   return vi.fn<typeof fetch>(async (input, init) => {
     const url = typeof input === "string" ? input : input.toString();
-    if (url === "/api/v1/kitchen/pantry-lots" && init?.method === "POST") {
-      const body = JSON.parse(String(init.body)) as Record<string, unknown>;
-      return options.onPost
-        ? options.onPost(body)
-        : jsonRes(201, makeTestLot({ label: String(body.label) }));
+    if (
+      url === "/api/v1/kitchen/pantry-lots/batch" &&
+      init?.method === "POST"
+    ) {
+      const body = createPantryLotBatchSchema.parse(
+        JSON.parse(String(init.body)),
+      );
+      return options.onBatchPost
+        ? options.onBatchPost(body)
+        : jsonRes(200, {
+            createdLots: body.items.map((item) =>
+              makeTestLot({
+                id: crypto.randomUUID(),
+                label: item.label,
+                categoryCode: shelfLifeCategoryCodeSchema.parse(
+                  item.categoryCode,
+                ),
+                storageZone: storageZoneSchema.parse(item.storageZone),
+                lotSize: item.lotSize ?? "SINGLE_MEAL",
+                packageExpiryDate: item.packageExpiryDate ?? null,
+              }),
+            ),
+            openDefrostReminder: null,
+          });
     }
     if (url === "/api/v1/kitchen/pantry-lots") {
       return jsonRes(200, { lots: [makeTestLot()] });
@@ -68,9 +94,7 @@ export function makePantryFetch(
     if (url === "/api/v1/kitchen/use-soon") {
       return jsonRes(200, { items: [], overflowCount: 0 });
     }
-    return options.onDishes
-      ? options.onDishes()
-      : jsonRes(200, makeDishesResponse());
+    return jsonRes(404, { error: { code: "ERR_NOT_FOUND" } });
   });
 }
 
@@ -103,4 +127,8 @@ export function renderPantryPage(
     </QueryClientProvider>,
   );
   return { router, queryClient };
+}
+
+export function makePantryApi(fetchMock: typeof fetch) {
+  return createPantryLotsApi(createHttpClient({ fetch: fetchMock }));
 }

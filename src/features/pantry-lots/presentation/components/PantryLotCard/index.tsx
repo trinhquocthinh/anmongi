@@ -1,5 +1,5 @@
 import type { PantryLotDto } from "@trinhquocthinh/contracts";
-import ui from "../../../../../shared/styles/kitchenUi.module.css";
+import { getIngredientIconSrc } from "../../../../../shared/constants/ingredientIcons";
 import {
   getLotStatusBadge,
   LOT_SIZE_LABELS,
@@ -11,18 +11,20 @@ import styles from "../pantry.module.css";
 interface PantryLotCardProps {
   lot: PantryLotDto;
   todayIso: string;
+  variant?: "default" | "compact";
+  onSelect?: ((lot: PantryLotDto) => void) | undefined;
 }
 
 function StatusIcon({ icon }: { icon: LotStatusBadge["icon"] }) {
   if (icon === "clock") {
     return (
       <svg
-        width="16"
-        height="16"
+        width="13"
+        height="13"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="2.2"
         aria-hidden="true"
         className={styles.badgeIcon}
       >
@@ -34,12 +36,12 @@ function StatusIcon({ icon }: { icon: LotStatusBadge["icon"] }) {
   if (icon === "eye") {
     return (
       <svg
-        width="16"
-        height="16"
+        width="13"
+        height="13"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="2.2"
         aria-hidden="true"
         className={styles.badgeIcon}
       >
@@ -50,12 +52,12 @@ function StatusIcon({ icon }: { icon: LotStatusBadge["icon"] }) {
   }
   return (
     <svg
-      width="16"
-      height="16"
+      width="13"
+      height="13"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="2.2"
       aria-hidden="true"
       className={styles.badgeIcon}
     >
@@ -74,25 +76,104 @@ const BADGE_CLASS_BY_TONE: Readonly<
   review: styles.badgeReview,
 };
 
-export function PantryLotCard({ lot, todayIso }: PantryLotCardProps) {
-  const badge = getLotStatusBadge(lot.derivedStatus, lot.reviewDate, todayIso);
-  const toneClass = BADGE_CLASS_BY_TONE[badge.tone] ?? "";
+const TILE_RING_BY_TONE: Readonly<
+  Record<LotStatusBadge["tone"], string | undefined>
+> = {
+  stored: styles.fridgeTileStored,
+  useSoon: styles.fridgeTileUseSoon,
+  review: styles.fridgeTileReview,
+};
 
+function LotTileContent({
+  lot,
+  iconSrc,
+  badge,
+  toneClass,
+  compact,
+}: {
+  lot: PantryLotDto;
+  iconSrc: string;
+  badge: LotStatusBadge;
+  toneClass: string;
+  compact: boolean;
+}) {
   return (
-    <article className={ui.card}>
-      <p className={styles.lotName}>{lot.label}</p>
-      <div className={styles.chipRow}>
-        <span className={`${ui.metaChip} ${ui.captionText}`}>
-          {STORAGE_ZONE_LABELS[lot.storageZone]}
-        </span>
-        <span className={`${ui.metaChip} ${ui.captionText}`}>
-          {LOT_SIZE_LABELS[lot.lotSize]}
+    <>
+      <div className={styles.fridgeIconBox}>
+        <img
+          src={iconSrc}
+          alt=""
+          aria-hidden="true"
+          width={compact ? 42 : 46}
+          height={compact ? 42 : 46}
+          loading="lazy"
+          decoding="async"
+          className={compact ? styles.fridgeIconCompact : styles.fridgeIcon}
+        />
+      </div>
+      <div className={styles.fridgeItemBody}>
+        <div className={styles.fridgeItemHeader}>
+          <p className={styles.fridgeItemName}>{lot.label}</p>
+          <span className={styles.fridgeItemMeta}>
+            {compact
+              ? `${STORAGE_ZONE_LABELS[lot.storageZone]} · ${LOT_SIZE_LABELS[lot.lotSize]}`
+              : LOT_SIZE_LABELS[lot.lotSize]}
+          </span>
+        </div>
+        <span className={`${styles.badge} ${toneClass}`}>
+          <StatusIcon icon={badge.icon} />
+          <span className={styles.badgeText}>{badge.text}</span>
         </span>
       </div>
-      <span className={`${styles.badge} ${ui.captionText} ${toneClass}`}>
-        <StatusIcon icon={badge.icon} />
-        <span>{badge.text}</span>
-      </span>
+    </>
+  );
+}
+
+export function PantryLotCard({
+  lot,
+  todayIso,
+  variant = "default",
+  onSelect,
+}: PantryLotCardProps) {
+  const badge = getLotStatusBadge(lot.derivedStatus, lot.reviewDate, todayIso);
+  const toneClass = BADGE_CLASS_BY_TONE[badge.tone] ?? "";
+  const ringClass = TILE_RING_BY_TONE[badge.tone] ?? "";
+  const iconSrc = getIngredientIconSrc(
+    lot.ingredientId,
+    lot.categoryCode,
+    lot.label,
+  );
+  const compact = variant === "compact";
+
+  return (
+    <article
+      className={`${styles.fridgeTile} ${compact ? styles.fridgeTileCompact : ""} ${ringClass}`}
+    >
+      {onSelect ? (
+        <button
+          type="button"
+          className={styles.fridgeTileButton}
+          onClick={() => onSelect(lot)}
+        >
+          <LotTileContent
+            lot={lot}
+            iconSrc={iconSrc}
+            badge={badge}
+            toneClass={toneClass}
+            compact={compact}
+          />
+        </button>
+      ) : (
+        <div className={styles.fridgeTileButton}>
+          <LotTileContent
+            lot={lot}
+            iconSrc={iconSrc}
+            badge={badge}
+            toneClass={toneClass}
+            compact={compact}
+          />
+        </div>
+      )}
     </article>
   );
 }

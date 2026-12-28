@@ -37,15 +37,14 @@ function makeFetch(putHandler: (url: string) => Response): typeof fetch {
 async function fillAllSelections(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole("radio", { name: "Miền Bắc" }));
   await user.click(screen.getByRole("button", { name: "Tăng số phần" }));
-  const cards = screen.getAllByRole("article");
-  const momCard = cards[0]!;
+  const momCard = screen.getByRole("article");
   await user.click(within(momCard).getByRole("button", { name: /Mềm/ }));
   await user.click(
     within(momCard).getByRole("button", { name: /Thích \(0\)/ }),
   );
   await user.click(within(momCard).getByRole("button", { name: /Thịt heo/ }));
   await user.click(screen.getByRole("button", { name: /Thịt kho tàu/ }));
-  return { momCard, dadCard: cards[1]! };
+  return { momCard };
 }
 
 function assertAllSelectionsKept(momCard: HTMLElement) {
@@ -120,7 +119,7 @@ describe("OnboardingPage — giữ nguyên toàn bộ lựa chọn khi gặp 422
 
     const { router } = renderOnboardingPage(fetchMock);
     const user = userEvent.setup();
-    const { momCard, dadCard } = await fillAllSelections(user);
+    const { momCard } = await fillAllSelections(user);
 
     await user.click(
       screen.getByRole("button", { name: "Lưu & Xem gợi ý món" }),
@@ -128,7 +127,6 @@ describe("OnboardingPage — giữ nguyên toàn bộ lựa chọn khi gặp 422
     expect(await within(momCard).findByRole("alert")).toHaveTextContent(
       'Một nguyên liệu không thể nằm đồng thời ở cả mục "thích" và "không ăn".',
     );
-    expect(within(dadCard).queryByRole("alert")).not.toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/onboarding");
     assertAllSelectionsKept(momCard);
   });
