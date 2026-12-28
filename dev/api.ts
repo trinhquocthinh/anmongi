@@ -1,7 +1,12 @@
 import * as c from "@trinhquocthinh/contracts";
 import { checkIn, defrost, preview } from "./checkInRoutes";
 import { MockError } from "./errors";
-import { createLot, pantryList, getUseSoon } from "./pantryRoutes";
+import {
+  createLot,
+  createLotBatch,
+  pantryList,
+  getUseSoon,
+} from "./pantryRoutes";
 import { profileWrite } from "./profileRoutes";
 import { queueWrite } from "./queueRoutes";
 import { dishList, type MockState } from "./state";
@@ -59,6 +64,8 @@ function write(
     if (result !== undefined) return result;
   }
   if (method === "POST") {
+    if (parts.join("/") === "pantry-lots/batch")
+      return createLotBatch(state, body);
     if (parts.join("/") === "pantry-lots") return createLot(state, body);
     if (parts.length === 3) {
       if (parts[0] === "planned-dishes" && parts[2] === "check-in")

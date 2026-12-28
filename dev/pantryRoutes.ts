@@ -71,3 +71,24 @@ export function getUseSoon(state: MockState) {
     overflowCount: Math.max(0, lots.length - 5),
   });
 }
+
+export function createLotBatch(state: MockState, body: unknown) {
+  const input = parse(c.createPantryLotBatchSchema, body);
+  // Chỉ ghi vào trạng thái chung khi mọi dòng đều hợp lệ.
+  const staged: MockState = { ...state, lots: [] };
+  const createdLots = input.items.map(({ productCode, ...item }) =>
+    createLot(staged, {
+      ...item,
+      clientCommandId: input.clientCommandId,
+      ingredientId: productCode
+        ? (c.findPantryProduct(productCode)?.ingredientId ?? null)
+        : null,
+    }),
+  );
+  const result = c.createPantryLotBatchResponseSchema.parse({
+    createdLots,
+    openDefrostReminder: state.queue.openDefrostReminder,
+  });
+  state.lots.push(...createdLots);
+  return result;
+}

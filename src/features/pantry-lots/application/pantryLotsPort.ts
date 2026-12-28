@@ -1,4 +1,6 @@
 import type {
+  CreatePantryLotBatchInput,
+  CreatePantryLotBatchResponse,
   CreatePantryLotInput,
   DishListResponse,
   PantryLotDto,
@@ -13,5 +15,8 @@ export interface PantryLotsApi {
   getPantryLots(signal?: AbortSignal): Promise<PantryLotListResponse>;
   getUseSoon(signal?: AbortSignal): Promise<UseSoonViewDto>;
   createPantryLot(body: CreatePantryLotInput): Promise<PantryLotDto>;
+  createPantryLotBatch(
+    body: CreatePantryLotBatchInput,
+  ): Promise<CreatePantryLotBatchResponse>;
   getDishes(signal?: AbortSignal): Promise<DishListResponse>;
 }

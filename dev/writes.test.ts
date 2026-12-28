@@ -175,3 +175,76 @@ it("khởi động lại trả về dữ liệu ban đầu", async () => {
   expect(reset.profile?.defaultServings).toBe(3);
   expect(reset.favoriteDishIds).toEqual(["dish_seed_ca_kho"]);
 });
+const batchItem = {
+  label: "Thịt heo",
+  productCode: null,
+  categoryCode: "RAW_MEAT_SEAFOOD",
+  storageZone: "CHILLER",
+  lotSize: "SINGLE_MEAL",
+  packageExpiryDate: null,
+};
+it("[SPEC-013] TC-154 batch lưu nhiều lô, retry không nhân đôi, khác nội dung trả 409", async () => {
+  const body = {
+    clientCommandId: commandId(),
+    items: [
+      batchItem,
+      { ...batchItem, label: "Thịt bò", storageZone: "FREEZER" },
+    ],
+  };
+  const first = await client.api("pantry-lots/batch", "POST", body);
+  expect(first.status).toBe(200);
+  const saved = c.createPantryLotBatchResponseSchema.parse(await first.json());
+  const labels = saved.createdLots.map((lot) => lot.label);
+  expect(labels).toEqual(["Thịt heo", "Thịt bò"]);
+  expect(
+    await (await client.api("pantry-lots/batch", "POST", body)).json(),
+  ).toEqual(saved);
+  const lots = c.pantryLotListResponseSchema.parse(
+    await (await client.api("pantry-lots")).json(),
+  ).lots;
+  expect(
+    lots.filter((lot) =>
+      saved.createdLots.some((created) => created.id === lot.id),
+    ),
+  ).toEqual(saved.createdLots);
+  const conflict = await client.api("pantry-lots/batch", "POST", {
+    ...body,
+    items: [batchItem],
+  });
+  expect(conflict.status).toBe(409);
+  expect(
+    c.procurementErrorResponseSchema.parse(await conflict.json()).error.code,
+  ).toBe("ERR_COMMAND_ID_CONFLICT");
+});
+it.each([
+  { items: [] },
+  { items: Array.from({ length: 51 }, () => batchItem) },
+  { items: [{ ...batchItem, quantity: 2 }] },
+  { items: [{ ...batchItem, productCode: "unknown" }] },
+])(
+  "[SPEC-013] TC-153 batch sai schema bị từ chối không ghi lô",
+  async ({ items }) => {
+    const before = await (await client.api("pantry-lots")).json();
+    const result = await client.api("pantry-lots/batch", "POST", {
+      clientCommandId: commandId(),
+      items,
+    });
+    expect(result.status).toBe(400);
+    expect(
+      c.procurementErrorResponseSchema.parse(await result.json()).error.code,
+    ).toBe("ERR_VALIDATION");
+    expect(await (await client.api("pantry-lots")).json()).toEqual(before);
+  },
+);
+it("[SPEC-013] TC-153 batch có dòng lỗi miền không ghi dở dang", async () => {
+  const before = await (await client.api("pantry-lots")).json();
+  const result = await client.api("pantry-lots/batch", "POST", {
+    clientCommandId: commandId(),
+    items: [batchItem, { ...batchItem, storageZone: "bad" }],
+  });
+  expect(result.status).toBe(422);
+  expect(
+    c.procurementErrorResponseSchema.parse(await result.json()).error.code,
+  ).toBe("ERR_INVALID_STORAGE_ZONE");
+  expect(await (await client.api("pantry-lots")).json()).toEqual(before);
+});

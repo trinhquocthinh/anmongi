@@ -1,4 +1,6 @@
 import {
+  createPantryLotBatchSchema,
+  createPantryLotBatchResponseSchema,
   createPantryLotSchema,
   dishListResponseSchema,
   pantryLotDtoSchema,
@@ -32,6 +34,13 @@ export function createPantryLotsApi(request: HttpRequestFn): PantryLotsApi {
         method: "POST",
         body: createPantryLotSchema.parse(body),
         schema: pantryLotDtoSchema,
+      }),
+    createPantryLotBatch: (body) =>
+      request({
+        path: "/api/v1/kitchen/pantry-lots/batch",
+        method: "POST",
+        body: createPantryLotBatchSchema.parse(body),
+        schema: createPantryLotBatchResponseSchema,
       }),
     getDishes: (signal) =>
       request({
