@@ -13,15 +13,25 @@ async function waitForOnboardingLoaded(page: Page, path: string) {
   await expect(page.getByText("Mẹ", { exact: true })).toBeVisible();
   await expect(page.getByText("Cá kho tộ")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Lưu & Xem gợi ý món" }),
+    page.getByRole("button", {
+      name: path === "/onboarding" ? "Lưu & Xem gợi ý món" : "Lưu thay đổi",
+    }),
   ).toBeVisible();
 }
 
+const isDesktop = (page: Page) => (page.viewportSize()?.width ?? 1024) >= 1024;
+
+const visibleText = (page: Page, text: string) =>
+  page.getByText(text).filter({ visible: true }).first();
+
 async function openPlannedDishes(page: Page) {
   await page.goto("/planned-dishes");
-  await expect(page.getByText("Cá kho tộ").first()).toBeVisible();
-  await expect(page.getByText("Canh chua cá lóc").first()).toBeVisible();
-  await expect(page.getByText("Thịt kho trứng").first()).toBeVisible();
+  await expect(visibleText(page, "Cá kho tộ")).toBeVisible();
+  await expect(visibleText(page, "Thịt kho trứng")).toBeVisible();
+  // Dưới 1024 px, hàng đợi nằm trong khay đang đóng nên món thứ hai phải ẩn.
+  const secondDish = page.getByText("Canh chua cá lóc").first();
+  if (isDesktop(page)) await expect(secondDish).toBeVisible();
+  else await expect(secondDish).toBeHidden();
 }
 
 async function openPantry(page: Page) {
@@ -30,7 +40,20 @@ async function openPantry(page: Page) {
   await expect(page.getByText("Cá lóc").first()).toBeVisible();
 }
 
-// Danh sách 10 màn hình/trạng thái cần kiểm, mỗi màn chờ nội dung thật hiện ra
+async function openQueue(page: Page) {
+  await openPlannedDishes(page);
+  if (!isDesktop(page)) {
+    await page
+      .getByRole("button", { name: /Món sắp nấu · Bấm để quản lý/ })
+      .click();
+  }
+  await expect(
+    page.getByRole("heading", { name: "Món sắp nấu", exact: true, level: 2 }),
+  ).toBeVisible();
+  await expect(visibleText(page, "Canh chua cá lóc")).toBeVisible();
+}
+
+// Mỗi màn/trạng thái đều chờ nội dung thật hiện ra.
 export const SCREEN_SCENARIOS: readonly ScreenScenario[] = [
   {
     name: "/onboarding",
@@ -58,11 +81,17 @@ export const SCREEN_SCENARIOS: readonly ScreenScenario[] = [
     open: openPlannedDishes,
   },
   {
+    name: "/planned-dishes (Mở khay)",
+    hasKitchenProfile: true,
+    requireAllergyDisclaimer: true,
+    open: openQueue,
+  },
+  {
     name: "/planned-dishes (Đổi món)",
     hasKitchenProfile: true,
     requireAllergyDisclaimer: true,
     open: async (page) => {
-      await openPlannedDishes(page);
+      await openQueue(page);
       await page.getByRole("button", { name: "Đổi món Cá kho tộ" }).click();
       const dialog = page.getByRole("dialog");
       await expect(dialog).toBeVisible();

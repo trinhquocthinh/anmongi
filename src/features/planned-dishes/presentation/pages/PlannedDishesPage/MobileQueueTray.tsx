@@ -1,5 +1,5 @@
 import type { PlannedDishDto } from "@trinhquocthinh/contracts";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import styles from "../../components/plannedDishes.module.css";
 
 function buildTrayPreview(items: readonly PlannedDishDto[] | null): string {
@@ -11,11 +11,13 @@ function buildTrayPreview(items: readonly PlannedDishDto[] | null): string {
 }
 
 export function MobileQueueTray({
+  buttonRef,
   items,
   maxDishes,
   isOpen,
   onOpen,
 }: {
+  buttonRef: RefObject<HTMLButtonElement | null>;
   items: readonly PlannedDishDto[] | null;
   maxDishes: number;
   isOpen: boolean;
@@ -37,11 +39,11 @@ export function MobileQueueTray({
       className={`${styles.mobileTrayWrap} ${isOpen ? styles.mobileTrayHidden : ""}`}
     >
       <button
+        ref={buttonRef}
         key={pulseKey}
         type="button"
         className={`${styles.mobileTrayButton} ${pulseKey > 0 ? styles.trayPulse : ""}`}
         aria-expanded={isOpen}
-        aria-label={`Mở hàng đợi Món sắp nấu (${count} / ${maxDishes} món)`}
         onClick={onOpen}
       >
         <span className={styles.mobileTrayLeft}>
@@ -49,19 +51,17 @@ export function MobileQueueTray({
             className={`${styles.mobileTrayBadge} ${pulseKey > 0 ? styles.badgePop : ""}`}
           >
             {`${count} / ${maxDishes}`}
-          </span>
+          </span>{" "}
           <span className={styles.mobileTrayText}>
             <span className={styles.mobileTrayKicker}>
               Món sắp nấu · Bấm để quản lý
-            </span>
+            </span>{" "}
             <span className={styles.mobileTrayPreview}>
               {buildTrayPreview(items)}
             </span>
           </span>
-        </span>
-        <span className={styles.mobileTrayAction} aria-hidden="true">
-          Mở ▲
-        </span>
+        </span>{" "}
+        <span className={styles.mobileTrayAction}>Mở ▲</span>
       </button>
     </div>
   );

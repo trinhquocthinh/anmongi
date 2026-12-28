@@ -191,7 +191,7 @@
   gap: 6px;
   padding: 4px 12px;
   border-radius: var(--kitchen-radius-pill);
-  font-size: var(--kitchen-font-caption-size);
+  font-size: var(--kitchen-font-min-size);
   line-height: var(--kitchen-font-caption-line);
   font-weight: 600;
   flex-shrink: 0;

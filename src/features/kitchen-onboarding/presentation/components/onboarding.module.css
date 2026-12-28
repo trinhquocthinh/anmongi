@@ -65,7 +65,7 @@
 }
 
 .selectedCount {
-  font-size: 13px;
+  font-size: max(13px, var(--kitchen-font-min-size));
   font-weight: 600;
   color: var(--kitchen-color-review-text);
 }
@@ -83,7 +83,7 @@
   border: var(--kitchen-border-1) solid transparent;
   background-color: var(--kitchen-color-surface-warm);
   color: var(--kitchen-color-text-secondary);
-  font-size: 13.5px;
+  font-size: max(13.5px, var(--kitchen-font-min-size));
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -169,7 +169,7 @@
   margin: 0;
   padding: 0;
   color: var(--kitchen-color-text-secondary);
-  font-size: 14px;
+  font-size: max(14px, var(--kitchen-font-min-size));
 }
 
 /* legend không nhận gap của fieldset */
@@ -236,8 +236,8 @@
   gap: 5px;
   padding: 7px 12px;
   border-radius: 10px;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: max(14px, var(--kitchen-font-min-size));
+  line-height: 1.429;
   overflow-wrap: anywhere;
   text-align: left;
   transition:
@@ -314,7 +314,7 @@
 .servingsValue {
   min-width: 72px;
   text-align: center;
-  font-size: 16px;
+  font-size: max(16px, var(--kitchen-font-min-size));
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -413,7 +413,7 @@
 
 .defaultHint {
   margin: 0;
-  font-size: 12.5px;
+  font-size: var(--kitchen-font-min-size);
   line-height: 1.4;
   color: var(--kitchen-color-text-secondary);
 }
@@ -438,7 +438,7 @@
   border-radius: 14px;
   background-color: var(--kitchen-color-surface-warm);
   color: var(--kitchen-color-text-secondary);
-  font-size: 14.5px;
+  font-size: max(14.5px, var(--kitchen-font-min-size));
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -579,5 +579,30 @@
   .stickyBarAboveTabBar {
     bottom: 0;
     padding-bottom: calc(var(--kitchen-space-12) + env(safe-area-inset-bottom));
+  }
+}
+
+:global([data-text-size="large"]) .stickyBarRow,
+:global([data-text-size="large"]) .stickyActions {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+:global([data-text-size="large"]) .chip,
+:global([data-text-size="large"]) .collapseToggle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+:global([data-text-size="large"]) .skipButton,
+:global([data-text-size="large"]) .stickyBar .primaryButton {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+
+@media (max-width: 1023px) {
+  :global([data-text-size="large"]) .stickyBarAboveTabBar {
+    bottom: calc(110px + env(safe-area-inset-bottom));
   }
 }

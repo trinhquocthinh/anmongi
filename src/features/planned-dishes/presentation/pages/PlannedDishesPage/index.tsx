@@ -13,6 +13,7 @@ import { useSuggestions } from "../../../application/useSuggestions";
 import { MAX_PLANNED_DISHES } from "../../../domain/plannedDishReorder";
 import { createPlannedDishesApi } from "../../../infrastructure/plannedDishesApi";
 import styles from "../../components/plannedDishes.module.css";
+import { focusQueueHeading, useQueueFocus } from "./useQueueFocus";
 import { MobileQueueTray } from "./MobileQueueTray";
 import {
   PageIntroBar,
@@ -90,15 +91,16 @@ function PlannedDishesColumns(props: PlannedDishesColumnsProps) {
 function useHeadingFocusAfterClose(
   isAnySheetOpen: boolean,
   queueHeadingRef: RefObject<HTMLHeadingElement | null>,
+  queueTrayRef: RefObject<HTMLButtonElement | null>,
 ) {
   const [focusRequest, setFocusRequest] = useState(0);
   const handledRef = useRef(0);
   useEffect(() => {
     if (!isAnySheetOpen && focusRequest > handledRef.current) {
       handledRef.current = focusRequest;
-      queueHeadingRef.current?.focus();
+      focusQueueHeading(queueHeadingRef, queueTrayRef);
     }
-  }, [focusRequest, isAnySheetOpen, queueHeadingRef]);
+  }, [focusRequest, isAnySheetOpen, queueHeadingRef, queueTrayRef]);
   return () => setFocusRequest((n) => n + 1);
 }
 
@@ -107,6 +109,7 @@ function usePlannedDishesState(request: HttpRequestFn) {
   const planned = usePlannedDishes(api);
   const suggestions = useSuggestions(api);
   const queueHeadingRef = useRef<HTMLHeadingElement>(null);
+  const queueTrayRef = useRef<HTMLButtonElement>(null);
   const marketSwap = useMarketSwap(api, {
     onSwapSuccess: (statusText) => {
       requestHeadingFocus();
@@ -121,12 +124,14 @@ function usePlannedDishesState(request: HttpRequestFn) {
   const requestHeadingFocus = useHeadingFocusAfterClose(
     marketSwap.target !== null || planned.conflict !== null,
     queueHeadingRef,
+    queueTrayRef,
   );
   return {
     planned,
     suggestions,
     marketSwap,
     queueHeadingRef,
+    queueTrayRef,
     requestHeadingFocus,
   };
 }
@@ -140,10 +145,12 @@ export function PlannedDishesPage({
     suggestions,
     marketSwap,
     queueHeadingRef,
+    queueTrayRef,
     requestHeadingFocus,
   } = usePlannedDishesState(request);
   const queueFullNoticeId = useId();
   const [isMobileQueueOpen, setIsMobileQueueOpen] = useState(false);
+  useQueueFocus(isMobileQueueOpen, queueHeadingRef, queueTrayRef);
 
   return (
     <div className={styles.page}>
@@ -155,7 +162,7 @@ export function PlannedDishesPage({
         bannerError={planned.bannerError}
         canRetryBanner={planned.canRetryBanner}
         onRetryBanner={() => {
-          queueHeadingRef.current?.focus();
+          focusQueueHeading(queueHeadingRef, queueTrayRef);
           void planned.retryLastCommand();
         }}
       />
@@ -170,6 +177,7 @@ export function PlannedDishesPage({
         onSwapDish={marketSwap.openSwap}
       />
       <MobileQueueTray
+        buttonRef={queueTrayRef}
         items={planned.queue?.items ?? null}
         maxDishes={MAX_PLANNED_DISHES}
         isOpen={isMobileQueueOpen}

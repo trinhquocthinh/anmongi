@@ -21,7 +21,7 @@
 }
 
 .buttonHeader {
-  min-height: 38px;
+  min-height: var(--kitchen-touch-min);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -30,7 +30,7 @@
   border: var(--kitchen-border-1) solid #e4ddd3;
   background-color: var(--kitchen-color-surface);
   color: var(--kitchen-color-text-secondary);
-  font-size: 13.5px;
+  font-size: max(13.5px, var(--kitchen-font-min-size));
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;

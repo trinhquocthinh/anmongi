@@ -26,7 +26,7 @@
 .introSubtitle {
   margin: 0;
   color: var(--kitchen-color-text-secondary);
-  font-size: var(--kitchen-font-caption-size);
+  font-size: var(--kitchen-font-min-size);
   line-height: var(--kitchen-font-caption-line);
   font-weight: 500;
   overflow-wrap: anywhere;
@@ -199,7 +199,7 @@
   background: var(--kitchen-color-surface);
   border: var(--kitchen-border-1) solid rgba(179, 78, 9, 0.22);
   color: var(--kitchen-color-source-kitchen-text);
-  font: 700 var(--kitchen-font-caption-size) / var(--kitchen-font-caption-line)
+  font: 700 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
     var(--kitchen-font-family);
 }
 
@@ -210,7 +210,7 @@
   border: var(--kitchen-border-1) solid rgba(140, 133, 123, 0.45);
   background: var(--kitchen-color-surface);
   color: var(--kitchen-color-text-primary);
-  font: 600 var(--kitchen-font-caption-size) / var(--kitchen-font-caption-line)
+  font: 600 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
     var(--kitchen-font-family);
   cursor: pointer;
 }
@@ -265,7 +265,7 @@
   border: var(--kitchen-border-1) solid rgba(140, 133, 123, 0.28);
   background: var(--kitchen-color-surface-warm);
   color: var(--kitchen-color-text-primary);
-  font: 500 var(--kitchen-font-caption-size) / var(--kitchen-font-caption-line)
+  font: 500 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
     var(--kitchen-font-family);
   cursor: pointer;
   transition:
@@ -327,7 +327,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font: 700 var(--kitchen-font-caption-size) / var(--kitchen-font-caption-line)
+  font: 700 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
     var(--kitchen-font-family);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -343,7 +343,7 @@
 }
 
 .fridgeCountText {
-  font: 600 var(--kitchen-font-caption-size) / var(--kitchen-font-caption-line)
+  font: 600 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
     var(--kitchen-font-family);
   color: var(--kitchen-color-text-secondary);
 }
@@ -440,7 +440,7 @@
 .compartmentTitleChiller,
 .compartmentTitleCrisper,
 .compartmentTitleAmbient {
-  font: 700 var(--kitchen-font-caption-size) / var(--kitchen-font-caption-line)
+  font: 700 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
     var(--kitchen-font-family);
 }
 
@@ -465,7 +465,7 @@
 .ambientCountPill {
   padding: 2px 10px;
   border-radius: var(--kitchen-radius-pill);
-  font: 600 var(--kitchen-font-caption-size) / var(--kitchen-font-caption-line)
+  font: 600 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
     var(--kitchen-font-family);
 }
 
@@ -576,7 +576,7 @@
   background: rgba(255, 255, 255, 0.82);
   border: var(--kitchen-border-1) solid #dfd1be;
   color: var(--kitchen-color-text-secondary);
-  font: 400 var(--kitchen-font-caption-size) / var(--kitchen-font-caption-line)
+  font: 400 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
     var(--kitchen-font-family);
 }
 
@@ -703,7 +703,7 @@
 }
 
 .fridgeItemMeta {
-  font: 500 var(--kitchen-font-caption-size) / var(--kitchen-font-caption-line)
+  font: 500 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
     var(--kitchen-font-family);
   color: var(--kitchen-color-text-secondary);
 }
@@ -720,7 +720,7 @@
   border: 2px dashed rgba(140, 133, 123, 0.35);
   background: rgba(255, 255, 255, 0.55);
   color: var(--kitchen-color-text-secondary);
-  font: 600 var(--kitchen-font-caption-size) / var(--kitchen-font-caption-line)
+  font: 600 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
     var(--kitchen-font-family);
   cursor: pointer;
   transition:
@@ -746,7 +746,7 @@
   padding: 14px 10px;
   text-align: center;
   color: var(--kitchen-color-text-secondary);
-  font: 500 var(--kitchen-font-caption-size) / var(--kitchen-font-caption-line)
+  font: 500 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
     var(--kitchen-font-family);
 }
 
@@ -757,7 +757,7 @@
   gap: 5px;
   padding: 4px 10px;
   border-radius: var(--kitchen-radius-pill);
-  font: 600 12px / 16px var(--kitchen-font-family);
+  font: 600 var(--kitchen-font-min-size) / 1.333 var(--kitchen-font-family);
   max-width: 100%;
   overflow: hidden;
 }
@@ -876,7 +876,7 @@
   background: var(--kitchen-color-bg);
   border: var(--kitchen-border-1) solid var(--kitchen-color-border-subtle);
   color: var(--kitchen-color-text-secondary);
-  font: 400 var(--kitchen-font-caption-size) / var(--kitchen-font-caption-line)
+  font: 400 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
     var(--kitchen-font-family);
 }
 
@@ -995,4 +995,39 @@
   .useSoonGrid {
     grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
   }
+}
+
+.useSoonGrid:focus-visible {
+  outline: 2px solid var(--kitchen-color-brand);
+  outline-offset: 2px;
+}
+
+:global([data-text-size="large"]) .introActions,
+:global([data-text-size="large"]) .fridgeTopBar,
+:global([data-text-size="large"]) .compartmentHeader {
+  flex-wrap: wrap;
+}
+
+:global([data-text-size="large"]) .catalogLink,
+:global([data-text-size="large"]) .primaryButton,
+:global([data-text-size="large"]) .badgeText {
+  white-space: normal;
+  overflow: visible;
+}
+
+:global([data-text-size="large"]) .fridgeItemMeta,
+:global([data-text-size="large"]) .badge,
+:global([data-text-size="large"]) .detailMeta,
+:global([data-text-size="large"]) .fridgeBrand,
+:global([data-text-size="large"]) .fridgeCountText,
+:global([data-text-size="large"]) .catalogLink,
+:global([data-text-size="large"]) .primaryButton {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+:global([data-text-size="large"]) .fridgeTileButton,
+:global([data-text-size="large"]) .detailHero {
+  flex-wrap: wrap;
 }

@@ -78,7 +78,7 @@
 
 .inputGroup p {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--kitchen-font-min-size);
   color: var(--kitchen-color-text-secondary);
 }
 
@@ -98,7 +98,7 @@
   justify-content: center;
   gap: 6px;
   text-align: center;
-  font-size: 12px;
+  font-size: var(--kitchen-font-min-size);
   line-height: 1.4;
   font-weight: 700;
 }
@@ -147,17 +147,17 @@
   gap: 3px;
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: 12px;
+  font-size: var(--kitchen-font-min-size);
   line-height: 1.5;
 }
 
 .lineText strong {
-  font-size: 14px;
+  font-size: max(14px, var(--kitchen-font-min-size));
 }
 
 .categoryLabel {
   color: var(--kitchen-color-text-secondary);
-  font-size: 11px;
+  font-size: var(--kitchen-font-min-size);
 }
 
 .editor,

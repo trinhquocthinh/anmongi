@@ -96,7 +96,12 @@ export function UseSoonStrip({
         <InlineErrorAlert error={error} {...(onRetry ? { onRetry } : {})} />
       ) : null}
       {visibleItems.length > 0 ? (
-        <div className={styles.useSoonGrid}>
+        <div
+          className={styles.useSoonGrid}
+          tabIndex={onSelectLot ? undefined : 0}
+          role="group"
+          aria-label="Các lô thực phẩm cần dùng sớm"
+        >
           {visibleItems.map((lot) => (
             <PantryLotCard
               key={lot.id}
