@@ -144,7 +144,20 @@ while IFS= read -r path; do
   check_sec_headers "$path"
 done <"$TMP/spa_assets"
 
-for missing in /assets/khong-co.js /welcome-assets/khong-co.webp; do
+# Thư mục ảnh thiếu location trong nginx sẽ nhận 200 kèm HTML, nên phải kiểm cả content-type.
+docker exec "$CID" find /usr/share/nginx/html -name '*.webp' >"$TMP/images_raw"
+sed 's|^/usr/share/nginx/html||' "$TMP/images_raw" | sort | awk -F/ '!seen[$2]++' >"$TMP/images"
+for dir in dish-images ingredient-icons nav-icons welcome-assets; do
+  check "image có ảnh trong /$dir/" grep -q "^/$dir/" "$TMP/images"
+done
+while IFS= read -r path; do
+  check "$path trả 200" get "$path"
+  check "$path là ảnh webp" grep -qix 'content-type: image/webp' "$TMP/head"
+  check "$path được giữ 7 ngày" grep -qix 'cache-control: public, max-age=604800' "$TMP/head"
+  check_sec_headers "$path"
+done <"$TMP/images"
+
+for missing in /assets/khong-co.js /welcome-assets/khong-co.webp /ingredient-icons/khong-co.webp /dish-images/khong-co.webp; do
   check "$missing trả 404" req 404 "$missing"
   check "$missing 404 có no-store" grep -qix 'cache-control: no-store' "$TMP/head"
 done
