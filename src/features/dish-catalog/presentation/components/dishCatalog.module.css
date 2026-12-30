@@ -439,6 +439,10 @@
   }
 }
 
+:global([data-text-size="large"]) .collapseButton {
+  min-height: var(--kitchen-touch-min);
+}
+
 @media (max-width: 1023px) {
   :global([data-text-size="large"]) .stickyFeedback {
     bottom: calc(118px + env(safe-area-inset-bottom));

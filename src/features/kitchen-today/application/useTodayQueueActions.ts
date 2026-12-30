@@ -7,9 +7,11 @@ import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { DEFROST_REMINDER_QUERY_KEY } from "../../../shared/constants/defrostReminderQueryKey";
 import { KITCHEN_STATUS_QUERY_KEY } from "../../../shared/constants/kitchenStatusQueryKey";
+import { isCommandIdRejected } from "../../../shared/utils/errors/commandErrors";
 import { getErrorMessage } from "../../../shared/utils/errors/getErrorMessage";
 import { createUuidV7 } from "../../../shared/utils/ids/createUuidV7";
 import { PLANNED_DISHES_QUERY_KEY } from "../../planned-dishes/application/plannedDishesPort";
+import { isRetryableTransportError } from "../../planned-dishes/domain/plannedDishConflict";
 import type { KitchenTodayApi } from "./kitchenTodayPort";
 
 export interface TodayQueueActionResult {
@@ -57,8 +59,9 @@ async function performAddSuggestion(
   api: KitchenTodayApi,
   queryClient: QueryClient,
   dishId: string,
+  clientCommandId: string,
 ): Promise<void> {
-  await api.addPlannedDish({ clientCommandId: createUuidV7(), dishId });
+  await api.addPlannedDish({ clientCommandId, dishId });
   await queryClient.invalidateQueries({ queryKey: PLANNED_DISHES_QUERY_KEY });
   void queryClient.invalidateQueries({ queryKey: KITCHEN_STATUS_QUERY_KEY });
   void queryClient.invalidateQueries({ queryKey: DEFROST_REMINDER_QUERY_KEY });
@@ -78,7 +81,7 @@ function useGuardedAction() {
 
   const runAction = async (
     work: () => Promise<string>,
-    onError?: () => void,
+    onError?: (error: unknown) => void,
     dishId: string | null = null,
   ) => {
     busyRef.current = true;
@@ -90,7 +93,7 @@ function useGuardedAction() {
       setQueueStatus((prev) => ({ id: (prev?.id ?? 0) + 1, text }));
     } catch (error) {
       setQueueActionError(getErrorMessage(error), error);
-      onError?.();
+      onError?.(error);
     } finally {
       busyRef.current = false;
       setIsMutatingQueue(false);
@@ -108,6 +111,22 @@ function useGuardedAction() {
   };
 }
 
+type PendingAdd = { dishId: string; commandId: string };
+
+function consumePendingAddCommandId(
+  pendingRef: { current: PendingAdd | null },
+  items: readonly PlannedDishDto[],
+  dishId: string,
+): string {
+  const pending = pendingRef.current;
+  pendingRef.current = null;
+  if (!pending || pending.dishId !== dishId) return createUuidV7();
+  if (items.some((item) => item.dishId === pending.dishId)) {
+    return createUuidV7();
+  }
+  return pending.commandId;
+}
+
 export function useTodayQueueActions(
   api: KitchenTodayApi,
   items: readonly PlannedDishDto[],
@@ -116,6 +135,7 @@ export function useTodayQueueActions(
 ): TodayQueueActionResult {
   const queryClient = useQueryClient();
   const state = useGuardedAction();
+  const pendingAddRef = useRef<PendingAdd | null>(null);
 
   const reorderDish = async (index: number, direction: "up" | "down") => {
     const swapped =
@@ -137,12 +157,18 @@ export function useTodayQueueActions(
 
   const addSuggestion = async (dishId: string, dishName: string) => {
     if (isReadOnly || state.busyRef.current || items.length >= 7) return;
+    const commandId = consumePendingAddCommandId(pendingAddRef, items, dishId);
     await state.runAction(
       async () => {
-        await performAddSuggestion(api, queryClient, dishId);
+        await performAddSuggestion(api, queryClient, dishId, commandId);
         return `Đã thêm ${dishName} vào Món sắp nấu.`;
       },
-      undefined,
+      (error) => {
+        pendingAddRef.current =
+          isRetryableTransportError(error) && !isCommandIdRejected(error)
+            ? { dishId, commandId }
+            : null;
+      },
       dishId,
     );
   };

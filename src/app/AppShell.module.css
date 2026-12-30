@@ -894,6 +894,15 @@
   overflow-wrap: anywhere;
 }
 
+:global([data-text-size="large"]) .backButton {
+  min-height: var(--kitchen-touch-min);
+}
+
+:global([data-text-size="large"]) .notificationButton {
+  width: var(--kitchen-touch-min);
+  height: var(--kitchen-touch-min);
+}
+
 @media (max-width: 1023px) {
   :global([data-text-size="large"]) .tabBar {
     min-height: calc(110px + env(safe-area-inset-bottom));

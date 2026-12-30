@@ -163,3 +163,7 @@
   border: var(--kitchen-border-1) solid var(--kitchen-color-review-text);
   color: var(--kitchen-color-review-text);
 }
+
+:global([data-text-size="large"]) .resetButton {
+  min-height: var(--kitchen-touch-min);
+}

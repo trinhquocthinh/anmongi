@@ -21,27 +21,59 @@ export const DISH_MARKET_GROUP_OPTIONS: ReadonlyArray<{
 ];
 
 const MARKET_GROUP_KEYWORDS: Record<DishMarketGroup, readonly string[]> = {
-  FISH: ["fish", "ca ", "ca_", "tom", "shrimp", "muc", "squid", "hai san"],
-  PORK: ["pork", "heo", "ba roi", "suon", "thit kho", "thit rang", "thit bam"],
-  CHICKEN: ["chicken", "ga ", "ga_", "vit", "duck"],
-  BEEF: ["beef", "bo ", "bo_"],
-  EGG_TOFU: ["egg", "trung", "tofu", "dau hu", "dau phu"],
+  FISH: ["fish", "shrimp", "squid", "cá", "tôm", "mực", "hải sản"],
+  PORK: [
+    "pork",
+    "heo",
+    "lợn",
+    "ba rọi",
+    "ba chỉ",
+    "sườn",
+    "thịt kho",
+    "thịt rang",
+    "thịt băm",
+    "thịt bằm",
+  ],
+  CHICKEN: ["chicken", "duck", "gà", "vịt"],
+  BEEF: ["beef", "bò"],
+  EGG_TOFU: ["egg", "tofu", "trứng", "đậu hũ", "đậu hủ", "đậu phụ"],
   VEG: [
     "veg",
     "greens",
     "rau",
-    "cai",
-    "bi ",
-    "bi_",
-    "bau",
-    "muop",
+    "cải",
+    "bí",
+    "bầu",
+    "mướp",
     "canh",
-    "nam",
-    "kho qua",
-    "ca chua",
-    "bong cai",
+    "nấm",
+    "khổ qua",
+    "cà chua",
+    "cà rốt",
+    "bông cải",
   ],
 };
+
+const EGG_ICON_KEYWORDS: readonly string[] = ["egg", "trứng"];
+const TOFU_ICON_KEYWORDS: readonly string[] = [
+  "tofu",
+  "đậu hũ",
+  "đậu hủ",
+  "đậu phụ",
+];
+
+function tokenizeWithDiacritics(text: string): string {
+  const tokens = text
+    .normalize("NFC")
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+  return ` ${tokens.join(" ")} `;
+}
+
+function hasKeyword(paddedText: string, keywords: readonly string[]): boolean {
+  return keywords.some((kw) => paddedText.includes(` ${kw} `));
+}
 
 const COOK_METHOD_ORDER: ReadonlyArray<CookMethod> = COOK_METHOD_OPTIONS.map(
   (opt) => opt.value,
@@ -80,15 +112,14 @@ export function resolveIngredientNames(
 }
 
 function getIngredientIcon(id: string, name: string): string {
-  const text = `${normalizeVietnameseText(`${id} ${name}`)} `;
-  if (MARKET_GROUP_KEYWORDS.FISH.some((kw) => text.includes(kw))) return "🐟";
-  if (MARKET_GROUP_KEYWORDS.CHICKEN.some((kw) => text.includes(kw)))
-    return "🍗";
-  if (MARKET_GROUP_KEYWORDS.BEEF.some((kw) => text.includes(kw))) return "🥩";
-  if (MARKET_GROUP_KEYWORDS.PORK.some((kw) => text.includes(kw))) return "🥩";
-  if (text.includes("egg") || text.includes("trung")) return "🥚";
-  if (text.includes("tofu") || text.includes("dau ")) return "🧈";
-  if (MARKET_GROUP_KEYWORDS.VEG.some((kw) => text.includes(kw))) return "🥬";
+  const text = tokenizeWithDiacritics(`${id} ${name}`);
+  if (hasKeyword(text, MARKET_GROUP_KEYWORDS.FISH)) return "🐟";
+  if (hasKeyword(text, MARKET_GROUP_KEYWORDS.CHICKEN)) return "🍗";
+  if (hasKeyword(text, MARKET_GROUP_KEYWORDS.BEEF)) return "🥩";
+  if (hasKeyword(text, MARKET_GROUP_KEYWORDS.PORK)) return "🥩";
+  if (hasKeyword(text, EGG_ICON_KEYWORDS)) return "🥚";
+  if (hasKeyword(text, TOFU_ICON_KEYWORDS)) return "🧈";
+  if (hasKeyword(text, MARKET_GROUP_KEYWORDS.VEG)) return "🥬";
   return "🥘";
 }
 
@@ -119,10 +150,10 @@ export function matchesMarketGroup(
   ingredientNames: ReadonlyMap<string, string>,
 ): boolean {
   const names = resolveIngredientNames(dish.mainIngredientIds, ingredientNames);
-  const haystack = `${normalizeVietnameseText(
+  const haystack = tokenizeWithDiacritics(
     [dish.name, ...dish.mainIngredientIds, ...names].join(" "),
-  )} `;
-  return MARKET_GROUP_KEYWORDS[group].some((kw) => haystack.includes(kw));
+  );
+  return hasKeyword(haystack, MARKET_GROUP_KEYWORDS[group]);
 }
 
 export type CatalogDisplayItem =
