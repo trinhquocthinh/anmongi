@@ -15,7 +15,7 @@ function renderHeroCard(
       <TodayHeroCard
         reminder={null}
         nextDish={makePlannedDish()}
-        useSoonItems={[]}
+        pantryLots={[]}
         isReadOnly={false}
         isSubmitting={false}
         error={null}
@@ -33,7 +33,7 @@ describe("TodayHeroCard — phụ đề Sẵn sàng vào bếp", () => {
   it("chỉ thêm ' · Sẵn sàng vào bếp' khi đủ nguyên liệu sẵn sàng", () => {
     renderHeroCard({
       nextDish: makePlannedDish({ servings: 4 }),
-      useSoonItems: [
+      pantryLots: [
         makeTestLot({
           ingredientId: "ing_fish",
           label: "Cá lóc",
@@ -50,7 +50,7 @@ describe("TodayHeroCard — phụ đề Sẵn sàng vào bếp", () => {
   it("không thêm ' · Sẵn sàng vào bếp' khi thiếu nguyên liệu hoặc chỉ có lô REVIEW", () => {
     renderHeroCard({
       nextDish: makePlannedDish({ servings: 4 }),
-      useSoonItems: [
+      pantryLots: [
         makeTestLot({
           ingredientId: "ing_fish",
           label: "Cá lóc",
@@ -74,7 +74,7 @@ describe("TodayHeroCard — phụ đề Sẵn sàng vào bếp", () => {
           subIngredients: [],
         },
       }),
-      useSoonItems: [],
+      pantryLots: [],
     });
 
     expect(screen.getByText("Chuẩn bị cho 2 phần")).toBeInTheDocument();

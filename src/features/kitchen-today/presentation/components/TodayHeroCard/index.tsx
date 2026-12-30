@@ -17,7 +17,7 @@ import { HeroPhoto, HeroReadinessBar, HeroTopRow } from "./HeroParts";
 export interface TodayHeroCardProps {
   reminder: DefrostReminderDto | null;
   nextDish: PlannedDishDto | null;
-  useSoonItems: readonly PantryLotDto[];
+  pantryLots: readonly PantryLotDto[];
   isReadOnly: boolean;
   isSubmitting: boolean;
   error: unknown;
@@ -136,11 +136,11 @@ function HeroCardError({
 }
 
 export function TodayHeroCard(props: TodayHeroCardProps) {
-  const { reminder, nextDish, useSoonItems } = props;
+  const { reminder, nextDish, pantryLots } = props;
   const dishName =
     reminder?.plannedDishName ?? nextDish?.dishSnapshot.name ?? "";
   const ingredientsText = reminder?.frozenIngredientLabels.join(", ");
-  const readiness = buildHeroReadiness(nextDish, reminder, useSoonItems);
+  const readiness = buildHeroReadiness(nextDish, reminder, pantryLots);
   const servingsText = nextDish ? `${nextDish.servings} phần` : null;
   const mealText = servingsText
     ? `${getVietnamMealLabel()} · ${servingsText}`

@@ -1185,10 +1185,6 @@
 }
 
 @media (max-width: 1023px) {
-  :global([data-text-size="large"]) .mobileTrayWrap {
-    bottom: calc(118px + env(safe-area-inset-bottom));
-  }
-
   :global([data-text-size="large"]) .page {
     padding-bottom: 180px;
   }

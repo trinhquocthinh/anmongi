@@ -4,6 +4,7 @@ import type {
   DishRole,
   MarkDefrostDoneRequest,
   MarkDefrostDoneResponse,
+  PantryLotListResponse,
   PlannedDishDto,
   PlannedDishQueueDto,
   ReorderPlannedDishesRequest,
@@ -19,6 +20,7 @@ export interface KitchenTodayApi {
   ): Promise<MarkDefrostDoneResponse>;
   getQueue(signal?: AbortSignal): Promise<PlannedDishQueueDto>;
   getUseSoon(signal?: AbortSignal): Promise<UseSoonViewDto>;
+  getPantryLots(signal?: AbortSignal): Promise<PantryLotListResponse>;
   getSuggestions(
     params: { role?: DishRole; includeDisliked: boolean },
     signal?: AbortSignal,

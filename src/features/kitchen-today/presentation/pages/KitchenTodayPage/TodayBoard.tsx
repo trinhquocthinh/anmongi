@@ -78,7 +78,7 @@ function HeroSlotContent({
         <TodayHeroCard
           reminder={today.reminder}
           nextDish={today.nextDish}
-          useSoonItems={today.useSoonItems}
+          pantryLots={today.readinessLots}
           isReadOnly={isReadOnly}
           isSubmitting={today.isMarkingDone}
           error={today.cardError}

@@ -64,6 +64,9 @@ export function todayEmptyResponse(url: string): Response | null {
   if (url === "/api/v1/kitchen/use-soon") {
     return jsonResponse(200, { items: [], overflowCount: 0 });
   }
+  if (url === "/api/v1/kitchen/pantry-lots") {
+    return jsonResponse(200, { lots: [] });
+  }
   if (url.startsWith("/api/v1/kitchen/suggestions")) {
     return jsonResponse(200, {
       items: [],
@@ -92,6 +95,7 @@ export interface TodayFetchHandlers {
   ) => Promise<Response> | Response;
   onQueue?: () => Promise<Response> | Response;
   onUseSoon?: () => Promise<Response> | Response;
+  onPantryLots?: () => Promise<Response> | Response;
   onSuggestions?: () => Promise<Response> | Response;
   onUnexpected?: (url: string) => Response;
 }
@@ -128,6 +132,11 @@ export function createTodayFetchMock(
       return handlers.onUseSoon
         ? handlers.onUseSoon()
         : jsonResponse(200, defaultUseSoon);
+    }
+    if (url === "/api/v1/kitchen/pantry-lots") {
+      return handlers.onPantryLots
+        ? handlers.onPantryLots()
+        : jsonResponse(200, { lots: [] });
     }
     if (url.startsWith("/api/v1/kitchen/suggestions")) {
       return handlers.onSuggestions

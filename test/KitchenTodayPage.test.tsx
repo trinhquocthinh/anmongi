@@ -77,7 +77,7 @@ describe("KitchenTodayPage — hiển thị, trạng thái rỗng, tải, lỗi 
     expect(document.querySelectorAll(`.${ui.primaryButton}`)).toHaveLength(1);
 
     expect(calledUrls.some((u) => u.includes("/api/v1/today"))).toBe(false);
-    expect(calledUrls.some((u) => u.includes("/pantry-lots"))).toBe(false);
+    expect(calledUrls.some((u) => u.includes("/pantry-lots"))).toBe(true);
     expect(calledUrls.some((u) => u.includes("/dishes"))).toBe(false);
 
     await user.click(checkInLink);

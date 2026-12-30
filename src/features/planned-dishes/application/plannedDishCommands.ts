@@ -8,6 +8,7 @@ import {
   readErrorCode,
 } from "../../../shared/utils/errors/commandErrors";
 import { getErrorMessage } from "../../../shared/utils/errors/getErrorMessage";
+import { formatAddSuccessStatus } from "../domain/plannedDishAddRetry";
 import {
   isRetryableTransportError,
   parsePlannedDishConflict,
@@ -24,7 +25,13 @@ import {
 } from "./plannedDishesPort";
 
 export type PlannedDishCommand =
-  | { type: "add"; clientCommandId: string; dishId: string; dishName: string }
+  | {
+      type: "add";
+      clientCommandId: string;
+      dishId: string;
+      dishName: string;
+      copiesBefore: number | null;
+    }
   | {
       type: "servings";
       clientCommandId: string;
@@ -101,7 +108,7 @@ export async function runPlannedDishCommand(
     void queryClient.invalidateQueries({
       queryKey: DEFROST_REMINDER_QUERY_KEY,
     });
-    return `Đã thêm ${cmd.dishName} vào Món sắp nấu`;
+    return formatAddSuccessStatus(cmd.dishName);
   }
   if (cmd.type === "swap") {
     await api.swapPlannedDish(cmd.id, {
@@ -150,37 +157,23 @@ function buildConflictState(
   parsed: ParsedPlannedDishConflict,
 ): PlannedDishConflictState | null {
   if (cmd.type === "add" || cmd.type === "reorder") return null;
-  const base = {
+  const target = { id: cmd.id, dishName: cmd.dishName };
+  const intendedAction: PlannedDishConflictState["intendedAction"] =
+    cmd.type === "servings"
+      ? { type: "servings", ...target, servings: cmd.servings }
+      : cmd.type === "swap"
+        ? {
+            type: "swap",
+            ...target,
+            replacementDishId: cmd.replacementDishId,
+            replacementDishName: cmd.replacementDishName,
+          }
+        : { type: "remove", ...target };
+  return {
     currentPlannedDish: parsed,
     fallbackDishName: cmd.dishName,
     fallbackServings: cmd.fallbackServings,
-  };
-  if (cmd.type === "servings") {
-    return {
-      ...base,
-      intendedAction: {
-        type: "servings",
-        id: cmd.id,
-        dishName: cmd.dishName,
-        servings: cmd.servings,
-      },
-    };
-  }
-  if (cmd.type === "swap") {
-    return {
-      ...base,
-      intendedAction: {
-        type: "swap",
-        id: cmd.id,
-        dishName: cmd.dishName,
-        replacementDishId: cmd.replacementDishId,
-        replacementDishName: cmd.replacementDishName,
-      },
-    };
-  }
-  return {
-    ...base,
-    intendedAction: { type: "remove", id: cmd.id, dishName: cmd.dishName },
+    intendedAction,
   };
 }
 
@@ -211,6 +204,14 @@ export function buildRetryConflictCommand(
   return { type: "remove", ...common };
 }
 
+const EMPTY_ERROR_EFFECTS: CommandErrorEffects = {
+  retryable: false,
+  bannerMessage: null,
+  suggestionMessage: null,
+  servingsError: null,
+  conflict: null,
+};
+
 export async function handlePlannedDishError(
   error: unknown,
   cmd: PlannedDishCommand,
@@ -222,34 +223,30 @@ export async function handlePlannedDishError(
   void queryClient.invalidateQueries({ queryKey: DEFROST_REMINDER_QUERY_KEY });
   const code = readErrorCode(error);
   const message = getErrorMessage(error);
-  const empty: CommandErrorEffects = {
-    retryable: false,
-    bannerMessage: null,
-    suggestionMessage: null,
-    servingsError: null,
-    conflict: null,
-  };
   if (code === "ERR_INVALID_SERVINGS" && cmd.type === "servings") {
-    return { ...empty, servingsError: { dishId: cmd.id, message } };
+    return {
+      ...EMPTY_ERROR_EFFECTS,
+      servingsError: { dishId: cmd.id, message },
+    };
   }
   if (code === "ERR_DISH_NOT_FOUND") {
     void queryClient.invalidateQueries({
       queryKey: SUGGESTIONS_QUERY_KEY_PREFIX,
     });
     void queryClient.invalidateQueries({ queryKey: KITCHEN_DISHES_QUERY_KEY });
-    return { ...empty, suggestionMessage: message };
+    return { ...EMPTY_ERROR_EFFECTS, suggestionMessage: message };
   }
   if (code === "ERR_PLANNED_QUEUE_FULL") {
-    return { ...empty, bannerMessage: message };
+    return { ...EMPTY_ERROR_EFFECTS, bannerMessage: message };
   }
   if (code === "ERR_STALE_PLANNED_DISH_VERSION") {
     const parsed = parsePlannedDishConflict(error);
     const conflict = parsed ? buildConflictState(cmd, parsed) : null;
     return conflict
-      ? { ...empty, conflict }
-      : { ...empty, bannerMessage: message };
+      ? { ...EMPTY_ERROR_EFFECTS, conflict }
+      : { ...EMPTY_ERROR_EFFECTS, bannerMessage: message };
   }
   const retryable =
     isRetryableTransportError(error) && !isCommandIdRejected(error);
-  return { ...empty, retryable, bannerMessage: message };
+  return { ...EMPTY_ERROR_EFFECTS, retryable, bannerMessage: message };
 }

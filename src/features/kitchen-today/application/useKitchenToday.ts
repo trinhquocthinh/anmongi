@@ -2,7 +2,10 @@ import type { DishRole, SuggestionItemDto } from "@trinhquocthinh/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { DEFROST_REMINDER_QUERY_KEY } from "../../../shared/constants/defrostReminderQueryKey";
-import { PANTRY_USE_SOON_QUERY_KEY } from "../../pantry-lots/application/pantryLotsPort";
+import {
+  PANTRY_LOTS_QUERY_KEY,
+  PANTRY_USE_SOON_QUERY_KEY,
+} from "../../pantry-lots/application/pantryLotsPort";
 import {
   PLANNED_DISHES_QUERY_KEY,
   SUGGESTIONS_QUERY_KEY_PREFIX,
@@ -28,13 +31,23 @@ function useTodayQueries(api: KitchenTodayApi, isReadOnly: boolean) {
     queryKey: PANTRY_USE_SOON_QUERY_KEY,
     queryFn: ({ signal }) => api.getUseSoon(signal),
   });
+  const lotsQuery = useQuery({
+    queryKey: PANTRY_LOTS_QUERY_KEY,
+    queryFn: ({ signal }) => api.getPantryLots(signal),
+  });
   const suggestionsQuery = useQuery({
     queryKey: [...SUGGESTIONS_QUERY_KEY_PREFIX, "today", false],
     queryFn: ({ signal }) =>
       api.getSuggestions({ includeDisliked: false }, signal),
     retry: false,
   });
-  return { defrostQuery, queueQuery, useSoonQuery, suggestionsQuery };
+  return {
+    defrostQuery,
+    queueQuery,
+    useSoonQuery,
+    lotsQuery,
+    suggestionsQuery,
+  };
 }
 
 function filterSuggestions(
@@ -62,6 +75,31 @@ function buildRetryHandlers(
   };
 }
 
+function deriveTodayCore(
+  queries: ReturnType<typeof useTodayQueries>,
+  isReadOnly: boolean,
+) {
+  const { defrostQuery, queueQuery, useSoonQuery, lotsQuery } = queries;
+  const reminder = isReadOnly ? null : (defrostQuery.data?.reminder ?? null);
+  const reminderError = isReadOnly ? null : defrostQuery.error;
+  const queueError = queueQuery.error;
+  const isReminderLoading = !isReadOnly && defrostQuery.isPending;
+  const isQueueLoading = queueQuery.isPending;
+  const useSoonItems = useSoonQuery.data?.items ?? [];
+  return {
+    reminder,
+    reminderError,
+    queueError,
+    isReminderLoading,
+    isQueueLoading,
+    useSoonItems,
+    readinessLots: lotsQuery.data?.lots ?? useSoonItems,
+    useSoonOverflowCount: useSoonQuery.data?.overflowCount ?? 0,
+    useSoonError: useSoonQuery.error,
+    isBothMainError: Boolean(reminderError && queueError),
+  };
+}
+
 export function useKitchenToday(
   api: KitchenTodayApi,
   {
@@ -72,52 +110,41 @@ export function useKitchenToday(
   const [suggestionFilter, setSuggestionFilter] =
     useState<TodaySuggestionFilter>("ALL");
   const queries = useTodayQueries(api, isReadOnly);
-  const { defrostQuery, queueQuery, useSoonQuery, suggestionsQuery } = queries;
-
-  const reminder = isReadOnly ? null : (defrostQuery.data?.reminder ?? null);
+  const core = deriveTodayCore(queries, isReadOnly);
   const queueItems = useMemo(
-    () => (queueQuery.data ? sortPlannedDishes(queueQuery.data.items) : []),
-    [queueQuery.data],
+    () =>
+      queries.queueQuery.data
+        ? sortPlannedDishes(queries.queueQuery.data.items)
+        : [],
+    [queries.queueQuery.data],
   );
   const nextDish = queueItems[0] ?? null;
-  const reminderError = isReadOnly ? null : defrostQuery.error;
-  const queueError = queueQuery.error;
-  const isReminderLoading = !isReadOnly && defrostQuery.isPending;
-  const isQueueLoading = queueQuery.isPending;
-  const rawSuggestions = suggestionsQuery.data?.items;
+  const rawSuggestions = queries.suggestionsQuery.data?.items;
   const suggestions = useMemo(
     () => filterSuggestions(rawSuggestions, suggestionFilter),
     [rawSuggestions, suggestionFilter],
   );
 
   return {
-    reminder,
+    ...core,
     nextDish,
     queueItems,
-    useSoonItems: useSoonQuery.data?.items ?? [],
-    useSoonOverflowCount: useSoonQuery.data?.overflowCount ?? 0,
     suggestions,
     hasAnySuggestions: (rawSuggestions?.length ?? 0) > 0,
     suggestionFilter,
     setSuggestionFilter,
-    isReminderLoading,
-    isQueueLoading,
     isEmpty:
-      !isReminderLoading &&
-      !isQueueLoading &&
-      !reminderError &&
-      !queueError &&
-      reminder === null &&
+      !core.isReminderLoading &&
+      !core.isQueueLoading &&
+      !core.reminderError &&
+      !core.queueError &&
+      core.reminder === null &&
       nextDish === null,
-    reminderError,
-    queueError,
-    useSoonError: useSoonQuery.error,
-    isBothMainError: Boolean(reminderError && queueError),
-    ...useMarkDefrostDone(api, reminder, onFocusFallback),
+    ...useMarkDefrostDone(api, core.reminder, onFocusFallback),
     ...useTodayQueueActions(
       api,
       queueItems,
-      queueQuery.data?.queueVersion ?? 0,
+      queries.queueQuery.data?.queueVersion ?? 0,
       isReadOnly,
     ),
     ...buildRetryHandlers(queries, isReadOnly),
