@@ -49,6 +49,22 @@ function applyErrorEffects(fx: CommandErrorEffects): FeedbackState {
   };
 }
 
+function buildStatusFeedback(prev: FeedbackState, text: string): FeedbackState {
+  return {
+    ...INITIAL_FEEDBACK,
+    status: { id: (prev.status?.id ?? 0) + 1, text },
+  };
+}
+
+function resolveAddCommandId(
+  pending: PlannedDishCommand | null,
+  dishId: string,
+): string {
+  return pending?.type === "add" && pending.dishId === dishId
+    ? pending.clientCommandId
+    : createUuidV7();
+}
+
 function useCommandRunner(api: PlannedDishesApi) {
   const queryClient = useQueryClient();
   const isSavingRef = useRef(false);
@@ -65,10 +81,7 @@ function useCommandRunner(api: PlannedDishesApi) {
     try {
       const text = await runPlannedDishCommand(api, queryClient, cmd);
       retryCommandRef.current = null;
-      setFeedback((prev) => ({
-        ...INITIAL_FEEDBACK,
-        status: { id: (prev.status?.id ?? 0) + 1, text },
-      }));
+      setFeedback((prev) => buildStatusFeedback(prev, text));
       return true;
     } catch (error) {
       const fx = await handlePlannedDishError(error, cmd, queryClient);
@@ -85,6 +98,8 @@ function useCommandRunner(api: PlannedDishesApi) {
     isSaving,
     feedback,
     execute,
+    getRetryAddCommandId: (dishId: string) =>
+      resolveAddCommandId(retryCommandRef.current, dishId),
     clearRetry: () => {
       retryCommandRef.current = null;
     },
@@ -95,10 +110,7 @@ function useCommandRunner(api: PlannedDishesApi) {
     dismissConflict: () => setFeedback((prev) => ({ ...prev, conflict: null })),
     reportStatus: (text: string) => {
       retryCommandRef.current = null;
-      setFeedback((prev) => ({
-        ...INITIAL_FEEDBACK,
-        status: { id: (prev.status?.id ?? 0) + 1, text },
-      }));
+      setFeedback((prev) => buildStatusFeedback(prev, text));
     },
     reportBannerError: (message: string) => {
       retryCommandRef.current = null;
@@ -123,7 +135,7 @@ function buildQueueActions(
     addDish: (dishId: string, dishName: string) =>
       runFresh({
         type: "add",
-        clientCommandId: createUuidV7(),
+        clientCommandId: runner.getRetryAddCommandId(dishId),
         dishId,
         dishName,
       }),

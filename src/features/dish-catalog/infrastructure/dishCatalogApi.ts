@@ -44,7 +44,8 @@ export function createDishCatalogApi(request: HttpRequestFn): DishCatalogApi {
           if (
             lot.ingredientId &&
             lot.derivedStatus !== "USED_UP" &&
-            lot.derivedStatus !== "DISCARDED"
+            lot.derivedStatus !== "DISCARDED" &&
+            lot.derivedStatus !== "REVIEW"
           ) {
             ids.add(lot.ingredientId);
           }

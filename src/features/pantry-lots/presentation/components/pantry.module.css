@@ -1098,3 +1098,8 @@
 :global([data-text-size="large"]) .detailHero {
   flex-wrap: wrap;
 }
+
+:global([data-text-size="large"]) .overflowButton,
+:global([data-text-size="large"]) .trayToggleButton {
+  min-height: var(--kitchen-touch-min);
+}

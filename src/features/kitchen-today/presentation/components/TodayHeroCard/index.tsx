@@ -145,10 +145,14 @@ export function TodayHeroCard(props: TodayHeroCardProps) {
   const mealText = servingsText
     ? `${getVietnamMealLabel()} · ${servingsText}`
     : getVietnamMealLabel();
+  const isAllReady =
+    readiness.totalCount > 0 && readiness.readyCount === readiness.totalCount;
   const subtitle = ingredientsText
     ? `Lấy ${ingredientsText} từ Ngăn đông sang Ngăn mát trước bữa ăn`
     : servingsText
-      ? `Chuẩn bị cho ${servingsText} · Sẵn sàng vào bếp`
+      ? isAllReady
+        ? `Chuẩn bị cho ${servingsText} · Sẵn sàng vào bếp`
+        : `Chuẩn bị cho ${servingsText}`
       : null;
 
   return (

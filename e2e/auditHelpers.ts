@@ -152,36 +152,45 @@ export async function assertPrimaryTouchTargets(
 ): Promise<number> {
   const minHeight =
     viewportWidth < 1024 ? (isLargeText ? 52 : 48) : isLargeText ? 48 : 40;
+  const checkAllButtons = isLargeText && viewportWidth < 1024;
+  const selector = checkAllButtons
+    ? '[class*="primaryButton"], [class*="logoutButton"], button[role="switch"], button'
+    : '[class*="primaryButton"], [class*="logoutButton"], button[role="switch"]';
 
-  const { issues, checkedCount } = await page.evaluate((requiredHeight) => {
-    const primaryNodes = Array.from(
-      document.querySelectorAll<HTMLElement>(
-        '[class*="primaryButton"], [class*="logoutButton"], button[role="switch"]',
-      ),
-    );
-    const issues: string[] = [];
-    let checkedCount = 0;
-    for (const el of primaryNodes) {
-      const style = getComputedStyle(el);
-      const rect = el.getBoundingClientRect();
-      if (
-        style.display === "none" ||
-        style.visibility === "hidden" ||
-        rect.width <= 1 ||
-        rect.height <= 1
-      ) {
-        continue;
+  const { issues, checkedCount } = await page.evaluate(
+    ({ requiredHeight, targetSelector }) => {
+      const primaryNodes = Array.from(
+        document.querySelectorAll<HTMLElement>(targetSelector),
+      );
+      const issues: string[] = [];
+      let checkedCount = 0;
+      for (const el of primaryNodes) {
+        const style = getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        if (
+          style.display === "none" ||
+          style.visibility === "hidden" ||
+          rect.width <= 1 ||
+          rect.height <= 1
+        ) {
+          continue;
+        }
+        checkedCount += 1;
+        if (rect.height < requiredHeight - 0.5) {
+          const label = (
+            el.textContent?.trim() ||
+            el.getAttribute("aria-label") ||
+            ""
+          ).slice(0, 40);
+          issues.push(
+            `${el.tagName.toLowerCase()}("${label}") height=${rect.height.toFixed(1)}px < ${requiredHeight}px`,
+          );
+        }
       }
-      checkedCount += 1;
-      if (rect.height < requiredHeight - 0.5) {
-        const label = (el.textContent ?? "").trim().slice(0, 40);
-        issues.push(
-          `${el.tagName.toLowerCase()}("${label}") height=${rect.height.toFixed(1)}px < ${requiredHeight}px`,
-        );
-      }
-    }
-    return { issues, checkedCount };
-  }, minHeight);
+      return { issues, checkedCount };
+    },
+    { requiredHeight: minHeight, targetSelector: selector },
+  );
 
   expect
     .soft(

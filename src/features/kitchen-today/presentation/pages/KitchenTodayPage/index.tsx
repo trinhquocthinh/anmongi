@@ -40,7 +40,7 @@ function TodayNotices({
         </p>
       ) : null}
       {topErrorText ? (
-        <div className={ui.actionAlert}>
+        <div className={`${ui.actionAlert} ${styles.topErrorAlert}`}>
           <p role="alert" className={ui.captionText}>
             {topErrorText}
           </p>

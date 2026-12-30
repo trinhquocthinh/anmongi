@@ -153,7 +153,10 @@ export function SuggestionsSection(props: SuggestionsSectionProps) {
         </p>
       </div>
       {props.actionError ? (
-        <p role="alert" className={ui.actionAlert}>
+        <p
+          role="alert"
+          className={`${ui.actionAlert} ${styles.stickyActionAlert}`}
+        >
           {props.actionError}
         </p>
       ) : null}

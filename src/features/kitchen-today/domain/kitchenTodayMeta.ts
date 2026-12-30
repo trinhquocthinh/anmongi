@@ -89,30 +89,45 @@ export function buildHeroReadiness(
   const frozenLabels = new Set(
     (reminder?.frozenIngredientLabels ?? []).map((l) => l.toLowerCase()),
   );
-  const pantryIds = new Set(
-    useSoonItems.map((l) => l.ingredientId).filter(Boolean),
-  );
-  const pantryLabels = new Set(useSoonItems.map((l) => l.label.toLowerCase()));
+  const readyIds = new Set<string>();
+  const readyLabels = new Set<string>();
+  const reviewIds = new Set<string>();
+  const reviewLabels = new Set<string>();
+
+  for (const lot of useSoonItems) {
+    const lower = lot.label.toLowerCase();
+    if (lot.derivedStatus === "REVIEW") {
+      if (lot.ingredientId) reviewIds.add(lot.ingredientId);
+      reviewLabels.add(lower);
+    } else {
+      if (lot.ingredientId) readyIds.add(lot.ingredientId);
+      readyLabels.add(lower);
+    }
+  }
 
   const mainIngredients = dish?.dishSnapshot.mainIngredients ?? [];
   if (mainIngredients.length === 0) {
-    const fallback = (reminder?.frozenIngredientLabels ?? []).map((label) => ({
-      label,
-      ready: true,
-    }));
+    const fallback = (reminder?.frozenIngredientLabels ?? []).map((label) => {
+      const lower = label.toLowerCase();
+      const onlyReview = reviewLabels.has(lower) && !readyLabels.has(lower);
+      return { label, ready: !onlyReview };
+    });
     return {
       pills: fallback,
-      readyCount: fallback.length,
+      readyCount: fallback.filter((p) => p.ready).length,
       totalCount: fallback.length,
     };
   }
 
   const pills: HeroIngredientPill[] = mainIngredients.slice(0, 4).map((ing) => {
     const lower = ing.label.toLowerCase();
-    const ready =
-      frozenLabels.has(lower) ||
-      pantryIds.has(ing.ingredientId) ||
-      pantryLabels.has(lower);
+    const hasReadyLot =
+      readyIds.has(ing.ingredientId) || readyLabels.has(lower);
+    const hasReviewLot =
+      reviewIds.has(ing.ingredientId) || reviewLabels.has(lower);
+    // Lô duy nhất đang chờ xem lại (REVIEW) chưa đủ tin cậy để báo sẵn sàng
+    const onlyReview = hasReviewLot && !hasReadyLot;
+    const ready = !onlyReview && (frozenLabels.has(lower) || hasReadyLot);
     return { label: ing.label, ready };
   });
 

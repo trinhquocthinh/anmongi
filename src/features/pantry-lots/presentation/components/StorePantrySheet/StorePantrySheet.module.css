@@ -1071,3 +1071,14 @@ dialog:has(.form) button[aria-label="Đóng"] {
 :global([data-text-size="large"]) .lineSummary {
   flex-wrap: wrap;
 }
+
+:global([data-text-size="large"]) .form button,
+:global([data-text-size="large"]) .form .collapseToggle,
+:global([data-text-size="large"]) .form .editorLinkBtn {
+  min-height: var(--kitchen-touch-min);
+}
+
+:global([data-text-size="large"]) dialog:has(.form) button[aria-label="Đóng"] {
+  width: var(--kitchen-touch-min);
+  height: var(--kitchen-touch-min);
+}

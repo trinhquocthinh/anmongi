@@ -1007,6 +1007,13 @@
   gap: var(--kitchen-space-12);
 }
 
+.stickyActionAlert {
+  position: sticky;
+  top: calc(var(--kitchen-space-12) + env(safe-area-inset-top, 0px));
+  z-index: 45;
+  box-shadow: var(--kitchen-shadow-overlay);
+}
+
 .draggingRow {
   z-index: 20;
   background: var(--kitchen-color-surface);
@@ -1165,6 +1172,16 @@
   min-height: var(--kitchen-touch-min);
   padding-block: 6px;
   overflow-wrap: anywhere;
+}
+
+:global([data-text-size="large"]) .sheetCloseBtn {
+  width: var(--kitchen-touch-min);
+  height: var(--kitchen-touch-min);
+}
+
+:global([data-text-size="large"]) .stepperButton {
+  min-width: var(--kitchen-touch-min);
+  min-height: var(--kitchen-touch-min);
 }
 
 @media (max-width: 1023px) {

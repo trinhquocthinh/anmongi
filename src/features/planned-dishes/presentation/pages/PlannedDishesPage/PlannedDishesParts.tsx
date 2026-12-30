@@ -58,7 +58,9 @@ export function PageTopNotices({
       ) : null}
       {status ? <StatusToast key={status.id} text={status.text} /> : null}
       {bannerError ? (
-        <div className={`${ui.actionAlert} ${styles.bannerRow}`}>
+        <div
+          className={`${ui.actionAlert} ${styles.bannerRow} ${styles.stickyActionAlert}`}
+        >
           <p role="alert" className={ui.captionText}>
             {bannerError}
           </p>

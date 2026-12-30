@@ -6,6 +6,13 @@
   min-width: 0;
 }
 
+.topErrorAlert {
+  position: sticky;
+  top: calc(var(--kitchen-space-12) + env(safe-area-inset-top, 0px));
+  z-index: 35;
+  box-shadow: var(--kitchen-shadow-overlay);
+}
+
 .srGreeting {
   position: absolute;
   width: 1px;
@@ -1399,4 +1406,9 @@
   min-width: 0;
   max-width: 100%;
   flex-shrink: 1;
+}
+
+:global([data-text-size="large"]) .useSoonOverflowBtn,
+:global([data-text-size="large"]) .useSoonOpenLink {
+  min-height: var(--kitchen-touch-min);
 }

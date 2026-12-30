@@ -594,7 +594,13 @@
 :global([data-text-size="large"]) .chip,
 :global([data-text-size="large"]) .collapseToggle {
   min-width: 0;
+  min-height: var(--kitchen-touch-min);
   overflow-wrap: anywhere;
+}
+
+:global([data-text-size="large"]) .memberTab,
+:global([data-text-size="large"]) .skipButton {
+  min-height: var(--kitchen-touch-min);
 }
 
 :global([data-text-size="large"]) .skipButton,
