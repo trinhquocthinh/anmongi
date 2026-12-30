@@ -31,7 +31,7 @@ const EXPECTED_ERROR_CATALOG: ReadonlyArray<CatalogRow> = [
   ["ERR_SUPPLY_LABEL_REQUIRED", 422, "Vui lòng nhập tên mục cần mua (tối đa 200 ký tự)."],
   ["ERR_DUPLICATE_OPEN_SUPPLY_ITEM", 409, "Danh sách đi chợ đang có sẵn một mục cần mua trùng tên này."],
   ["ERR_CANNOT_RENAME_SYSTEM_SUPPLY_ITEM", 409, "Mục này tự sinh từ món sắp nấu — bạn có thể đổi món hoặc thêm mục mới nếu cần."],
-  ["ERR_BOUGHT_ITEM_ALREADY_STORED", 409, "Mục đã mua này đã được cất vào Bếp nhà trước đó."],
+  ["ERR_BOUGHT_ITEM_ALREADY_STORED", 409, "Mục đã mua này đã được cất vào Tủ lạnh trước đó."],
   ["ERR_DUPLICATE_BATCH_ITEM", 422, "Danh sách mục gửi lên có chứa dòng bị trùng lặp."],
   ["ERR_CROSS_APP_SUPPLY_NEED_UNSUPPORTED", 422, "Phiên bản hiện tại chưa nhận yêu cầu mua đồng bộ trạng thái từ ứng dụng khác."],
   ["ERR_INVALID_STATE", 409, "Trạng thái hiện tại của mục này không cho phép thực hiện thao tác vừa chọn."],

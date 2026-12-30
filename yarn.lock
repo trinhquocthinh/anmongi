@@ -1202,12 +1202,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@trinhquocthinh/contracts@npm:0.2.0":
-  version: 0.2.0
-  resolution: "@trinhquocthinh/contracts@npm:0.2.0::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40trinhquocthinh%2Fcontracts%2F0.2.0%2F27d2bdd111a25063212f1fabf70591a4477d3c45"
+"@trinhquocthinh/contracts@npm:0.2.1":
+  version: 0.2.1
+  resolution: "@trinhquocthinh/contracts@npm:0.2.1::__archiveUrl=https%3A%2F%2Fnpm.pkg.github.com%2Fdownload%2F%40trinhquocthinh%2Fcontracts%2F0.2.1%2F76977569787581381c73495d9d44f8f292c46c07"
   dependencies:
     zod: "npm:^4.6.7"
-  checksum: 10c0/ea413cc8f92e7f804598b3a0e9f50a4c6853f191de95cdb8758efc13ab229521d3120209bcc63065c4ddcae52b9f36e00c6c0fa10f17825b829f9045ae934621
+  checksum: 10c0/fe7fa9f0097a6d67e7208af9b51bec868b4532d73979fd6d2d438f6ce57f2fd23eac6d607f1f8ee38c2ab32a71ec0a3049a7f167ae409dc43806bae085402d3a
   languageName: node
   linkType: hard
 
@@ -1731,7 +1731,7 @@ __metadata:
     "@testing-library/jest-dom": "npm:^8.0.0"
     "@testing-library/react": "npm:^16.3.3"
     "@testing-library/user-event": "npm:^14.6.15"
-    "@trinhquocthinh/contracts": "npm:0.2.0"
+    "@trinhquocthinh/contracts": "npm:0.2.1"
     "@types/node": "npm:^22"
     "@types/react": "npm:^19.3.4"
     "@types/react-dom": "npm:^19.3.0"
