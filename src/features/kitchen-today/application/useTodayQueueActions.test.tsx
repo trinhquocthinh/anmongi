@@ -29,6 +29,7 @@ function createTodayApiStub(
     markDefrostDone: vi.fn(),
     getQueue: vi.fn(),
     getUseSoon: vi.fn(),
+    getPantryLots: vi.fn(),
     getSuggestions: vi.fn(),
     reorderPlannedDishes: vi.fn(),
     addPlannedDish,

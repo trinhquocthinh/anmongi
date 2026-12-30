@@ -17,6 +17,7 @@ import {
   makeErrorJson,
   makePlannedDish,
   makeQueue,
+  makeTestLot,
   PLANNED_ID_1,
   renderKitchenTodayPage,
 } from "./kitchenTodayTestHelpers";
@@ -40,6 +41,7 @@ const QUEUE_COMMANDS: PlannedDishCommand[] = [
     clientCommandId: COMMAND_ID,
     dishId: "dish_seed_ca_kho",
     dishName: "Cá kho tộ",
+    copiesBefore: 0,
   },
   { type: "remove", ...target },
   {
@@ -204,5 +206,33 @@ describe("KitchenTodayPage — dữ liệu cũ, tải lệch nhịp và nhắc r
     await user.click(within(dialog).getByRole("button", { name: "Cất 1 món" }));
     await within(dialog).findByRole("alert");
     await waitFor(() => expect(isReminderStale(queryClient)).toBe(true));
+  });
+
+  it("hiện Sẵn sàng vào bếp khi tủ có lô STORED đủ nguyên liệu dù dải Cần dùng sớm rỗng", async () => {
+    renderKitchenTodayPage(
+      createTodayFetchMock({
+        onQueue: () =>
+          jsonResponse(
+            200,
+            makeQueue({ items: [makePlannedDish({ servings: 3 })] }),
+          ),
+        onUseSoon: () => jsonResponse(200, { items: [], overflowCount: 0 }),
+        onPantryLots: () =>
+          jsonResponse(200, {
+            lots: [
+              makeTestLot({
+                ingredientId: "ing_fish",
+                label: "Cá lóc",
+                storageZone: "CHILLER",
+                derivedStatus: "STORED",
+              }),
+            ],
+          }),
+      }),
+    );
+
+    expect(
+      await screen.findByText("Chuẩn bị cho 3 phần · Sẵn sàng vào bếp"),
+    ).toBeInTheDocument();
   });
 });

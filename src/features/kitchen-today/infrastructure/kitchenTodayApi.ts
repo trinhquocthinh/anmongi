@@ -32,6 +32,7 @@ export function createKitchenTodayApi(request: HttpRequestFn): KitchenTodayApi {
       }),
     getQueue: (signal) => plannedDishesApi.getQueue(signal),
     getUseSoon: (signal) => pantryLotsApi.getUseSoon(signal),
+    getPantryLots: (signal) => pantryLotsApi.getPantryLots(signal),
     getSuggestions: (params, signal) =>
       plannedDishesApi.getSuggestions(params, signal),
     reorderPlannedDishes: (body) => plannedDishesApi.reorderPlannedDishes(body),

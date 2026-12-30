@@ -171,4 +171,78 @@ describe("kitchenTodayMeta", () => {
     expect(mixed.readyCount).toBe(1);
     expect(mixed.totalCount).toBe(1);
   });
+
+  it("buildHeroReadiness tính sẵn cho lô STORED ở CHILLER và chỉ tính sẵn FREEZER khi có nhắc rã đông", () => {
+    const dish = makePlannedDish();
+    const chiller = buildHeroReadiness(dish, null, [
+      makeTestLot({
+        ingredientId: "ing_fish",
+        label: "Cá lóc",
+        storageZone: "CHILLER",
+        derivedStatus: "STORED",
+      }),
+    ]);
+    expect(chiller).toEqual({
+      pills: [{ label: "Cá lóc", ready: true }],
+      readyCount: 1,
+      totalCount: 1,
+    });
+
+    const freezerLot = makeTestLot({
+      ingredientId: "ing_fish",
+      label: "Cá lóc",
+      storageZone: "FREEZER",
+      derivedStatus: "STORED",
+    });
+    expect(buildHeroReadiness(dish, null, [freezerLot])).toEqual({
+      pills: [{ label: "Cá lóc", ready: false }],
+      readyCount: 0,
+      totalCount: 1,
+    });
+
+    const reminder = {
+      id: "44444444-4444-4444-8444-444444444401",
+      plannedDishId: dish.id,
+      plannedDishName: "Cá kho tộ",
+      frozenIngredientLabels: ["Cá lóc"],
+      frozenLotTokens: [],
+      status: "OPEN" as const,
+      updatedAt: "2026-12-25T08:00:00Z",
+    };
+    expect(buildHeroReadiness(dish, reminder, [freezerLot])).toEqual({
+      pills: [{ label: "Cá lóc", ready: true }],
+      readyCount: 1,
+      totalCount: 1,
+    });
+  });
+
+  it("buildHeroReadiness tính readyCount và totalCount trên đủ 5 nguyên liệu chính nhưng chỉ hiện 4 pills đầu", () => {
+    const labels = ["Cá lóc", "Cà chua", "Thơm", "Đậu bắp", "Bạc hà"];
+    const dish = makePlannedDish({
+      dishSnapshot: {
+        name: "Canh chua cá lóc",
+        role: "SIDE_SOUP_VEG",
+        mainIngredients: labels.map((label, i) => ({
+          ingredientId: `ing_${i + 1}`,
+          label,
+          aisle: i === 0 ? "MEAT_SEAFOOD" : "VEG_HERB",
+        })),
+        subIngredients: [],
+      },
+    });
+    const lots = labels.slice(0, 4).map((label, i) =>
+      makeTestLot({
+        ingredientId: `ing_${i + 1}`,
+        label,
+        storageZone: "CHILLER",
+        derivedStatus: "STORED",
+      }),
+    );
+
+    const result = buildHeroReadiness(dish, null, lots);
+    expect(result.readyCount).toBe(4);
+    expect(result.totalCount).toBe(5);
+    expect(result.pills).toHaveLength(4);
+    expect(result.pills.every((p) => p.ready)).toBe(true);
+  });
 });

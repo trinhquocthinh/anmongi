@@ -84,8 +84,9 @@ export interface HeroReadinessSummary {
 export function buildHeroReadiness(
   dish: PlannedDishDto | null,
   reminder: DefrostReminderDto | null,
-  useSoonItems: readonly PantryLotDto[],
+  pantryLots: readonly PantryLotDto[],
 ): HeroReadinessSummary {
+  const hasReminder = reminder !== null;
   const frozenLabels = new Set(
     (reminder?.frozenIngredientLabels ?? []).map((l) => l.toLowerCase()),
   );
@@ -94,12 +95,13 @@ export function buildHeroReadiness(
   const reviewIds = new Set<string>();
   const reviewLabels = new Set<string>();
 
-  for (const lot of useSoonItems) {
+  for (const lot of pantryLots) {
     const lower = lot.label.toLowerCase();
     if (lot.derivedStatus === "REVIEW") {
       if (lot.ingredientId) reviewIds.add(lot.ingredientId);
       reviewLabels.add(lower);
-    } else {
+    } else if (lot.storageZone !== "FREEZER" || hasReminder) {
+      // Đồ ngăn đông chỉ tính sẵn khi đã có nhắc rã đông
       if (lot.ingredientId) readyIds.add(lot.ingredientId);
       readyLabels.add(lower);
     }
@@ -119,7 +121,7 @@ export function buildHeroReadiness(
     };
   }
 
-  const pills: HeroIngredientPill[] = mainIngredients.slice(0, 4).map((ing) => {
+  const evaluated: HeroIngredientPill[] = mainIngredients.map((ing) => {
     const lower = ing.label.toLowerCase();
     const hasReadyLot =
       readyIds.has(ing.ingredientId) || readyLabels.has(lower);
@@ -131,6 +133,10 @@ export function buildHeroReadiness(
     return { label: ing.label, ready };
   });
 
-  const readyCount = pills.filter((p) => p.ready).length;
-  return { pills, readyCount, totalCount: pills.length };
+  const readyCount = evaluated.filter((p) => p.ready).length;
+  return {
+    pills: evaluated.slice(0, 4),
+    readyCount,
+    totalCount: evaluated.length,
+  };
 }
