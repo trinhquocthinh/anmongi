@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { DEFROST_REMINDER_QUERY_KEY } from "../../../shared/constants/defrostReminderQueryKey";
+import { useReconnectErrorState } from "../../../shared/hooks/useOnReconnect";
 import { isCommandIdRejected } from "../../../shared/utils/errors/commandErrors";
 import { getErrorMessage } from "../../../shared/utils/errors/getErrorMessage";
 import {
@@ -54,7 +55,9 @@ async function refreshBasketQueries(queryClient: QueryClient) {
 export function useStorePantryBasket(api: PantryLotsApi) {
   const queryClient = useQueryClient();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useReconnectErrorState<string | null>(
+    null,
+  );
   const submittingRef = useRef(false);
   const pendingRef = useRef<PendingBasketCommand | undefined>(undefined);
   const mutation = useMutation({
@@ -80,7 +83,7 @@ export function useStorePantryBasket(api: PantryLotsApi) {
       return created;
     } catch (error) {
       if (isCommandIdRejected(error)) pendingRef.current = undefined;
-      setErrorMessage(getErrorMessage(error));
+      setErrorMessage(getErrorMessage(error), error);
       return null;
     } finally {
       // Mất phản hồi vẫn có thể đã ghi, nên luôn tải lại dữ liệu.

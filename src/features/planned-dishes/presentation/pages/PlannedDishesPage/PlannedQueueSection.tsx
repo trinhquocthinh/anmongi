@@ -41,6 +41,7 @@ interface PlannedQueueSectionProps {
   ) => Promise<boolean>;
   onRemove: (item: PlannedDishDto) => Promise<boolean>;
   onSwap: (item: PlannedDishDto) => void;
+  onCheckIn: (item: PlannedDishDto) => void;
   isMobileOpen?: boolean;
   onCloseMobile?: () => void;
 }
@@ -80,6 +81,7 @@ interface QueueListBodyProps {
   onStepMove: (index: number, delta: -1 | 1) => void;
   onRemove: (item: PlannedDishDto) => void;
   onSwap: (item: PlannedDishDto) => void;
+  onCheckIn: (item: PlannedDishDto) => void;
   onDragHandlePointerDown: (
     dishId: string,
     event: PointerEvent<HTMLSpanElement>,
@@ -127,6 +129,7 @@ function QueueListBody(props: QueueListBodyProps) {
             onMoveDown={(idx) => props.onStepMove(idx, 1)}
             onRemove={props.onRemove}
             onSwap={props.onSwap}
+            onCheckIn={props.onCheckIn}
             onDragHandlePointerDown={props.onDragHandlePointerDown}
           />
         );
@@ -245,6 +248,7 @@ export function PlannedQueueSection(props: PlannedQueueSectionProps) {
             onStepMove={reorder.handleStepMove}
             onRemove={(target) => void handleRemove(target)}
             onSwap={props.onSwap}
+            onCheckIn={props.onCheckIn}
             onDragHandlePointerDown={reorder.handlePointerDown}
           />
           <QueueFooter count={items?.length ?? 0} />

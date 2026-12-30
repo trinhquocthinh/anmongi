@@ -1,4 +1,10 @@
-import { createBrowserRouter, Navigate, type RouteObject } from "react-router";
+import {
+  createBrowserRouter,
+  Navigate,
+  Outlet,
+  useOutletContext,
+  type RouteObject,
+} from "react-router";
 import { AppShell } from "./AppShell";
 import { RouteErrorBoundary } from "./pages/RouteErrorBoundary";
 
@@ -37,11 +43,6 @@ async function loadPlannedDishesRoute() {
   return { Component: PlannedDishesRoute };
 }
 
-async function loadCheckInRoute() {
-  const { CheckInRoute } = await import("./pages/CheckInRoute");
-  return { Component: CheckInRoute };
-}
-
 async function loadNotFoundPage() {
   const { NotFoundPage } = await import("./pages/NotFoundPage");
   return { Component: NotFoundPage };
@@ -51,6 +52,11 @@ function EmptyHydrateFallback() {
   return null;
 }
 
+function ScreenLayout() {
+  const context = useOutletContext();
+  return <Outlet context={context} />;
+}
+
 export const appRoutes: RouteObject[] = [
   {
     path: "/",
@@ -58,18 +64,23 @@ export const appRoutes: RouteObject[] = [
     HydrateFallback: EmptyHydrateFallback,
     errorElement: <RouteErrorBoundary />,
     children: [
-      { index: true, element: <Navigate to="/today" replace /> },
-      { path: "today", lazy: loadKitchenTodayRoute },
-      { path: "planned-dishes", lazy: loadPlannedDishesRoute },
-      { path: "pantry", lazy: loadPantryRoute },
-      { path: "shopping-list", lazy: loadScreenPlaceholder },
-      { path: "settings", lazy: loadSettingsPage },
-      { path: "settings/kitchen-profile", lazy: loadOnboardingRoute },
-      { path: "onboarding", lazy: loadOnboardingRoute },
-      { path: "dishes", lazy: loadDishCatalogRoute },
-      { path: "check-in/:plannedDishId", lazy: loadCheckInRoute },
-      { path: "capture/review", lazy: loadScreenPlaceholder },
-      { path: "*", lazy: loadNotFoundPage },
+      {
+        element: <ScreenLayout />,
+        errorElement: <RouteErrorBoundary inShell />,
+        children: [
+          { index: true, element: <Navigate to="/today" replace /> },
+          { path: "today", lazy: loadKitchenTodayRoute },
+          { path: "planned-dishes", lazy: loadPlannedDishesRoute },
+          { path: "pantry", lazy: loadPantryRoute },
+          { path: "shopping-list", lazy: loadScreenPlaceholder },
+          { path: "settings", lazy: loadSettingsPage },
+          { path: "settings/kitchen-profile", lazy: loadOnboardingRoute },
+          { path: "onboarding", lazy: loadOnboardingRoute },
+          { path: "dishes", lazy: loadDishCatalogRoute },
+          { path: "capture/review", lazy: loadScreenPlaceholder },
+          { path: "*", lazy: loadNotFoundPage },
+        ],
+      },
     ],
   },
 ];

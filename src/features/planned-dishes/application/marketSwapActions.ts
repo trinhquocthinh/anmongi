@@ -149,7 +149,8 @@ export async function runSwapRequest(
   queryClient: QueryClient,
   cmd: PendingSwapCommand,
 ): Promise<
-  { ok: true; statusText: string } | { ok: false; effects: SwapErrorResult }
+  | { ok: true; statusText: string }
+  | { ok: false; effects: SwapErrorResult; error: unknown }
 > {
   try {
     await api.swapPlannedDish(cmd.targetId, {
@@ -163,6 +164,10 @@ export async function runSwapRequest(
       statusText: formatSwapSuccessStatus(cmd.replacementDishName),
     };
   } catch (error) {
-    return { ok: false, effects: resolveSwapError(error, cmd, queryClient) };
+    return {
+      ok: false,
+      effects: resolveSwapError(error, cmd, queryClient),
+      error,
+    };
   }
 }

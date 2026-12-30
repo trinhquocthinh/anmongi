@@ -2,6 +2,7 @@ import { useLocation, useNavigate } from "react-router";
 import styles from "../AppShell.module.css";
 import { LogoutButton } from "./LogoutButton";
 import { ShellIcon } from "./ShellIcons";
+import { TodayHeader } from "./TodayHeader";
 
 export interface ShellHeaderProps {
   title: string;
@@ -13,6 +14,7 @@ export interface ShellHeaderProps {
   onOpenNotifications?: (() => void) | undefined;
   headerBadge?: string | null;
   focusedOnboarding?: boolean;
+  isTodayHeader?: boolean;
   isLargeText?: boolean;
   onToggleLargeText?: (() => void) | undefined;
 }
@@ -137,64 +139,56 @@ function SubpageHeader({
   );
 }
 
-export function ShellHeader({
-  title,
-  showBackButton,
-  backLabel,
-  backTo,
-  showNotificationButton = true,
-  hasUnreadNotification = false,
-  onOpenNotifications,
-  headerBadge = null,
-  focusedOnboarding = false,
-  isLargeText = false,
-  onToggleLargeText,
-}: ShellHeaderProps) {
+export function ShellHeader(props: ShellHeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
+  const showNotif = props.showNotificationButton ?? true;
+  const hasUnread = props.hasUnreadNotification ?? false;
 
-  if (focusedOnboarding) {
+  if (props.focusedOnboarding) {
     return (
       <FocusedOnboardingHeader
-        title={title}
-        headerBadge={headerBadge}
-        isLargeText={isLargeText}
-        onToggleLargeText={onToggleLargeText}
+        title={props.title}
+        headerBadge={props.headerBadge ?? null}
+        isLargeText={props.isLargeText ?? false}
+        onToggleLargeText={props.onToggleLargeText}
       />
     );
   }
-
-  const handleBack = () => {
-    if (backTo) {
-      void navigate(backTo);
-      return;
-    }
-    // Mở thẳng bằng link thì chưa có màn trước trong ứng dụng.
-    void navigate(location.key === "default" ? "/today" : (-1 as never));
-  };
-
-  if (showBackButton) {
+  if (props.isTodayHeader) {
+    return (
+      <TodayHeader
+        hasUnreadNotification={hasUnread}
+        onOpenNotifications={showNotif ? props.onOpenNotifications : undefined}
+      />
+    );
+  }
+  if (props.showBackButton) {
     return (
       <SubpageHeader
-        title={title}
-        backLabel={backLabel}
-        showNotificationButton={showNotificationButton}
-        hasUnreadNotification={hasUnreadNotification}
-        onOpenNotifications={onOpenNotifications}
-        onBack={handleBack}
+        title={props.title}
+        backLabel={props.backLabel}
+        showNotificationButton={showNotif}
+        hasUnreadNotification={hasUnread}
+        onOpenNotifications={props.onOpenNotifications}
+        onBack={() =>
+          void navigate(
+            props.backTo ??
+              (location.key === "default" ? "/today" : (-1 as never)),
+          )
+        }
       />
     );
   }
-
   return (
     <header className={styles.header}>
       <div className={styles.headerLeft}>
-        <h1 className={styles.pageTitle}>{title}</h1>
+        <h1 className={styles.pageTitle}>{props.title}</h1>
       </div>
-      {showNotificationButton && onOpenNotifications ? (
+      {showNotif && props.onOpenNotifications ? (
         <NotificationActionButton
-          hasUnreadNotification={hasUnreadNotification}
-          onClick={onOpenNotifications}
+          hasUnreadNotification={hasUnread}
+          onClick={props.onOpenNotifications}
         />
       ) : null}
     </header>

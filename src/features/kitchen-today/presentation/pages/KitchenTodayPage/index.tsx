@@ -1,23 +1,20 @@
-import type { PlannedDishDto } from "@trinhquocthinh/contracts";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
+import { useCallback, useMemo, useRef } from "react";
+import { useNavigate } from "react-router";
 import type { HttpRequestFn } from "../../../../../shared/api/httpClient";
-import {
-  CardListSkeleton,
-  InlineErrorAlert,
-} from "../../../../../shared/components/QueryFeedback";
+import { CardListSkeleton } from "../../../../../shared/components/QueryFeedback";
 import ui from "../../../../../shared/styles/kitchenUi.module.css";
-import {
-  readRouteNotice,
-  type RouteNotice,
-} from "../../../../../shared/utils/routeNotice";
-import { getVietnamTodayIso } from "../../../../pantry-lots/domain/pantryDates";
-import { UseSoonStrip } from "../../../../pantry-lots/presentation/components/UseSoonStrip";
+import { createCheckInApi } from "../../../../kitchen-checkin/infrastructure/checkInApi";
+import { CheckInModal } from "../../../../kitchen-checkin/presentation/components/CheckInModal";
 import { useKitchenToday } from "../../../application/useKitchenToday";
 import { getVietnamGreeting } from "../../../domain/kitchenTodayMeta";
 import { createKitchenTodayApi } from "../../../infrastructure/kitchenTodayApi";
-import { DefrostReminderCard } from "../../components/DefrostReminderCard";
-import styles from "./KitchenTodayPage.module.css";
+import styles from "../../components/kitchenToday.module.css";
+import { TodayBoard, TodayErrors } from "./TodayBoard";
+import {
+  useTodayCheckIn,
+  useRouteNoticeBanner,
+  getTodayNotices,
+} from "./useTodayCheckIn";
 
 const LOADING_LABEL = "Đang tải việc bếp hôm nay";
 
@@ -26,156 +23,17 @@ export interface KitchenTodayPageProps {
   isReadOnly: boolean;
 }
 
-function NextDishCard({
-  dish,
-  isReadOnly,
-  hasDefrostCard,
+function TodayNotices({
+  statusText,
+  statusKey,
+  topErrorText,
 }: {
-  dish: PlannedDishDto;
-  isReadOnly: boolean;
-  hasDefrostCard: boolean;
+  statusText: string | null;
+  statusKey: string | number;
+  topErrorText: string | null;
 }) {
-  return (
-    <section className={ui.card} aria-label="Món sắp nấu kế tiếp">
-      <h2 className={styles.sectionHeading}>Món sắp nấu kế tiếp</h2>
-      <p className={styles.dishName}>{dish.dishSnapshot.name}</p>
-      {!isReadOnly ? (
-        <Link
-          to={`/check-in/${encodeURIComponent(dish.id)}`}
-          className={
-            hasDefrostCard
-              ? ui.secondaryControl
-              : `${ui.primaryButton} ${styles.primaryLink}`
-          }
-        >
-          Check-in đã nấu
-        </Link>
-      ) : null}
-    </section>
-  );
-}
-
-function TodayEmptyCard() {
-  return (
-    <section className={`${ui.card} ${styles.emptyCard}`}>
-      <p className={styles.emptyText}>Hôm nay bếp nhà chưa có việc gấp.</p>
-      <Link
-        to="/planned-dishes"
-        className={`${ui.primaryButton} ${styles.primaryLink}`}
-      >
-        Xem gợi ý & Chọn món
-      </Link>
-    </section>
-  );
-}
-
-function TodayErrors({ today }: { today: ReturnType<typeof useKitchenToday> }) {
-  if (today.isBothMainError) {
-    return (
-      <InlineErrorAlert error={today.reminderError} onRetry={today.retryMain} />
-    );
-  }
-  if (today.reminderError) {
-    return (
-      <InlineErrorAlert
-        error={today.reminderError}
-        onRetry={today.retryReminder}
-      />
-    );
-  }
-  return today.queueError ? (
-    <InlineErrorAlert error={today.queueError} onRetry={today.retryQueue} />
-  ) : null;
-}
-
-function TodayMainContent({
-  today,
-  isReadOnly,
-}: {
-  today: ReturnType<typeof useKitchenToday>;
-  isReadOnly: boolean;
-}) {
-  // Chưa biết có nhắc rã đông hay không thì chưa chọn được nút chính
-  if (today.isReminderLoading) {
-    return <CardListSkeleton count={2} label={LOADING_LABEL} />;
-  }
   return (
     <>
-      <TodayErrors today={today} />
-      {today.reminder ? (
-        <DefrostReminderCard
-          reminder={today.reminder}
-          isSubmitting={today.isMarkingDone}
-          error={today.cardError}
-          canRetry={today.canRetryCard}
-          onMarkDone={() => void today.markDefrostDone()}
-          onRetry={() => void today.markDefrostDone()}
-        />
-      ) : null}
-      {today.nextDish ? (
-        <NextDishCard
-          dish={today.nextDish}
-          isReadOnly={isReadOnly}
-          hasDefrostCard={today.reminder !== null}
-        />
-      ) : null}
-      {today.isQueueLoading ? (
-        <CardListSkeleton
-          count={today.reminder ? 1 : 2}
-          label={LOADING_LABEL}
-        />
-      ) : null}
-      {today.isEmpty ? <TodayEmptyCard /> : null}
-    </>
-  );
-}
-
-function useRouteNoticeBanner(): RouteNotice | null {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [routeNotice] = useState<RouteNotice | null>(() =>
-    readRouteNotice(location.state),
-  );
-
-  useEffect(() => {
-    if (!readRouteNotice(location.state)) return;
-    void navigate(`${location.pathname}${location.search}`, {
-      replace: true,
-      state: null,
-    });
-  }, [location.pathname, location.search, location.state, navigate]);
-
-  return routeNotice;
-}
-
-export function KitchenTodayPage({
-  request,
-  isReadOnly,
-}: KitchenTodayPageProps) {
-  const navigate = useNavigate();
-  const routeNotice = useRouteNoticeBanner();
-  const greetingRef = useRef<HTMLParagraphElement>(null);
-  const focusGreeting = useCallback(() => {
-    greetingRef.current?.focus();
-  }, []);
-  const api = useMemo(() => createKitchenTodayApi(request), [request]);
-  const today = useKitchenToday(api, {
-    isReadOnly,
-    onFocusFallback: focusGreeting,
-  });
-
-  const statusText =
-    today.status?.text ??
-    (routeNotice?.tone === "success" ? routeNotice.text : null);
-  const statusKey = today.status ? today.status.id : "route-notice";
-  const topErrorText =
-    today.topError ?? (routeNotice?.tone === "error" ? routeNotice.text : null);
-
-  return (
-    <div className={styles.page}>
-      <p ref={greetingRef} tabIndex={-1} className={styles.greeting}>
-        {getVietnamGreeting()}
-      </p>
       {statusText ? (
         <p key={statusKey} role="status" className={ui.statusToast}>
           {statusText}
@@ -188,14 +46,106 @@ export function KitchenTodayPage({
           </p>
         </div>
       ) : null}
-      <TodayMainContent today={today} isReadOnly={isReadOnly} />
-      <UseSoonStrip
-        items={today.useSoonItems}
-        overflowCount={today.useSoonOverflowCount}
-        todayIso={getVietnamTodayIso()}
-        error={today.useSoonError}
-        onRetry={today.retryUseSoon}
-        onViewAll={() => void navigate("/pantry")}
+    </>
+  );
+}
+
+function useTodayPageState(request: HttpRequestFn, isReadOnly: boolean) {
+  const navigate = useNavigate();
+  const routeNotice = useRouteNoticeBanner();
+  const {
+    checkInTarget,
+    onOpenCheckIn,
+    onCloseCheckIn,
+    checkInNotice,
+    onCompleteCheckIn,
+  } = useTodayCheckIn();
+  const greetingRef = useRef<HTMLParagraphElement>(null);
+  const focusGreeting = useCallback(() => greetingRef.current?.focus(), []);
+  const checkInApi = useMemo(() => createCheckInApi(request), [request]);
+  const api = useMemo(() => createKitchenTodayApi(request), [request]);
+  const today = useKitchenToday(api, {
+    isReadOnly,
+    onFocusFallback: focusGreeting,
+  });
+  const queuedDishIds = useMemo(
+    () => new Set(today.queueItems.map((item) => item.dishId)),
+    [today.queueItems],
+  );
+  const { activeStatus, statusText, topErrorText } = getTodayNotices(
+    today,
+    checkInNotice,
+    routeNotice,
+  );
+
+  return {
+    navigate,
+    checkInTarget,
+    onOpenCheckIn,
+    onCloseCheckIn,
+    checkInNotice,
+    onCompleteCheckIn,
+    greetingRef,
+    checkInApi,
+    today,
+    queuedDishIds,
+    activeStatus,
+    statusText,
+    topErrorText,
+  };
+}
+
+export function KitchenTodayPage({
+  request,
+  isReadOnly,
+}: KitchenTodayPageProps) {
+  const {
+    navigate,
+    checkInTarget,
+    onOpenCheckIn,
+    onCloseCheckIn,
+    checkInNotice,
+    onCompleteCheckIn,
+    greetingRef,
+    checkInApi,
+    today,
+    queuedDishIds,
+    activeStatus,
+    statusText,
+    topErrorText,
+  } = useTodayPageState(request, isReadOnly);
+  return (
+    <div className={styles.page}>
+      <p ref={greetingRef} tabIndex={-1} className={styles.srGreeting}>
+        {getVietnamGreeting()}
+      </p>
+      <TodayNotices
+        statusText={statusText}
+        statusKey={activeStatus?.id ?? checkInNotice?.id ?? "route-notice"}
+        topErrorText={topErrorText}
+      />
+      {today.isReminderLoading ? (
+        <CardListSkeleton count={2} label={LOADING_LABEL} />
+      ) : (
+        <>
+          <TodayErrors today={today} />
+          <TodayBoard
+            today={today}
+            isReadOnly={isReadOnly}
+            queuedDishIds={queuedDishIds}
+            onViewAllPantry={() => void navigate("/pantry")}
+            onOpenCheckIn={onOpenCheckIn}
+          />
+        </>
+      )}
+      <CheckInModal
+        plannedDishId={checkInTarget?.id ?? null}
+        dishName={checkInTarget?.dishName}
+        api={checkInApi}
+        isReadOnly={isReadOnly}
+        fallbackFocusRef={greetingRef}
+        onClose={onCloseCheckIn}
+        onComplete={onCompleteCheckIn}
       />
     </div>
   );

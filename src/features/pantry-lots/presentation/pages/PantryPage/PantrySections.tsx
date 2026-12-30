@@ -94,8 +94,8 @@ function PantryEmptyState({
         </svg>
       </div>
       <p className={`${styles.emptyText} ${styles.mutedText}`}>
-        Tủ bếp chưa ghi lô nào — sau khi đi chợ bấm &apos;Cất tất cả&apos; hoặc
-        cất lẻ đồ khuyến mãi để app nhắc dùng sớm nhé.
+        Tủ bếp chưa ghi nguyên liệu nào — sau khi đi chợ bấm &apos;Cất tất
+        cả&apos; hoặc cất lẻ đồ khuyến mãi để app nhắc dùng sớm nhé.
       </p>
       {!isReadOnly ? (
         <button
@@ -134,7 +134,7 @@ export function AllOpenLotsSection({
 }) {
   const [activeZone, setActiveZone] = useState<ZoneFilter>("ALL");
 
-  if (isLoading) return <CardListSkeleton count={3} label="Đang tải Bếp nhà" />;
+  if (isLoading) return <CardListSkeleton count={3} label="Đang tải Tủ lạnh" />;
   if (error && lots === null) {
     return <InlineErrorAlert error={error} onRetry={onRetry} />;
   }
@@ -148,7 +148,7 @@ export function AllOpenLotsSection({
     <section className={styles.section}>
       <div className={styles.sectionHeaderRow}>
         <h2 ref={headingRef} tabIndex={-1} className={styles.sectionHeading}>
-          Tất cả lô đang mở
+          Tất cả nguyên liệu đang mở
         </h2>
         <ZoneFilterBar
           lots={allLots}

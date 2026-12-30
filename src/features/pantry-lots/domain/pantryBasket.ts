@@ -213,7 +213,7 @@ export function toBatchItems(
       !lotSize
     )
       throw new Error(
-        `Dòng ${line.id} chưa READY, vui lòng chọn đủ món, loại, ngăn và cỡ lô.`,
+        `Dòng ${line.id} chưa READY, vui lòng chọn đủ món, loại, ngăn và lượng nguyên liệu.`,
       );
     return {
       label: line.label,

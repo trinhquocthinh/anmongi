@@ -142,6 +142,7 @@ export function PantryLotCard({
     lot.ingredientId,
     lot.categoryCode,
     lot.label,
+    { spoiled: lot.derivedStatus === "REVIEW" },
   );
   const compact = variant === "compact";
 

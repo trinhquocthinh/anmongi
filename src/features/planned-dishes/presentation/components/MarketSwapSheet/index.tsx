@@ -8,11 +8,10 @@ import { BottomSheet } from "../../../../../shared/components/BottomSheet";
 import { InlineErrorAlert } from "../../../../../shared/components/QueryFeedback";
 import { ALLERGY_DISCLAIMER_TEXT } from "../../../../../shared/constants/allergyDisclaimer";
 import ui from "../../../../../shared/styles/kitchenUi.module.css";
-import { MARKET_GROUP_OPTIONS } from "../../../domain/marketSwapMeta";
-import sharedStyles from "../plannedDishes.module.css";
 import { DislikedToggle } from "../SuggestionDetails";
 import { CandidateListBody } from "./CandidateList";
 import styles from "./MarketSwapSheet.module.css";
+import { InfoIcon, MarketGroupChips, SwapSheetFooter } from "./SwapSheetParts";
 
 export interface MarketSwapSheetProps {
   target: PlannedDishDto | null;
@@ -36,94 +35,28 @@ export interface MarketSwapSheetProps {
   onClose: () => void;
 }
 
-function MarketGroupChips({
-  marketGroup,
-  isSwapping,
-  onSelect,
-}: {
-  marketGroup: MarketIngredientGroup | null;
-  isSwapping: boolean;
-  onSelect: (group: MarketIngredientGroup | null) => void;
-}) {
+function SwapTopNotices() {
   return (
-    <div
-      role="group"
-      aria-label="Lọc nhanh theo nguyên liệu tươi"
-      className={sharedStyles.filterGroup}
-    >
-      {MARKET_GROUP_OPTIONS.map((option) => {
-        const selected = marketGroup === option.value;
-        return (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={selected}
-            aria-disabled={isSwapping}
-            className={`${ui.chip} ${selected ? ui.chipSelected : ""} ${sharedStyles.controlLocked}`}
-            onClick={() => {
-              if (!isSwapping) onSelect(selected ? null : option.value);
-            }}
-          >
-            {option.label}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-function SwapSheetFooter({
-  swapError,
-  canRetrySwap,
-  isSwapping,
-  isConfirmLocked,
-  onRetrySwap,
-  onConfirmSwap,
-}: {
-  swapError: string | null;
-  canRetrySwap: boolean;
-  isSwapping: boolean;
-  isConfirmLocked: boolean;
-  onRetrySwap: () => void;
-  onConfirmSwap: () => void;
-}) {
-  return (
-    <div className={styles.pinnedFooter}>
-      {swapError ? (
-        <div className={`${ui.actionAlert} ${sharedStyles.bannerRow}`}>
-          <p role="alert" className={ui.captionText}>
-            {swapError}
-          </p>
-          {canRetrySwap ? (
-            <button
-              type="button"
-              className={ui.secondaryControl}
-              aria-disabled={isSwapping}
-              onClick={() => {
-                if (!isSwapping) onRetrySwap();
-              }}
-            >
-              Thử lại
-            </button>
-          ) : null}
-        </div>
-      ) : null}
-      <button
-        type="button"
-        className={`${ui.primaryButton} ${styles.fullWidthPrimary}`}
-        aria-disabled={isConfirmLocked}
-        onClick={() => {
-          if (!isConfirmLocked) onConfirmSwap();
-        }}
-      >
-        Đổi sang món này
-      </button>
-    </div>
+    <>
+      <div className={styles.pinnedDisclaimer}>
+        <InfoIcon />
+        <p className={ui.captionText}>{ALLERGY_DISCLAIMER_TEXT}</p>
+      </div>
+      <div className={styles.keepNotice}>
+        <InfoIcon />
+        <p className={ui.captionText}>
+          Đồ bạn đã tick mua cho món cũ vẫn được giữ lại chờ cất tủ
+        </p>
+      </div>
+    </>
   );
 }
 
 function MarketSwapContent(props: MarketSwapSheetProps) {
   const isConfirmLocked = props.selectedDishId === null || props.isSwapping;
+  const selectedDishName =
+    props.items?.find((item) => item.dish.id === props.selectedDishId)?.dish
+      .name ?? null;
   const isEmptyWithHidden =
     props.items !== null &&
     props.items.length === 0 &&
@@ -135,12 +68,7 @@ function MarketSwapContent(props: MarketSwapSheetProps) {
 
   return (
     <div className={styles.container}>
-      <p className={`${ui.captionText} ${styles.pinnedDisclaimer}`}>
-        {ALLERGY_DISCLAIMER_TEXT}
-      </p>
-      <p className={`${ui.captionText} ${styles.keepNotice}`}>
-        Đồ bạn đã tick mua cho món cũ vẫn được giữ lại chờ cất tủ
-      </p>
+      <SwapTopNotices />
       <MarketGroupChips
         marketGroup={props.marketGroup}
         isSwapping={props.isSwapping}
@@ -171,10 +99,12 @@ function MarketSwapContent(props: MarketSwapSheetProps) {
         />
       ) : null}
       <SwapSheetFooter
+        selectedDishName={selectedDishName}
         swapError={props.swapError}
         canRetrySwap={props.canRetrySwap}
         isSwapping={props.isSwapping}
         isConfirmLocked={isConfirmLocked}
+        onClose={props.onClose}
         onRetrySwap={props.onRetrySwap}
         onConfirmSwap={props.onConfirmSwap}
       />
@@ -191,7 +121,10 @@ export function MarketSwapSheet(props: MarketSwapSheetProps) {
     <BottomSheet
       open={props.target !== null}
       title={title}
+      headerBadge="≤ 15 giây"
       preventClose={props.isSwapping}
+      desktopVariant="modal"
+      modalWidth="md"
       fallbackFocusRef={props.fallbackFocusRef}
       onClose={props.onClose}
     >

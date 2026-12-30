@@ -3,7 +3,7 @@ import * as c from "@trinhquocthinh/contracts";
 import { makeSuggestion } from "../e2e/apiBaseFixtures";
 import { makeSuggestions } from "../e2e/apiFixtures";
 import { findPlanned } from "./queue";
-import { dishList, type MockState } from "./state";
+import { dishList, openLots, type MockState } from "./state";
 
 const marketIngredients: Record<string, string[]> = {
   FISH: ["ing_fish"],
@@ -13,6 +13,77 @@ const marketIngredients: Record<string, string[]> = {
   EGG_TOFU: ["ing_tofu", "ing_tomato"],
   VEG: ["ing_greens", "ing_tomato"],
 };
+
+function suggestionDetails(state: MockState, dish: c.DishDto) {
+  const lots = openLots(state);
+  const available = new Set(lots.map((lot) => lot.ingredientId));
+  const useSoon = new Set(
+    lots
+      .filter((lot) => ["USE_SOON", "REVIEW"].includes(lot.derivedStatus))
+      .map((lot) => lot.ingredientId),
+  );
+  const ready = new Set(
+    lots
+      .filter((lot) => ["STORED", "USE_SOON"].includes(lot.derivedStatus))
+      .map((lot) => lot.ingredientId),
+  );
+  const labels = new Map(
+    state.catalog.ingredients.map(({ id, name }) => [id, name]),
+  );
+  const label = (id: string) => labels.get(id) ?? id;
+  const reasons = pantryReasons(dish, available, useSoon, label);
+  if (state.cookedDates[dish.id]) {
+    reasons.push({ code: "COOKED_RECENTLY", text: "0 ngày trước vừa nấu" });
+  } else if (dish.isFavorite) {
+    reasons.push({ code: "NOT_COOKED_RECENTLY", text: "Món ruột của nhà" });
+  }
+  if (!reasons.length) {
+    reasons.push({
+      code: "REGIONAL_DEFAULT",
+      text: "Món cơm nhà hợp khẩu vị vùng miền",
+    });
+  }
+  const ingredientIds = new Set([
+    ...dish.mainIngredientIds,
+    ...dish.subIngredientIds,
+  ]);
+  return {
+    reasons,
+    missingIngredientsToBuy: [...ingredientIds]
+      .filter((id) => !ready.has(id))
+      .map((ingredientId) => ({ ingredientId, label: label(ingredientId) })),
+  };
+}
+
+function pantryReasons(
+  dish: c.DishDto,
+  available: ReadonlySet<string | null>,
+  useSoon: ReadonlySet<string | null>,
+  label: (id: string) => string,
+): c.SuggestionItemDto["reasons"] {
+  const name = (id: string) => {
+    const value = label(id);
+    return value.charAt(0).toLowerCase() + value.slice(1);
+  };
+  const soonReason = (id: string) => ({
+    code: "PANTRY_USE_SOON",
+    text: `Tủ còn ${name(id)} sắp cần dùng`,
+  });
+  return [
+    ...dish.mainIngredientIds
+      .filter((id) => useSoon.has(id))
+      .slice(0, 2)
+      .map(soonReason),
+    ...dish.subIngredientIds
+      .filter((id) => useSoon.has(id))
+      .slice(0, 1)
+      .map(soonReason),
+    ...dish.mainIngredientIds
+      .filter((id) => available.has(id) && !useSoon.has(id))
+      .slice(0, 2)
+      .map((id) => ({ code: "PANTRY_STORED", text: `Tủ đang có ${name(id)}` })),
+  ];
+}
 
 function items(state: MockState, includeDisliked: boolean) {
   const all = dishList(state).dishes.map((dish) => {
@@ -25,6 +96,7 @@ function items(state: MockState, includeDisliked: boolean) {
       .map(({ memberId, displayName }) => ({ memberId, displayName }));
     return makeSuggestion({
       dish,
+      ...suggestionDetails(state, dish),
       hasDislikedMember: dislikedByMembers.length > 0,
       dislikedByMembers,
       lastCookedDateHcm: state.cookedDates[dish.id] ?? null,

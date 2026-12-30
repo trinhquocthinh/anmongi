@@ -33,7 +33,9 @@ describe("UseSoonStrip (Cần dùng sớm)", () => {
     expect(renderedTitles[4]).toContain("Món số 5");
     expect(screen.queryByText("Món số 6")).not.toBeInTheDocument();
 
-    const overflowBtn = screen.getByRole("button", { name: "+3 lô khác" });
+    const overflowBtn = screen.getByRole("button", {
+      name: "+3 nguyên liệu khác",
+    });
     const user = userEvent.setup();
     await user.click(overflowBtn);
     expect(onViewAll).toHaveBeenCalledTimes(1);

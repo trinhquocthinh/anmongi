@@ -1,4 +1,5 @@
 import type { ShelfLifeCategoryCode } from "@trinhquocthinh/contracts";
+import { LABEL_TO_ICON_ID } from "./ingredientIconLabels";
 
 const KNOWN_INGREDIENT_IDS: ReadonlySet<string> = new Set([
   "ing_fish",
@@ -74,45 +75,72 @@ const KNOWN_INGREDIENT_IDS: ReadonlySet<string> = new Set([
   "ing_cucumber",
   "ing_mint_leaf",
   "ing_cilantro",
+  "prd_pork_shoulder",
+  "prd_pork_loin",
+  "prd_pork_leg",
+  "prd_pork_hock",
+  "prd_beef_loin",
+  "prd_beef_shank",
+  "prd_beef_brisket",
+  "prd_beef_minced",
+  "prd_chicken_thigh",
+  "prd_chicken_wing",
+  "prd_chicken_breast",
+  "prd_chicken_feet",
+  "prd_liver",
+  "prd_heart",
+  "prd_offal",
+  "prd_clam",
+  "prd_crab",
+  "prd_frozen_shrimp",
+  "prd_basa",
+  "prd_red_tilapia",
+  "prd_tilapia",
+  "prd_mackerel",
+  "prd_salmon",
+  "prd_duck_egg",
+  "prd_quail_egg",
+  "prd_fish_cake",
+  "prd_fish_ball",
+  "prd_frozen_dumpling",
+  "prd_frozen_spring_roll",
+  "prd_frozen_fries",
+  "prd_milk",
+  "prd_yogurt",
+  "prd_cheese",
+  "prd_pork_roll",
+  "prd_sausage",
+  "prd_perilla",
+  "prd_enoki",
+  "prd_king_oyster",
+  "prd_straw_mushroom",
+  "prd_oyster_mushroom",
+  "prd_choy_sum",
+  "prd_lettuce",
+  "prd_bean_sprout",
+  "prd_green_bean",
+  "prd_napa",
+  "prd_eggplant",
+  "prd_broccoli",
+  "prd_corn",
+  "prd_radish",
+  "prd_potato",
+  "prd_sweet_potato",
+  "prd_pumpkin",
+  "prd_banana",
+  "prd_mango",
+  "prd_avocado",
+  "prd_papaya",
+  "prd_orange",
+  "prd_apple",
+  "prd_grape",
+  "prd_dragon_fruit",
+  "prd_watermelon",
 ]);
 
 const INGREDIENT_ICON_ALIASES: Readonly<Record<string, string>> = {
   ing_greens: "ing_bok_choy",
 };
-
-const LABEL_TO_ICON_ID: ReadonlyArray<readonly [string, string]> = [
-  ["ba chỉ", "ing_pork_belly"],
-  ["ba rọi", "ing_pork_belly"],
-  ["sườn", "ing_pork_ribs"],
-  ["heo băm", "ing_pork_minced"],
-  ["thịt băm", "ing_pork_minced"],
-  ["cá lóc", "ing_snakehead"],
-  ["cá nục", "ing_scad"],
-  ["cá hú", "ing_pangasius"],
-  ["cá rô", "ing_perch"],
-  ["cá cơm", "ing_anchovy"],
-  ["cá bống", "ing_goby"],
-  ["đậu hũ", "ing_tofu"],
-  ["đậu phụ", "ing_tofu"],
-  ["cà chua", "ing_tomato"],
-  ["cà rốt", "ing_carrot"],
-  ["hành lá", "ing_scallion"],
-  ["hành tím", "ing_shallot"],
-  ["hành tây", "ing_onion"],
-  ["trứng", "ing_egg"],
-  ["thịt bò", "ing_beef"],
-  ["thịt gà", "ing_chicken"],
-  ["ức gà", "ing_chicken"],
-  ["thịt vịt", "ing_duck"],
-  ["tôm", "ing_shrimp"],
-  ["mực", "ing_squid"],
-  ["nấm", "ing_mushroom"],
-  ["cải thìa", "ing_bok_choy"],
-  ["bắp cải", "ing_cabbage"],
-  ["rau muống", "ing_water_spinach"],
-  ["dưa leo", "ing_cucumber"],
-  ["khổ qua", "ing_bitter_melon"],
-];
 
 const CATEGORY_FALLBACK_ICONS: Readonly<Record<ShelfLifeCategoryCode, string>> =
   {
@@ -124,6 +152,11 @@ const CATEGORY_FALLBACK_ICONS: Readonly<Record<ShelfLifeCategoryCode, string>> =
     FRESH_HERB_CONDIMENT: "cat_fresh_herb_condiment",
   };
 
+export interface IngredientIconOptions {
+  productCode?: string | null | undefined;
+  spoiled?: boolean | undefined;
+}
+
 function matchLabelIcon(label: string | null | undefined): string | null {
   if (!label) return null;
   const lower = label.trim().toLowerCase();
@@ -133,31 +166,39 @@ function matchLabelIcon(label: string | null | undefined): string | null {
   return null;
 }
 
+function resolveIconId(
+  ingredientId: string | null | undefined,
+  categoryCode?: ShelfLifeCategoryCode | null,
+  label?: string | null,
+  productCode?: string | null,
+): string {
+  if (productCode && KNOWN_INGREDIENT_IDS.has(productCode)) {
+    return productCode;
+  }
+  const specificByLabel = matchLabelIcon(label);
+  if (specificByLabel) return specificByLabel;
+  if (ingredientId) {
+    const resolved = INGREDIENT_ICON_ALIASES[ingredientId] ?? ingredientId;
+    if (KNOWN_INGREDIENT_IDS.has(resolved)) return resolved;
+  }
+  if (categoryCode) return CATEGORY_FALLBACK_ICONS[categoryCode];
+  return "cat_pantry_default";
+}
+
 export function getIngredientIconSrc(
   ingredientId: string | null | undefined,
   categoryCode?: ShelfLifeCategoryCode | null,
   label?: string | null,
+  options?: IngredientIconOptions,
 ): string {
-  const specificByLabel = matchLabelIcon(label);
-  if (
-    specificByLabel &&
-    (!ingredientId ||
-      ingredientId === "ing_pork" ||
-      ingredientId === "ing_fish")
-  ) {
-    return `/ingredient-icons/${specificByLabel}.webp`;
+  const iconId = resolveIconId(
+    ingredientId,
+    categoryCode,
+    label,
+    options?.productCode,
+  );
+  if (options?.spoiled) {
+    return `/ingredient-icons/spoiled/${iconId}.webp`;
   }
-  if (ingredientId) {
-    const resolved = INGREDIENT_ICON_ALIASES[ingredientId] ?? ingredientId;
-    if (KNOWN_INGREDIENT_IDS.has(resolved)) {
-      return `/ingredient-icons/${resolved}.webp`;
-    }
-  }
-  if (specificByLabel) {
-    return `/ingredient-icons/${specificByLabel}.webp`;
-  }
-  if (categoryCode) {
-    return `/ingredient-icons/${CATEGORY_FALLBACK_ICONS[categoryCode]}.webp`;
-  }
-  return "/ingredient-icons/cat_pantry_default.webp";
+  return `/ingredient-icons/${iconId}.webp`;
 }

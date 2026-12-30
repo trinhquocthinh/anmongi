@@ -42,15 +42,29 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 var(--kitchen-space-16);
-  border-radius: var(--kitchen-radius-8);
-  border: var(--kitchen-border-1) solid var(--kitchen-color-border-control);
-  background: var(--kitchen-color-surface);
+  gap: 8px;
+  padding: 0 var(--kitchen-space-20);
+  border-radius: var(--kitchen-radius-pill);
+  border: 0;
+  background: #faf3e8;
   color: var(--kitchen-color-text-primary);
   text-decoration: none;
   font: var(--kitchen-font-label-weight) var(--kitchen-font-label-size) /
     var(--kitchen-font-label-line) var(--kitchen-font-family);
   cursor: pointer;
+  box-shadow: var(--kitchen-shadow-clay-pill);
+  transition:
+    transform var(--kitchen-motion-fast),
+    background-color var(--kitchen-motion-fast),
+    box-shadow var(--kitchen-motion-fast);
+}
+
+.secondaryControl:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: #f4ead9;
+}
+
+.secondaryControl:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.97);
 }
 
 .primaryButton {
@@ -58,14 +72,31 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: var(--kitchen-space-12) var(--kitchen-space-20);
+  gap: 8px;
+  padding: var(--kitchen-space-12) var(--kitchen-space-24);
   border: 0;
   border-radius: var(--kitchen-radius-pill);
   background: var(--kitchen-color-brand);
   color: var(--kitchen-color-surface);
-  font: var(--kitchen-font-label-weight) var(--kitchen-font-label-size) /
-    var(--kitchen-font-label-line) var(--kitchen-font-family);
+  text-decoration: none;
+  font: 700 var(--kitchen-font-label-size) / var(--kitchen-font-label-line)
+    var(--kitchen-font-family);
   cursor: pointer;
+  box-shadow: var(--kitchen-shadow-clay-primary);
+  transition:
+    transform var(--kitchen-motion-fast),
+    background-color var(--kitchen-motion-fast),
+    box-shadow var(--kitchen-motion-fast);
+}
+
+.primaryButton:hover:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(-1px);
+  background: #a33d1d;
+  box-shadow: var(--kitchen-shadow-clay-primary-hover);
+}
+
+.primaryButton:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.98);
 }
 
 .primaryButton:disabled,
@@ -81,20 +112,35 @@
   align-items: center;
   justify-content: center;
   gap: var(--kitchen-space-8);
-  padding: var(--kitchen-space-8) var(--kitchen-space-12);
+  padding: var(--kitchen-space-8) var(--kitchen-space-16);
   border-radius: var(--kitchen-radius-pill);
-  border: var(--kitchen-border-1) solid var(--kitchen-color-border-control);
+  border: 0;
   background: var(--kitchen-color-surface);
-  color: var(--kitchen-color-text-primary);
+  color: var(--kitchen-color-text-secondary);
   font: var(--kitchen-font-label-weight) var(--kitchen-font-label-size) /
     var(--kitchen-font-label-line) var(--kitchen-font-family);
   cursor: pointer;
+  box-shadow: var(--kitchen-shadow-clay-pill);
+  transition:
+    transform var(--kitchen-motion-fast),
+    background-color var(--kitchen-motion-fast),
+    color var(--kitchen-motion-fast),
+    box-shadow var(--kitchen-motion-fast);
+}
+
+.chip:hover {
+  color: var(--kitchen-color-text-primary);
 }
 
 .chipSelected {
-  background: var(--kitchen-color-brand-soft);
-  color: var(--kitchen-color-review-text);
-  border: var(--kitchen-border-2) solid var(--kitchen-color-brand);
+  background: var(--kitchen-color-brand);
+  color: var(--kitchen-color-surface);
+  font-weight: 700;
+  box-shadow: var(--kitchen-shadow-clay-primary);
+}
+
+.chipSelected:hover {
+  color: var(--kitchen-color-surface);
 }
 
 .srOnlyRadio {

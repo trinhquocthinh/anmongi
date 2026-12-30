@@ -64,6 +64,13 @@ export function todayEmptyResponse(url: string): Response | null {
   if (url === "/api/v1/kitchen/use-soon") {
     return jsonResponse(200, { items: [], overflowCount: 0 });
   }
+  if (url.startsWith("/api/v1/kitchen/suggestions")) {
+    return jsonResponse(200, {
+      items: [],
+      hiddenDislikedCount: 0,
+      disclaimerText: "",
+    });
+  }
   return null;
 }
 
@@ -85,6 +92,7 @@ export interface TodayFetchHandlers {
   ) => Promise<Response> | Response;
   onQueue?: () => Promise<Response> | Response;
   onUseSoon?: () => Promise<Response> | Response;
+  onSuggestions?: () => Promise<Response> | Response;
   onUnexpected?: (url: string) => Response;
 }
 
@@ -120,6 +128,15 @@ export function createTodayFetchMock(
       return handlers.onUseSoon
         ? handlers.onUseSoon()
         : jsonResponse(200, defaultUseSoon);
+    }
+    if (url.startsWith("/api/v1/kitchen/suggestions")) {
+      return handlers.onSuggestions
+        ? handlers.onSuggestions()
+        : jsonResponse(200, {
+            items: [],
+            hiddenDislikedCount: 0,
+            disclaimerText: "",
+          });
     }
     if (handlers.onUnexpected) {
       return handlers.onUnexpected(url);

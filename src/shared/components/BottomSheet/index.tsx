@@ -14,7 +14,7 @@ export interface BottomSheetProps {
   headerBadge?: string;
   preventClose?: boolean;
   desktopVariant?: "drawer" | "modal";
-  modalWidth?: "sm" | "md";
+  modalWidth?: "sm" | "md" | "lg";
   fallbackFocusRef?: RefObject<HTMLElement | null> | undefined;
   onClose: () => void;
   children: ReactNode;
@@ -150,9 +150,15 @@ export function BottomSheet({
     if (event.target === dialogRef.current) tryClose();
   };
 
+  const widthClass =
+    modalWidth === "lg"
+      ? styles.dialogModalLg
+      : modalWidth === "md"
+        ? styles.dialogModalMd
+        : "";
   const dialogClass =
     desktopVariant === "modal"
-      ? `${styles.dialog} ${styles.dialogModal} ${modalWidth === "md" ? styles.dialogModalMd : ""}`
+      ? `${styles.dialog} ${styles.dialogModal} ${widthClass}`
       : styles.dialog;
 
   return (

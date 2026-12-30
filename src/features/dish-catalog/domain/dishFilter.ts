@@ -1,4 +1,10 @@
 import type { DishDto } from "@trinhquocthinh/contracts";
+import {
+  matchesMarketGroup,
+  normalizeVietnameseText,
+  resolveIngredientNames,
+  type DishMarketGroup,
+} from "./dishMarketGroup";
 
 export type DishCatalogFilter = "ALL" | "MAIN" | "SIDE_SOUP_VEG" | "FAVORITE";
 
@@ -12,15 +18,7 @@ export const DISH_FILTER_OPTIONS: ReadonlyArray<{
   { value: "FAVORITE", label: "Món ruột" },
 ];
 
-function normalizeDishSearch(text: string): string {
-  return text
-    .normalize("NFC")
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d");
-}
+const EMPTY_INGREDIENTS: ReadonlyMap<string, string> = new Map();
 
 function matchesFilter(dish: DishDto, filter: DishCatalogFilter): boolean {
   if (filter === "MAIN") return dish.role === "MAIN";
@@ -33,12 +31,25 @@ export function filterDishes(
   dishes: readonly DishDto[],
   query: string,
   filter: DishCatalogFilter,
+  marketGroup: DishMarketGroup | null = null,
+  ingredientNames: ReadonlyMap<string, string> = EMPTY_INGREDIENTS,
 ): DishDto[] {
-  const normalizedQuery = normalizeDishSearch(query);
+  const normalizedQuery = normalizeVietnameseText(query);
   return dishes.filter((dish) => {
     if (!matchesFilter(dish, filter)) return false;
+    if (
+      marketGroup !== null &&
+      !matchesMarketGroup(dish, marketGroup, ingredientNames)
+    ) {
+      return false;
+    }
     if (normalizedQuery.length === 0) return true;
-    return normalizeDishSearch(dish.name).includes(normalizedQuery);
+    const names = resolveIngredientNames(
+      dish.mainIngredientIds,
+      ingredientNames,
+    );
+    const searchable = normalizeVietnameseText([dish.name, ...names].join(" "));
+    return searchable.includes(normalizedQuery);
   });
 }
 

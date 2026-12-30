@@ -41,6 +41,15 @@ export default defineConfig({
   },
   build: {
     outDir: "dist",
+    manifest: true,
+    rolldownOptions: {
+      treeshake: {
+        // Contracts chỉ khai báo schema/hằng số; package.json thiếu "sideEffects" nên vẫn gói phần không dùng.
+        moduleSideEffects: [
+          { test: /@trinhquocthinh\/contracts\/dist\//, sideEffects: false },
+        ],
+      },
+    },
   },
   test: {
     environment: "jsdom",

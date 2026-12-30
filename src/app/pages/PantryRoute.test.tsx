@@ -50,12 +50,12 @@ describe("PantryRoute qua appRoutes", () => {
     vi.restoreAllMocks();
   });
 
-  it("dựng màn K06 Bếp nhà với đúng một h1 và hiện nút Cất đồ ở trạng thái ACTIVE", async () => {
+  it("dựng màn K06 Tủ lạnh với đúng một h1 và hiện nút Cất đồ ở trạng thái ACTIVE", async () => {
     renderPantryRoute("ACTIVE");
     expect(await screen.findByText("Thịt ba chỉ")).toBeInTheDocument();
     const h1s = screen.getAllByRole("heading", { level: 1 });
     expect(h1s).toHaveLength(1);
-    expect(h1s[0]).toHaveTextContent("Bếp nhà");
+    expect(h1s[0]).toHaveTextContent("Tủ lạnh");
     expect(
       screen.getByRole("button", { name: "+ Cất đồ vào tủ" }),
     ).toBeInTheDocument();

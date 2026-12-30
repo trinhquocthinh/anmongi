@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import ui from "../../../../../shared/styles/kitchenUi.module.css";
 import type { useMarketSwap } from "../../../application/useMarketSwap";
 import type { usePlannedDishes } from "../../../application/usePlannedDishes";
@@ -14,6 +14,23 @@ export function PageIntroBar() {
         giây
       </p>
     </div>
+  );
+}
+
+function StatusToast({ text }: { text: string }) {
+  const [isVisible, setIsVisible] = useState(true);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIsVisible(false), 6000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  if (!isVisible) return null;
+
+  return (
+    <p role="status" className={`${ui.statusToast} ${styles.statusToast}`}>
+      {text}
+    </p>
   );
 }
 
@@ -39,11 +56,7 @@ export function PageTopNotices({
           Đã đủ 7 món. Check-in hoặc gỡ bớt 1 món để thêm món mới.
         </p>
       ) : null}
-      {status ? (
-        <p key={status.id} role="status" className={ui.statusToast}>
-          {status.text}
-        </p>
-      ) : null}
+      {status ? <StatusToast key={status.id} text={status.text} /> : null}
       {bannerError ? (
         <div className={`${ui.actionAlert} ${styles.bannerRow}`}>
           <p role="alert" className={ui.captionText}>
@@ -153,7 +166,7 @@ export function QueueHeader({
               aria-label="Đóng hàng đợi Món sắp nấu"
               onClick={onCloseMobile}
             >
-              Đóng ✕
+              <span aria-hidden="true">✕</span>
             </button>
           ) : null}
         </div>

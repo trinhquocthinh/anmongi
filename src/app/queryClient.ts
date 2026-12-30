@@ -1,4 +1,9 @@
-import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
+import {
+  MutationCache,
+  onlineManager,
+  QueryCache,
+  QueryClient,
+} from "@tanstack/react-query";
 import { ApiError } from "../shared/api/ApiError";
 import { NetworkError } from "../shared/api/NetworkError";
 import { KITCHEN_STATUS_QUERY_KEY } from "../shared/constants/kitchenStatusQueryKey";
@@ -36,6 +41,8 @@ function isKitchenStatusKey(queryKey: readonly unknown[]): boolean {
 }
 
 export function createQueryClient(): QueryClient {
+  if (typeof navigator !== "undefined")
+    onlineManager.setOnline(navigator.onLine);
   let refreshingNotMember = false;
 
   const client: QueryClient = new QueryClient({
@@ -63,6 +70,8 @@ export function createQueryClient(): QueryClient {
         staleTime: STALE_TIME_MS,
       },
       mutations: {
+        // Mất mạng thì báo lỗi ngay, không treo rồi tự gửi khi có mạng lại.
+        networkMode: "always",
         retry: false,
       },
     },

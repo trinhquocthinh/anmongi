@@ -33,16 +33,20 @@ function renderRow(
 }
 
 describe("PlannedDishRow", () => {
-  it("không hiện nút Đổi món khi chưa truyền onSwap và hiện link Check-in đúng đường dẫn", () => {
+  it("không hiện nút Đổi món khi chưa truyền onSwap và gọi onCheckIn khi bấm nút Check-in", async () => {
+    const user = userEvent.setup();
+    const onCheckIn = vi.fn();
     const item = makePlannedDish();
-    renderRow({ item });
+    renderRow({ item, onCheckIn });
     expect(
       screen.queryByRole("button", { name: /Đổi món/i }),
     ).not.toBeInTheDocument();
-    const checkInLink = screen.getByRole("link", {
-      name: `Check-in ${item.dishSnapshot.name}`,
-    });
-    expect(checkInLink).toHaveAttribute("href", `/check-in/${item.id}`);
+    await user.click(
+      screen.getByRole("button", {
+        name: `Check-in ${item.dishSnapshot.name}`,
+      }),
+    );
+    expect(onCheckIn).toHaveBeenCalledWith(item);
   });
 
   it("hiện nút Đổi món và gọi onSwap khi được truyền prop", async () => {

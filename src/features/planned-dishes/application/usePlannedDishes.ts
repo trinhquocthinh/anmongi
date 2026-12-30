@@ -1,3 +1,4 @@
+import { useReconnectErrorState } from "../../../shared/hooks/useOnReconnect";
 import type {
   PlannedDishDto,
   PlannedDishQueueDto,
@@ -53,7 +54,8 @@ function useCommandRunner(api: PlannedDishesApi) {
   const isSavingRef = useRef(false);
   const retryCommandRef = useRef<PlannedDishCommand | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const [feedback, setFeedback] = useState<FeedbackState>(INITIAL_FEEDBACK);
+  const [feedback, setFeedback] =
+    useReconnectErrorState<FeedbackState>(INITIAL_FEEDBACK);
 
   const execute = async (cmd: PlannedDishCommand): Promise<boolean> => {
     if (isSavingRef.current) return false;
@@ -71,7 +73,7 @@ function useCommandRunner(api: PlannedDishesApi) {
     } catch (error) {
       const fx = await handlePlannedDishError(error, cmd, queryClient);
       retryCommandRef.current = fx.retryable ? cmd : null;
-      setFeedback(applyErrorEffects(fx));
+      setFeedback(applyErrorEffects(fx), error);
       return false;
     } finally {
       isSavingRef.current = false;

@@ -2,7 +2,10 @@ import { useRef, useState } from "react";
 import type { CreatePantryLotBatchResponse } from "@trinhquocthinh/contracts";
 import type { PantryLotsApi } from "../../../application/pantryLotsPort";
 import { useStorePantryBasket } from "../../../application/useStorePantryBasket";
-import { parsePantryText } from "../../../domain/parsePantryText";
+import {
+  parsePantryText,
+  type ParsedPantryItem,
+} from "../../../domain/parsePantryText";
 import {
   addParsedItems,
   chooseCategory,
@@ -15,13 +18,13 @@ import {
 
 function addNotice(result: AddResult) {
   return [
-    ...result.duplicateLabels.map((label) => `${label} đã có trong giỏ`),
+    ...result.duplicateLabels.map((label) => `${label} đã có trong tủ lạnh`),
     ...result.dryGoodsLabels.map(
       (label) =>
         `${label.charAt(0).toLocaleUpperCase("vi")}${label.slice(1)} là đồ khô nên không cần theo dõi trong tủ.`,
     ),
     ...(result.notAddedCount
-      ? [`Giỏ đã đầy, còn ${result.notAddedCount} món chưa thêm`]
+      ? [`Tủ lạnh đã đầy, còn ${result.notAddedCount} món chưa thêm`]
       : []),
   ].join(" ");
 }
@@ -71,11 +74,13 @@ function useBasketDraft(resetError: () => void) {
     resetError();
     setNotice((prev) => ({ id: prev.id + 1, text: addNotice(result) }));
   };
+  const addParsed = (items: readonly ParsedPantryItem[]) => {
+    if (items.length === 0) return;
+    accept(addParsedItems(basket, [...items], () => crypto.randomUUID()));
+  };
   const addText = () => {
     if (!text.trim()) return;
-    accept(
-      addParsedItems(basket, parsePantryText(text), () => crypto.randomUUID()),
-    );
+    addParsed(parsePantryText(text));
     setText("");
     inputRef.current?.focus();
   };
@@ -93,6 +98,7 @@ function useBasketDraft(resetError: () => void) {
     confirmClose,
     setConfirmClose,
     accept,
+    addParsed,
     addText,
     actions,
     changeBasket,
@@ -122,7 +128,7 @@ function lineActions(
       return result.error === "EMPTY"
         ? "Tên món không được để trống"
         : result.error === "DUPLICATE"
-          ? "Tên món đã có trong giỏ"
+          ? "Tên món đã có trong tủ lạnh"
           : null;
     },
     category: (code: Parameters<typeof chooseCategory>[2]) =>

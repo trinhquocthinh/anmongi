@@ -249,7 +249,7 @@ describe("AppShell: K01, S53, S91/S92 và title", () => {
     const cases: Array<[string, string]> = [
       ["/today", "Hôm nay · anmongi"],
       ["/planned-dishes", "Món sắp nấu · anmongi"],
-      ["/pantry", "Bếp nhà · anmongi"],
+      ["/pantry", "Tủ lạnh · anmongi"],
       ["/shopping-list?prefillText=trung+ga+bi+mat", "Đi chợ · anmongi"],
       ["/settings", "Cài đặt · anmongi"],
       ["/settings/kitchen-profile", "Hồ sơ bếp · anmongi"],

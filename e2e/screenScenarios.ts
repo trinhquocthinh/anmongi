@@ -1,5 +1,4 @@
 import { expect, type Page } from "@playwright/test";
-import { PLANNED_ID_1 } from "./apiFixtures";
 
 export interface ScreenScenario {
   name: string;
@@ -36,8 +35,18 @@ async function openPlannedDishes(page: Page) {
 
 async function openPantry(page: Page) {
   await page.goto("/pantry");
-  await expect(page.getByText("Thịt ba chỉ").first()).toBeVisible();
-  await expect(page.getByText("Cá lóc").first()).toBeVisible();
+  if (!isDesktop(page)) {
+    const trayToggle = page.getByRole("button", {
+      name: /Cần dùng sớm/,
+      expanded: false,
+    });
+    await trayToggle.click();
+    await expect(
+      page.getByRole("button", { name: /Cần dùng sớm/, expanded: true }),
+    ).toHaveAttribute("aria-expanded", "true");
+  }
+  await expect(visibleText(page, "Thịt ba chỉ")).toBeVisible();
+  await expect(visibleText(page, "Cá lóc")).toBeVisible();
 }
 
 async function openQueue(page: Page) {
@@ -120,8 +129,16 @@ export const SCREEN_SCENARIOS: readonly ScreenScenario[] = [
     requireAllergyDisclaimer: false,
     open: async (page) => {
       await openPantry(page);
-      await page.getByRole("button", { name: "+ Cất đồ vào tủ" }).click();
-      const dialog = page.getByRole("dialog");
+      if (isDesktop(page)) {
+        await page.getByRole("button", { name: "+ Cất đồ vào tủ" }).click();
+      } else {
+        // Màn nhỏ: nút + ở thanh đáy mở phần giọng nói, "Gõ tay" mới ra form.
+        await page
+          .getByRole("button", { name: "Cất đồ vào tủ bằng giọng nói" })
+          .click();
+        await page.getByRole("button", { name: "Gõ tay" }).click();
+      }
+      const dialog = page.getByRole("dialog", { name: "Cất đồ vào tủ" });
       await expect(dialog).toBeVisible();
       await expect(
         dialog.getByRole("textbox", { name: "Tên món cần cất" }),
@@ -132,14 +149,17 @@ export const SCREEN_SCENARIOS: readonly ScreenScenario[] = [
     },
   },
   {
-    name: "/check-in/:id",
+    name: "/today (Check-in)",
     hasKitchenProfile: true,
     requireAllergyDisclaimer: false,
     open: async (page) => {
-      await page.goto(`/check-in/${PLANNED_ID_1}`);
-      await expect(page.getByText("Đã nấu xong Cá kho tộ?")).toBeVisible();
-      await expect(page.getByText("Cá lóc").first()).toBeVisible();
-      await expect(page.getByRole("button", { name: "Xong" })).toBeVisible();
+      await page.goto("/today");
+      await page.getByRole("button", { name: "Check-in đã nấu" }).click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByText("Đã nấu xong Cá kho tộ?")).toBeVisible();
+      await expect(dialog.getByText("Cá lóc").first()).toBeVisible();
+      await expect(dialog.getByRole("button", { name: "Xong" })).toBeVisible();
     },
   },
   {

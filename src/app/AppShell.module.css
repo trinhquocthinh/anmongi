@@ -258,7 +258,7 @@
   flex-shrink: 0;
   white-space: nowrap;
   padding: 6px 14px 6px 10px;
-  border: var(--kitchen-border-1) solid #eae3da;
+  border: 0;
   border-radius: var(--kitchen-radius-pill);
   background-color: var(--kitchen-color-surface);
   color: var(--kitchen-color-text-primary);
@@ -267,15 +267,14 @@
   line-height: 1.429;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(31, 42, 42, 0.03);
+  box-shadow: var(--kitchen-shadow-clay-pill);
   transition:
     background-color var(--kitchen-motion-fast),
-    border-color var(--kitchen-motion-fast);
+    transform var(--kitchen-motion-fast);
 }
 
 .backButton:hover {
-  background-color: var(--kitchen-color-surface-warm);
-  border-color: #dcd3c7;
+  background-color: #faf3e8;
 }
 
 .headerBadge {
@@ -299,21 +298,20 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: var(--kitchen-border-1) solid #eae3da;
+  border: 0;
   border-radius: var(--kitchen-radius-pill);
   background-color: var(--kitchen-color-surface);
   color: var(--kitchen-color-text-primary);
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(31, 42, 42, 0.05);
+  box-shadow: var(--kitchen-shadow-clay-pill);
   transition:
     background-color var(--kitchen-motion-fast),
-    border-color var(--kitchen-motion-fast),
-    color var(--kitchen-motion-fast);
+    color var(--kitchen-motion-fast),
+    transform var(--kitchen-motion-fast);
 }
 
 .notificationButton:hover {
-  background-color: var(--kitchen-color-surface-warm);
-  border-color: #dcd3c7;
+  background-color: #faf3e8;
   color: var(--kitchen-color-brand);
 }
 
@@ -488,22 +486,96 @@
   border-color: rgba(184, 74, 39, 0.34);
 }
 
+/* Mobile Center Floating Terracotta Plus Button (Kiểu A) */
+.tabPlusSlot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  margin-top: -22px;
+  gap: 2px;
+}
+
+.tabPlusButton {
+  width: 54px;
+  height: 54px;
+  border-radius: var(--kitchen-radius-pill);
+  border: 4px solid var(--kitchen-color-surface);
+  background-color: var(--kitchen-color-brand);
+  color: var(--kitchen-color-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(184, 74, 39, 0.34);
+  transition:
+    background-color var(--kitchen-motion-fast),
+    transform var(--kitchen-motion-fast);
+}
+
+.tabPlusButton:hover:not(:disabled) {
+  background-color: var(--kitchen-color-brand-hover);
+}
+
+.tabPlusButton:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.tabPlusButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tabPlusLabel {
+  font-size: var(--kitchen-font-min-size);
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--kitchen-color-brand);
+  white-space: nowrap;
+}
+
+.quickToast {
+  position: fixed;
+  left: var(--kitchen-space-16);
+  right: var(--kitchen-space-16);
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--kitchen-radius-12);
+  background: var(--kitchen-color-text-primary);
+  color: var(--kitchen-color-surface);
+  font: 600 var(--kitchen-font-caption-size) / var(--kitchen-font-caption-line)
+    var(--kitchen-font-family);
+  box-shadow: var(--kitchen-shadow-overlay);
+  z-index: 30;
+}
+
 .actionLink,
 .actionButton {
   min-height: var(--kitchen-touch-min);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 var(--kitchen-space-16);
-  border-radius: var(--kitchen-radius-8);
-  border: var(--kitchen-border-1) solid var(--kitchen-color-border-control);
-  background-color: var(--kitchen-color-surface);
+  padding: 0 var(--kitchen-space-20);
+  border-radius: var(--kitchen-radius-pill);
+  border: 0;
+  background-color: #faf3e8;
   color: var(--kitchen-color-text-primary);
   text-decoration: none;
   font-size: var(--kitchen-font-label-size);
   line-height: var(--kitchen-font-label-line);
   font-weight: var(--kitchen-font-label-weight);
   cursor: pointer;
+  box-shadow: var(--kitchen-shadow-clay-pill);
+  transition:
+    background-color var(--kitchen-motion-fast),
+    transform var(--kitchen-motion-fast);
+}
+
+.actionLink:hover,
+.actionButton:hover {
+  background-color: #f4ead9;
 }
 
 .stateBox,
@@ -722,7 +794,7 @@
     padding: 6px 12px;
     border-radius: 14px;
     background-color: var(--kitchen-color-source-kitchen-soft);
-    font-size: var(--kitchen-font-caption-size);
+    font-size: var(--kitchen-font-min-size);
     font-weight: 600;
     color: var(--kitchen-color-review-text);
   }
@@ -830,4 +902,212 @@
   :global([data-text-size="large"]) .main:not(.mainNoTabBar) {
     padding-bottom: calc(134px + env(safe-area-inset-bottom));
   }
+}
+
+/* =========================================================
+   Stitch Today Header (Mobile + Desktop)
+   ========================================================= */
+.todayHeader {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  min-height: 64px;
+  padding: 10px var(--kitchen-space-16);
+  background-color: rgba(250, 248, 245, 0.94);
+  backdrop-filter: blur(8px);
+}
+
+.todayHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.todayMobileLogo {
+  width: 44px;
+  height: 44px;
+  border-radius: 16px;
+  background-color: #fff0e4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow:
+    0 4px 12px rgba(31, 42, 42, 0.05),
+    inset 0 -2px 4px rgba(31, 42, 42, 0.06),
+    inset 0 2px 4px rgba(255, 255, 255, 0.8);
+}
+
+.todayMobileLogoImg {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.todayTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.todayTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.todayPageTitle {
+  margin: 0;
+  font-size: var(--kitchen-font-title-size);
+  line-height: var(--kitchen-font-title-line);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #1f2a2a;
+}
+
+.todayTitleDesktopSuffix,
+.todayDatePill,
+.todaySubtitleDesktop {
+  display: none;
+}
+
+.todaySubtitleMobile {
+  margin: 0;
+  font-size: var(--kitchen-font-min-size);
+  line-height: var(--kitchen-font-caption-line);
+  color: #55615f;
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.todayHeaderActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.todayIconBtn {
+  position: relative;
+  width: var(--kitchen-touch-min);
+  height: var(--kitchen-touch-min);
+  border-radius: var(--kitchen-radius-pill);
+  border: 0;
+  background-color: #ffffff;
+  color: #1f2a2a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: var(--kitchen-shadow-clay-pill);
+  transition:
+    transform var(--kitchen-motion-fast),
+    background-color var(--kitchen-motion-fast),
+    color var(--kitchen-motion-fast);
+
+  min-width: var(--kitchen-touch-min);
+  min-height: var(--kitchen-touch-min);
+}
+
+.todayIconBtn:hover {
+  background-color: #faf3e8;
+  color: var(--kitchen-color-brand);
+}
+
+.todayIconBtn .navIcon3d {
+  width: 28px;
+  height: 28px;
+}
+
+.todayIconBtn:active {
+  transform: scale(0.95);
+}
+
+@media (min-width: 1024px) {
+  .todayHeader {
+    position: static;
+    background-color: transparent;
+    backdrop-filter: none;
+    padding: 20px var(--kitchen-space-24) 8px;
+  }
+
+  .todayMobileLogo,
+  .todaySubtitleMobile {
+    display: none;
+  }
+
+  .todayTitleDesktopSuffix {
+    display: inline;
+  }
+
+  .todayPageTitle {
+    font-size: var(--kitchen-font-title-size);
+    line-height: var(--kitchen-font-title-line);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #1f2a2a;
+  }
+
+  .todayDatePill {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: var(--kitchen-radius-pill);
+    background-color: #ffffff;
+    color: #a3350c;
+    font-size: var(--kitchen-font-min-size);
+    line-height: var(--kitchen-font-caption-line);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    box-shadow: var(--kitchen-shadow-clay-pill);
+  }
+
+  .todaySubtitleDesktop {
+    display: block;
+    margin: 2px 0 0;
+    font-size: var(--kitchen-font-body-size);
+    line-height: var(--kitchen-font-body-line);
+    color: #55615f;
+  }
+
+  .todayHeaderActions {
+    gap: 12px;
+  }
+
+  .todayIconBtn {
+    width: var(--kitchen-touch-min);
+    height: var(--kitchen-touch-min);
+    border: 0;
+    color: #55615f;
+    box-shadow: var(--kitchen-shadow-clay-pill);
+
+    min-width: var(--kitchen-touch-min);
+    min-height: var(--kitchen-touch-min);
+  }
+
+  .todayIconBtn:hover {
+    color: #a3350c;
+  }
+}
+
+@media (min-width: 1280px) {
+  .todayHeader {
+    padding: 24px var(--kitchen-space-32) 8px;
+  }
+}
+
+.todayPageTitle,
+.todayDatePill,
+.todaySubtitleDesktop {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

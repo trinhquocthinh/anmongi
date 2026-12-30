@@ -7,11 +7,17 @@ import type {
   PlannedDishQueueDto,
 } from "@trinhquocthinh/contracts";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
 import { render } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { CheckInPage } from "../src/features/kitchen-checkin/presentation/pages/CheckInPage";
+import { createCheckInApi } from "../src/features/kitchen-checkin/infrastructure/checkInApi";
+import { CheckInModal } from "../src/features/kitchen-checkin/presentation/components/CheckInModal";
 import { KitchenTodayPage } from "../src/features/kitchen-today/presentation/pages/KitchenTodayPage";
-import { createHttpClient } from "../src/shared/api/httpClient";
+import type { RouteNotice } from "../src/shared/utils/routeNotice";
+import {
+  createHttpClient,
+  type HttpRequestFn,
+} from "../src/shared/api/httpClient";
 import {
   jsonResponse,
   LOT_ID_1,
@@ -143,8 +149,43 @@ export function createCheckInFetchMock(
         ? handlers.onUseSoon()
         : jsonResponse(200, { items: [], overflowCount: 0 });
     }
+    if (url.startsWith("/api/v1/kitchen/suggestions")) {
+      return jsonResponse(200, {
+        items: [],
+        hiddenDislikedCount: 0,
+        disclaimerText: "",
+      });
+    }
     throw new Error(`Unexpected fetch URL in check-in test: ${url}`);
   };
+}
+
+function CheckInHost({
+  request,
+  plannedDishId,
+  isReadOnly,
+}: {
+  request: HttpRequestFn;
+  plannedDishId: string;
+  isReadOnly: boolean;
+}) {
+  const [open, setOpen] = useState(true);
+  const [notice, setNotice] = useState<RouteNotice | null>(null);
+  const api = useMemo(() => createCheckInApi(request), [request]);
+  return (
+    <>
+      {notice ? (
+        <p role={notice.tone === "error" ? "alert" : "status"}>{notice.text}</p>
+      ) : null}
+      <CheckInModal
+        plannedDishId={open ? plannedDishId : null}
+        api={api}
+        isReadOnly={isReadOnly}
+        onClose={() => setOpen(false)}
+        onComplete={setNotice}
+      />
+    </>
+  );
 }
 
 export function renderCheckInFlow(
@@ -153,6 +194,7 @@ export function renderCheckInFlow(
     plannedDishId?: string;
     isReadOnly?: boolean;
     queryClient?: QueryClient;
+    todayPage?: boolean;
   } = {},
 ) {
   const queryClient =
@@ -164,23 +206,24 @@ export function renderCheckInFlow(
       },
     });
   const request = createHttpClient({ fetch: fetchMock });
-  const plannedDishId = options.plannedDishId ?? PLANNED_ID_1;
   const isReadOnly = options.isReadOnly ?? false;
-
   const router = createMemoryRouter(
     [
       {
-        path: "/check-in/:plannedDishId",
-        element: <CheckInPage request={request} isReadOnly={isReadOnly} />,
+        path: "/today-host",
+        element: options.todayPage ? (
+          <KitchenTodayPage request={request} isReadOnly={isReadOnly} />
+        ) : (
+          <CheckInHost
+            request={request}
+            plannedDishId={options.plannedDishId ?? PLANNED_ID_1}
+            isReadOnly={isReadOnly}
+          />
+        ),
       },
-      {
-        path: "/today",
-        element: <KitchenTodayPage request={request} isReadOnly={isReadOnly} />,
-      },
-      { path: "/planned-dishes", element: <p>Trang Món sắp nấu</p> },
-      { path: "/pantry", element: <p>Trang Bếp nhà</p> },
+      { path: "/pantry", element: <p>Trang Tủ lạnh</p> },
     ],
-    { initialEntries: [`/check-in/${plannedDishId}`] },
+    { initialEntries: ["/today-host"] },
   );
   const view = render(
     <QueryClientProvider client={queryClient}>

@@ -47,6 +47,21 @@ async function keepSmallAfterScroll(
   return remaining;
 }
 
+// Chờ hiệu ứng hữu hạn để axe đo tương phản sau khi sheet hiện xong.
+export async function waitForFiniteAnimations(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const animations = document.getAnimations().filter((animation) => {
+      const timing = animation.effect?.getComputedTiming();
+      return (
+        animation.playState === "running" &&
+        timing !== undefined &&
+        Number.isFinite(timing.endTime)
+      );
+    });
+    await Promise.allSettled(animations.map((animation) => animation.finished));
+  });
+}
+
 export async function assertAxeClean(
   page: Page,
   contextLabel: string,

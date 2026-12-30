@@ -1,6 +1,7 @@
 import { useId, useState, type KeyboardEvent } from "react";
 import type { PantryBasketLine } from "../../../domain/pantryBasket";
 import {
+  CATEGORY_OPTIONS,
   LOT_SIZE_LABELS,
   STORAGE_ZONE_LABELS,
 } from "../../../domain/pantryLabels";
@@ -16,6 +17,153 @@ export interface LineActions {
     >,
   ) => void;
 }
+
+const ZONE_ICONS = {
+  CHILLER: "/ingredient-icons/zone_chiller.webp",
+  FREEZER: "/ingredient-icons/zone_freezer.webp",
+  PANTRY_AMBIENT: "/ingredient-icons/zone_ambient.webp",
+} as const;
+
+function ZoneRow({
+  line,
+  disabled,
+  onChange,
+}: {
+  line: PantryBasketLine;
+  disabled: boolean;
+  onChange: LineActions["update"];
+}) {
+  return (
+    <div role="group" aria-label="Vị trí cất" className={styles.zoneGrid}>
+      {(["CHILLER", "FREEZER", "PANTRY_AMBIENT"] as const).map((zone) => (
+        <button
+          key={zone}
+          type="button"
+          className={styles.zoneChoice}
+          disabled={disabled}
+          aria-pressed={line.storageZone === zone}
+          onClick={() => onChange({ storageZone: zone })}
+        >
+          <img src={ZONE_ICONS[zone]} width={18} height={18} alt="" />
+          <span>{STORAGE_ZONE_LABELS[zone]}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function SizeAndDoneRow({
+  line,
+  disabled,
+  onChange,
+  onDone,
+}: {
+  line: PantryBasketLine;
+  disabled: boolean;
+  onChange: LineActions["update"];
+  onDone: () => void;
+}) {
+  return (
+    <div className={styles.editorRow}>
+      <div
+        role="group"
+        aria-label="Lượng nguyên liệu"
+        className={styles.sizeRow}
+      >
+        {(["SINGLE_MEAL", "MULTI_MEAL"] as const).map((size) => (
+          <button
+            key={size}
+            type="button"
+            className={styles.sizeChoice}
+            disabled={disabled}
+            aria-pressed={line.lotSize === size}
+            onClick={() => onChange({ lotSize: size })}
+          >
+            {LOT_SIZE_LABELS[size]}
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        className={styles.doneButton}
+        disabled={disabled}
+        onClick={onDone}
+      >
+        Xong
+      </button>
+    </div>
+  );
+}
+
+interface EditorExtraProps {
+  id: string;
+  line: PantryBasketLine;
+  currentCat: string;
+  showDate: boolean;
+  showCategory: boolean;
+  disabled: boolean;
+  actions: LineActions;
+  onToggleDate: () => void;
+  onToggleCategory: () => void;
+}
+
+function EditorExtraLinks(p: EditorExtraProps) {
+  return (
+    <>
+      <div className={styles.editorLinks}>
+        <button
+          type="button"
+          className={styles.editorLinkBtn}
+          aria-expanded={p.showDate}
+          disabled={p.disabled}
+          onClick={p.onToggleDate}
+        >
+          {p.showDate ? "Ẩn ngày trên gói" : "+ Thêm ngày in trên gói"}
+        </button>
+        <button
+          type="button"
+          className={styles.editorLinkBtn}
+          aria-expanded={p.showCategory}
+          disabled={p.disabled}
+          onClick={p.onToggleCategory}
+        >
+          Đổi nhóm ▾
+        </button>
+      </div>
+      {p.showDate ? (
+        <div className={styles.dateField}>
+          <label htmlFor={`${p.id}-date`}>Ngày in trên gói</label>
+          <input
+            id={`${p.id}-date`}
+            type="date"
+            onKeyDown={preventEnterSubmit}
+            value={p.line.packageExpiryDate ?? ""}
+            disabled={p.disabled}
+            onChange={(event) =>
+              p.actions.update({
+                packageExpiryDate: event.target.value || null,
+              })
+            }
+          />
+        </div>
+      ) : null}
+      {p.showCategory ? (
+        <div aria-label={`Nhóm hiện tại: ${p.currentCat}`}>
+          <CategoryPicker
+            selected={p.line.categoryCode}
+            disabled={p.disabled}
+            variant="compact"
+            onSelect={(code) => {
+              p.actions.category(code);
+              p.onToggleCategory();
+            }}
+          />
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 export function BasketLineEditor({
   line,
   disabled,
@@ -28,143 +176,37 @@ export function BasketLineEditor({
   onDone: () => void;
 }) {
   const id = useId();
-  const [name, setName] = useState(line.label);
-  const [error, setError] = useState<string | null>(null);
-  const finish = () => {
-    if (saveName()) onDone();
-  };
-  const saveName = () => {
-    const message = actions.rename(name);
-    setError(message);
-    return !message;
-  };
+  const [showDate, setShowDate] = useState(Boolean(line.packageExpiryDate));
+  const [showCategory, setShowCategory] = useState(false);
+  const currentCat =
+    CATEGORY_OPTIONS.find((c) => c.code === line.categoryCode)?.label ??
+    "Chưa chọn";
+
   return (
     <div
       className={styles.editor}
       role="group"
       aria-label={`Sửa ${line.label}`}
     >
-      <NameField
+      <ZoneRow line={line} disabled={disabled} onChange={actions.update} />
+      <SizeAndDoneRow
+        line={line}
+        disabled={disabled}
+        onChange={actions.update}
+        onDone={onDone}
+      />
+      <EditorExtraLinks
         id={id}
-        name={name}
+        line={line}
+        currentCat={currentCat}
+        showDate={showDate}
+        showCategory={showCategory}
         disabled={disabled}
-        error={error}
-        onChange={setName}
-        onBlur={saveName}
-        onDone={finish}
+        actions={actions}
+        onToggleDate={() => setShowDate((prev) => !prev)}
+        onToggleCategory={() => setShowCategory((prev) => !prev)}
       />
-      <CategoryPicker
-        selected={line.categoryCode}
-        disabled={disabled}
-        onSelect={actions.category}
-      />
-      <ZoneAndSize line={line} disabled={disabled} actions={actions} />
-      <label htmlFor={`${id}-date`}>Ngày in trên gói</label>
-      <input
-        id={`${id}-date`}
-        type="date"
-        onKeyDown={preventEnterSubmit}
-        value={line.packageExpiryDate ?? ""}
-        disabled={disabled}
-        onChange={(event) =>
-          actions.update({ packageExpiryDate: event.target.value || null })
-        }
-      />
-      <button type="button" disabled={disabled} onClick={finish}>
-        Xong
-      </button>
     </div>
-  );
-}
-
-function ZoneAndSize({
-  line,
-  disabled,
-  actions,
-}: {
-  line: PantryBasketLine;
-  disabled: boolean;
-  actions: LineActions;
-}) {
-  return (
-    <>
-      <div role="group" aria-label="Vị trí cất" className={styles.zoneGrid}>
-        {(["CHILLER", "FREEZER", "PANTRY_AMBIENT"] as const).map((zone) => (
-          <button
-            key={zone}
-            type="button"
-            disabled={disabled}
-            aria-pressed={line.storageZone === zone}
-            onClick={() => actions.update({ storageZone: zone })}
-          >
-            <img
-              src={`/ingredient-icons/zone_${zone === "CHILLER" ? "chiller" : zone === "FREEZER" ? "freezer" : "ambient"}.webp`}
-              width={32}
-              height={32}
-              alt=""
-            />
-            {STORAGE_ZONE_LABELS[zone]}
-          </button>
-        ))}
-      </div>
-      <div role="group" aria-label="Cỡ lô" className={styles.sizeRow}>
-        {(["SINGLE_MEAL", "MULTI_MEAL"] as const).map((size) => (
-          <button
-            key={size}
-            type="button"
-            disabled={disabled}
-            aria-pressed={line.lotSize === size}
-            onClick={() => actions.update({ lotSize: size })}
-          >
-            {LOT_SIZE_LABELS[size]}
-          </button>
-        ))}
-      </div>
-    </>
-  );
-}
-
-function NameField({
-  id,
-  name,
-  disabled,
-  error,
-  onChange,
-  onBlur,
-  onDone,
-}: {
-  id: string;
-  name: string;
-  disabled: boolean;
-  error: string | null;
-  onChange: (name: string) => void;
-  onBlur: () => boolean;
-  onDone: () => void;
-}) {
-  return (
-    <>
-      <label htmlFor={`${id}-name`}>Tên món</label>
-      <input
-        id={`${id}-name`}
-        value={name}
-        maxLength={120}
-        disabled={disabled}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? `${id}-error` : undefined}
-        onChange={(event) => onChange(event.target.value)}
-        onBlur={onBlur}
-        onKeyDown={(event) => {
-          if (preventEnterSubmit(event) && !event.nativeEvent.isComposing) {
-            onDone();
-          }
-        }}
-      />
-      {error && (
-        <p role="alert" id={`${id}-error`}>
-          {error}
-        </p>
-      )}
-    </>
   );
 }
 

@@ -31,21 +31,20 @@ describe("AppShell: nút Quay lại", () => {
     vi.restoreAllMocks();
   });
 
-  it("nút Quay lại đưa về /today khi mở thẳng link và về màn trước khi có lịch sử", async () => {
+  it("nút Quay lại đưa về /today khi mở /planned-dishes và về /pantry khi mở /dishes", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(statusResponse());
     const user = userEvent.setup();
-    const { router } = renderAppAt("/check-in/dish-1");
+    const { router } = renderAppAt("/planned-dishes");
 
-    await user.click(await screen.findByRole("button", { name: "Quay lại" }));
+    await user.click(await screen.findByRole("button", { name: "Hôm nay" }));
     await waitFor(() => {
       expect(router.state.location.pathname).toBe("/today");
     });
 
     await act(async () => {
-      await router.navigate("/pantry");
-      await router.navigate("/check-in/dish-1");
+      await router.navigate("/dishes");
     });
-    await user.click(await screen.findByRole("button", { name: "Quay lại" }));
+    await user.click(await screen.findByRole("button", { name: "Tủ lạnh" }));
     await waitFor(() => {
       expect(router.state.location.pathname).toBe("/pantry");
     });
