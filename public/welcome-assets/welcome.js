@@ -83,7 +83,7 @@
       title: 'Đi chợ mất sóng vẫn tick, về nhà cất tủ 1 chạm',
       sub: 'Gom sẵn theo 5 khu quầy — dưới hầm siêu thị không 4G vẫn lưu máy và tự đồng bộ.',
       fc1: { tone: 'info', icon: '🛒', label: 'Ngoại tuyến', title: '5 khu quầy đi chợ' },
-      fc2: { tone: 'success', icon: '✨', label: '1 chạm', title: 'Cất tất cả vào Bếp nhà' }
+      fc2: { tone: 'success', icon: '✨', label: '1 chạm', title: 'Cất tất cả vào Tủ lạnh' }
     },
     {
       step: '04 / 04',
