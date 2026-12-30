@@ -16,33 +16,7 @@ import {
 import { appHttpClient } from "./apiClient";
 import { AppShell } from "./AppShell";
 import { createQueryClient } from "./queryClient";
-import { appRoutes } from "./router";
-
-function statusBody(hasKitchenProfile = true) {
-  return {
-    hasKitchenProfile,
-    householdStatus: "ACTIVE",
-    gateV1Level: 0,
-    plannedDishCount: 0,
-    openDefrostReminder: null,
-  };
-}
-
-function renderAppAt(initialEntries: string[], disableRetry = false) {
-  const queryClient = createQueryClient();
-  if (disableRetry) {
-    queryClient.setDefaultOptions({
-      queries: { retry: false, refetchOnWindowFocus: false },
-    });
-  }
-  const router = createMemoryRouter(appRoutes, { initialEntries });
-  render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  );
-  return { router, queryClient };
-}
+import { renderAppAt, statusBody } from "../../test/appShellTestHelpers";
 
 describe("Router và AppShell", () => {
   afterEach(() => {
@@ -108,23 +82,33 @@ describe("Router và AppShell", () => {
     ).toHaveAttribute("href", "/today");
   });
 
-  it("ẩn thanh đáy và hiện nút Quay lại ở /onboarding và /check-in/:id", async () => {
+  it("ẩn thanh đáy và hiện nút Quay lại ở /onboarding, /planned-dishes và /dishes", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       jsonResponse(200, statusBody(true)),
     );
-    const { router } = renderAppAt(["/check-in/dish-1"]);
+    const { router } = renderAppAt(["/planned-dishes"]);
 
     await waitFor(() => {
       expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-        "Check-in",
+        "Món sắp nấu",
       );
     });
     expect(
       screen.queryByRole("navigation", { name: "Điều hướng chính" }),
     ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Hôm nay" })).toBeInTheDocument();
+
+    await act(async () => {
+      await router.navigate("/dishes");
+    });
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+        "Sổ món",
+      );
+    });
     expect(
-      screen.getByRole("button", { name: /Quay lại/ }),
-    ).toBeInTheDocument();
+      screen.queryByRole("navigation", { name: "Điều hướng chính" }),
+    ).not.toBeInTheDocument();
 
     await act(async () => {
       await router.navigate("/onboarding");

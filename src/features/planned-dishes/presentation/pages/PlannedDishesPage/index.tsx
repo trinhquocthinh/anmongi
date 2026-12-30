@@ -1,3 +1,4 @@
+import type { PlannedDishDto } from "@trinhquocthinh/contracts";
 import {
   useEffect,
   useId,
@@ -7,6 +8,9 @@ import {
   type RefObject,
 } from "react";
 import type { HttpRequestFn } from "../../../../../shared/api/httpClient";
+import type { RouteNotice } from "../../../../../shared/utils/routeNotice";
+import { createCheckInApi } from "../../../../kitchen-checkin/infrastructure/checkInApi";
+import { CheckInModal } from "../../../../kitchen-checkin/presentation/components/CheckInModal";
 import { useMarketSwap } from "../../../application/useMarketSwap";
 import { usePlannedDishes } from "../../../application/usePlannedDishes";
 import { useSuggestions } from "../../../application/useSuggestions";
@@ -37,6 +41,7 @@ interface PlannedDishesColumnsProps {
   isMobileQueueOpen: boolean;
   onCloseMobileQueue: () => void;
   onSwapDish: ReturnType<typeof useMarketSwap>["openSwap"];
+  onCheckInDish: (item: PlannedDishDto) => void;
 }
 
 function PlannedDishesColumns(props: PlannedDishesColumnsProps) {
@@ -64,6 +69,7 @@ function PlannedDishesColumns(props: PlannedDishesColumnsProps) {
         onReorder={planned.reorderDishes}
         onRemove={planned.removeDish}
         onSwap={props.onSwapDish}
+        onCheckIn={props.onCheckInDish}
       />
       <SuggestionsSection
         role={suggestions.role}
@@ -136,6 +142,57 @@ function usePlannedDishesState(request: HttpRequestFn) {
   };
 }
 
+function usePlannedCheckIn(
+  request: HttpRequestFn,
+  planned: ReturnType<typeof usePlannedDishes>,
+  setIsMobileQueueOpen: (open: boolean) => void,
+) {
+  const api = useMemo(() => createCheckInApi(request), [request]);
+  const [target, setTarget] = useState<PlannedDishDto | null>(null);
+  return {
+    onCheckInDish: (item: PlannedDishDto) => {
+      setIsMobileQueueOpen(false);
+      setTarget(item);
+    },
+    modalProps: {
+      api,
+      plannedDishId: target?.id ?? null,
+      dishName: target?.dishSnapshot.name,
+      onClose: () => setTarget(null),
+      onComplete: (notice: RouteNotice) => {
+        if (notice.tone === "success") planned.reportStatus(notice.text);
+        else planned.reportBannerError(notice.text);
+      },
+    },
+  };
+}
+
+function PlannedPageNotices({
+  planned,
+  queueFullNoticeId,
+  queueHeadingRef,
+  queueTrayRef,
+}: {
+  planned: ReturnType<typeof usePlannedDishes>;
+  queueFullNoticeId: string;
+  queueHeadingRef: RefObject<HTMLHeadingElement | null>;
+  queueTrayRef: RefObject<HTMLButtonElement | null>;
+}) {
+  return (
+    <PageTopNotices
+      isQueueFull={planned.isQueueFull}
+      queueFullNoticeId={queueFullNoticeId}
+      status={planned.status}
+      bannerError={planned.bannerError}
+      canRetryBanner={planned.canRetryBanner}
+      onRetryBanner={() => {
+        focusQueueHeading(queueHeadingRef, queueTrayRef);
+        void planned.retryLastCommand();
+      }}
+    />
+  );
+}
+
 export function PlannedDishesPage({
   request,
   isReadOnly,
@@ -150,21 +207,17 @@ export function PlannedDishesPage({
   } = usePlannedDishesState(request);
   const queueFullNoticeId = useId();
   const [isMobileQueueOpen, setIsMobileQueueOpen] = useState(false);
+  const checkIn = usePlannedCheckIn(request, planned, setIsMobileQueueOpen);
   useQueueFocus(isMobileQueueOpen, queueHeadingRef, queueTrayRef);
 
   return (
     <div className={styles.page}>
       <PageIntroBar />
-      <PageTopNotices
-        isQueueFull={planned.isQueueFull}
+      <PlannedPageNotices
+        planned={planned}
         queueFullNoticeId={queueFullNoticeId}
-        status={planned.status}
-        bannerError={planned.bannerError}
-        canRetryBanner={planned.canRetryBanner}
-        onRetryBanner={() => {
-          focusQueueHeading(queueHeadingRef, queueTrayRef);
-          void planned.retryLastCommand();
-        }}
+        queueHeadingRef={queueHeadingRef}
+        queueTrayRef={queueTrayRef}
       />
       <PlannedDishesColumns
         planned={planned}
@@ -175,6 +228,7 @@ export function PlannedDishesPage({
         isMobileQueueOpen={isMobileQueueOpen}
         onCloseMobileQueue={() => setIsMobileQueueOpen(false)}
         onSwapDish={marketSwap.openSwap}
+        onCheckInDish={checkIn.onCheckInDish}
       />
       <MobileQueueTray
         buttonRef={queueTrayRef}
@@ -190,6 +244,11 @@ export function PlannedDishesPage({
         onConflictRetryDone={(shouldFocus) => {
           if (shouldFocus) requestHeadingFocus();
         }}
+      />
+      <CheckInModal
+        {...checkIn.modalProps}
+        isReadOnly={isReadOnly}
+        fallbackFocusRef={queueHeadingRef}
       />
     </div>
   );

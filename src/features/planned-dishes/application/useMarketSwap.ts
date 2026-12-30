@@ -1,3 +1,4 @@
+import { useReconnectErrorState } from "../../../shared/hooks/useOnReconnect";
 import type {
   MarketIngredientGroup,
   PlannedDishDto,
@@ -35,7 +36,7 @@ function useSwapExecutor(
   const isSwappingRef = useRef(false);
   const pendingRef = useRef<PendingSwapCommand | null>(null);
   const [isSwapping, setIsSwapping] = useState(false);
-  const [swapError, setSwapError] = useState<string | null>(null);
+  const [swapError, setSwapError] = useReconnectErrorState<string | null>(null);
   const [canRetrySwap, setCanRetrySwap] = useState(false);
 
   const clearError = () => {
@@ -60,7 +61,7 @@ function useSwapExecutor(
     pendingRef.current = fx.retryable ? cmd : null;
     if (fx.closeSheet) onResetSheet();
     if (fx.clearSelection) onClearSelection();
-    setSwapError(fx.sheetError);
+    setSwapError(fx.sheetError, res.error);
     setCanRetrySwap(fx.retryable);
     if (fx.conflict) callbacksRef.current.onSwapConflict(fx.conflict);
     if (fx.bannerError) callbacksRef.current.onTargetGone(fx.bannerError);

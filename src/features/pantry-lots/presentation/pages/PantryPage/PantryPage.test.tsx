@@ -30,7 +30,7 @@ describe("PantryPage (K06 Bếp nhà)", () => {
     expect(skeleton.children).toHaveLength(3);
 
     expect(
-      await screen.findByText(/Tủ bếp chưa ghi lô nào/),
+      await screen.findByText(/Tủ bếp chưa ghi nguyên liệu nào/),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "+ Cất đồ đầu tiên" }),
@@ -123,9 +123,11 @@ describe("PantryPage (K06 Bếp nhà)", () => {
     );
 
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "+2 lô khác" }));
+    await user.click(
+      screen.getByRole("button", { name: "+2 nguyên liệu khác" }),
+    );
     const allLotsHeading = screen.getByRole("heading", {
-      name: "Tất cả lô đang mở",
+      name: "Tất cả nguyên liệu đang mở",
     });
     expect(allLotsHeading).toHaveFocus();
 

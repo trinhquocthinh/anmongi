@@ -18,7 +18,7 @@ export function FreezerCompartment({
       <div className={styles.compartmentHeader}>
         <span className={styles.compartmentTitleFreezer}>Ngăn đông</span>
         <span className={styles.compartmentTempFreezer}>
-          {`${lots.length} lô · -18°C`}
+          {`${lots.length} nguyên liệu · -18°C`}
         </span>
       </div>
       {lots.length > 0 ? (
@@ -145,7 +145,9 @@ export function WoodenPantryCabinet({
           <span className={styles.compartmentTitleAmbient}>
             Kệ bếp bên ngoài
           </span>
-          <span className={styles.ambientCountPill}>{`${lots.length} lô`}</span>
+          <span
+            className={styles.ambientCountPill}
+          >{`${lots.length} nguyên liệu`}</span>
         </div>
         {lots.length > 0 ? (
           <div className={styles.ambientGrid}>

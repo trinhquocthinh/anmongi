@@ -1,6 +1,7 @@
 import {
   dishListResponseSchema,
   kitchenProfileResponseSchema,
+  pantryLotListResponseSchema,
   upsertKitchenProfileSchema,
 } from "@trinhquocthinh/contracts";
 import type { HttpRequestFn } from "../../../shared/api/httpClient";
@@ -31,5 +32,27 @@ export function createDishCatalogApi(request: HttpRequestFn): DishCatalogApi {
         body: upsertKitchenProfileSchema.parse(body),
         schema: kitchenProfileResponseSchema,
       }),
+    getOpenPantryIngredientIds: async (signal) => {
+      try {
+        const res = await request({
+          path: "/api/v1/kitchen/pantry-lots",
+          schema: pantryLotListResponseSchema,
+          ...signalOption(signal),
+        });
+        const ids = new Set<string>();
+        for (const lot of res.lots) {
+          if (
+            lot.ingredientId &&
+            lot.derivedStatus !== "USED_UP" &&
+            lot.derivedStatus !== "DISCARDED"
+          ) {
+            ids.add(lot.ingredientId);
+          }
+        }
+        return ids;
+      } catch {
+        return new Set<string>();
+      }
+    },
   };
 }

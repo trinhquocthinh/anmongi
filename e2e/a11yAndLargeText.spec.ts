@@ -5,6 +5,7 @@ import {
   assertLargeTextTypography,
   assertNoHorizontalOverflow,
   assertPrimaryTouchTargets,
+  waitForFiniteAnimations,
 } from "./auditHelpers";
 import { measurePlaceholderContrast } from "./colorContrast";
 import { installStrictApiRoutes } from "./mockApiRouter";
@@ -52,6 +53,7 @@ async function auditSingleScreen(
   contextLabel: string,
 ): Promise<number> {
   await scenario.open(page);
+  await waitForFiniteAnimations(page);
 
   if (isLargeText) {
     await expect(

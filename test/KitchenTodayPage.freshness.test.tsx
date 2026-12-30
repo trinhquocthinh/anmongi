@@ -25,7 +25,7 @@ import { makePantryFetch, renderPantryPage } from "./pantryTestHelpers";
 const REMINDER_ID_2 = "44444444-4444-4444-8444-444444444402";
 const COMMAND_ID = "66666666-6666-7666-8666-666666666601";
 const DEFROST_BUTTON = { name: "Đã lấy ra rã đông" };
-const CHECK_IN_LINK = { name: "Check-in đã nấu" };
+const CHECK_IN_BUTTON = { name: "Check-in đã nấu" };
 
 const target = {
   clientCommandId: COMMAND_ID,
@@ -84,14 +84,14 @@ describe("KitchenTodayPage — dữ liệu cũ, tải lệch nhịp và nhắc r
       }),
     );
     await screen.findByRole("button", DEFROST_BUTTON);
-    await screen.findByRole("link", CHECK_IN_LINK);
+    await screen.findByRole("button", CHECK_IN_BUTTON);
 
     isDown = true;
     await act(() => queryClient.invalidateQueries());
 
     expect(await screen.findAllByRole("alert")).toHaveLength(1);
     expect(screen.getByRole("button", DEFROST_BUTTON)).toBeInTheDocument();
-    expect(screen.getByRole("link", CHECK_IN_LINK)).toBeInTheDocument();
+    expect(screen.getByRole("button", CHECK_IN_BUTTON)).toBeInTheDocument();
   });
 
   it("chờ biết có nhắc rã đông hay không rồi mới hiện món kế tiếp", async () => {
@@ -112,10 +112,14 @@ describe("KitchenTodayPage — dữ liệu cũ, tải lệch nhịp và nhắc r
       ).toBeDefined(),
     );
     expect(screen.getByRole("status").children).toHaveLength(2);
-    expect(screen.queryByRole("link", CHECK_IN_LINK)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", CHECK_IN_BUTTON),
+    ).not.toBeInTheDocument();
 
     releaseReminder(jsonResponse(200, { reminder: null }));
-    expect(await screen.findByRole("link", CHECK_IN_LINK)).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", CHECK_IN_BUTTON),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 

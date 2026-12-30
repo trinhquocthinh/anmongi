@@ -43,6 +43,18 @@
   --kitchen-border-1: 1px;
   --kitchen-border-2: 2px;
   --kitchen-shadow-overlay: 0 8px 24px rgba(31, 42, 42, 0.16);
+  --kitchen-shadow-clay-primary:
+    0 8px 18px -4px rgba(196, 77, 36, 0.38),
+    inset 0 2px 3px rgba(255, 224, 210, 0.55),
+    inset 0 -3px 5px rgba(132, 37, 0, 0.35);
+  --kitchen-shadow-clay-primary-hover:
+    0 10px 22px -4px rgba(196, 77, 36, 0.44),
+    inset 0 2px 3px rgba(255, 224, 210, 0.65),
+    inset 0 -3px 5px rgba(132, 37, 0, 0.35);
+  --kitchen-shadow-clay-pill:
+    0 4px 10px -2px rgba(140, 82, 48, 0.1),
+    inset 0 2px 3px rgba(255, 255, 255, 0.9),
+    inset 0 -2px 3px rgba(212, 184, 152, 0.2);
   --kitchen-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #b84a27;
 
   /* Chuyển động */

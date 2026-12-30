@@ -1,116 +1,29 @@
 import type { DishDto } from "@trinhquocthinh/contracts";
-import { useId, useMemo, useRef, useState, type RefObject } from "react";
+import { useMemo, useRef, useState, type RefObject } from "react";
 import type { HttpRequestFn } from "../../../../../shared/api/httpClient";
-import {
-  CardListSkeleton,
-  InlineErrorAlert,
-} from "../../../../../shared/components/QueryFeedback";
 import ui from "../../../../../shared/styles/kitchenUi.module.css";
-import { useDishCatalog } from "../../../application/useDishCatalog";
+import {
+  useDishCatalog,
+  useOpenPantryIngredients,
+} from "../../../application/useDishCatalog";
 import { useToggleFavoriteDish } from "../../../application/useToggleFavoriteDish";
 import {
-  DISH_FILTER_OPTIONS,
   filterDishes,
   type DishCatalogFilter,
 } from "../../../domain/dishFilter";
+import {
+  buildIngredientNameMap,
+  type DishMarketGroup,
+} from "../../../domain/dishMarketGroup";
 import { createDishCatalogApi } from "../../../infrastructure/dishCatalogApi";
 import styles from "../../components/dishCatalog.module.css";
-import { DishCard } from "../../components/DishCard";
+import { DishCatalogFilters } from "../../components/DishCatalogFilters";
+import { DishCatalogBody } from "../../components/DishCatalogList";
+import { DishDetailSheet } from "../../components/DishDetailSheet";
 
 export interface DishCatalogPageProps {
   request: HttpRequestFn;
   isReadOnly: boolean;
-}
-
-function DishSearchAndFilters({
-  query,
-  filter,
-  searchInputRef,
-  onQueryChange,
-  onFilterChange,
-}: {
-  query: string;
-  filter: DishCatalogFilter;
-  searchInputRef: RefObject<HTMLInputElement | null>;
-  onQueryChange: (value: string) => void;
-  onFilterChange: (value: DishCatalogFilter) => void;
-}) {
-  const searchId = useId();
-  return (
-    <>
-      <div className={styles.searchField}>
-        <label htmlFor={searchId} className={styles.label}>
-          Tìm tên món
-        </label>
-        <input
-          ref={searchInputRef}
-          id={searchId}
-          type="search"
-          value={query}
-          className={ui.textInput}
-          onChange={(e) => onQueryChange(e.target.value)}
-        />
-      </div>
-      <div className={styles.chipBar} role="group" aria-label="Lọc sổ món">
-        {DISH_FILTER_OPTIONS.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={filter === option.value}
-            className={`${ui.chip} ${filter === option.value ? ui.chipSelected : ""}`}
-            onClick={() => onFilterChange(option.value)}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
-    </>
-  );
-}
-
-function DishCatalogList({
-  dishes,
-  canToggleFavorite,
-  isSavingAny,
-  pendingDishId,
-  onToggleFavorite,
-  onResetFilters,
-}: {
-  dishes: readonly DishDto[];
-  canToggleFavorite: boolean;
-  isSavingAny: boolean;
-  pendingDishId: string | null;
-  onToggleFavorite: (dish: DishDto) => void;
-  onResetFilters: () => void;
-}) {
-  if (dishes.length === 0) {
-    return (
-      <div className={`${ui.card} ${styles.emptyBox}`}>
-        <p className={styles.emptyText}>Chưa tìm thấy món khớp từ khóa này.</p>
-        <button
-          type="button"
-          className={ui.secondaryControl}
-          onClick={onResetFilters}
-        >
-          Xóa lọc
-        </button>
-      </div>
-    );
-  }
-  return (
-    <div className={styles.grid}>
-      {dishes.map((dish) => (
-        <DishCard
-          key={dish.id}
-          dish={dish}
-          canToggleFavorite={canToggleFavorite}
-          isSavingAny={isSavingAny}
-          isThisDishSaving={pendingDishId === dish.id}
-          onToggleFavorite={onToggleFavorite}
-        />
-      ))}
-    </div>
-  );
 }
 
 function FavoriteFeedback({
@@ -137,60 +50,182 @@ function FavoriteFeedback({
   );
 }
 
+function useDishCatalogViewState(
+  dishes: readonly DishDto[] | null,
+  ingredients: readonly { readonly id: string; readonly name: string }[],
+) {
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<DishCatalogFilter>("ALL");
+  const [marketGroup, setMarketGroup] = useState<DishMarketGroup | null>(null);
+  const [selectedDishId, setSelectedDishId] = useState<string | null>(null);
+  const [collapsedGroups, setCollapsedGroups] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+
+  const ingredientNames = useMemo(
+    () => buildIngredientNameMap(ingredients),
+    [ingredients],
+  );
+  const visibleDishes = useMemo(
+    () =>
+      dishes
+        ? filterDishes(dishes, query, filter, marketGroup, ingredientNames)
+        : [],
+    [dishes, filter, ingredientNames, marketGroup, query],
+  );
+  const selectedDish = useMemo(
+    () => dishes?.find((d) => d.id === selectedDishId) ?? null,
+    [dishes, selectedDishId],
+  );
+  const favCount = dishes?.filter((d) => d.isFavorite).length ?? 0;
+  const shouldGroup =
+    filter === "ALL" && query.trim().length === 0 && marketGroup === null;
+
+  const toggleGroup = (key: string) =>
+    setCollapsedGroups((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+
+  return {
+    query,
+    setQuery,
+    filter,
+    setFilter,
+    marketGroup,
+    collapsedGroups,
+    toggleGroup,
+    ingredientNames,
+    favCount,
+    toggleMarketGroup: (g: DishMarketGroup) =>
+      setMarketGroup((prev) => (prev === g ? null : g)),
+    visibleDishes,
+    selectedDish,
+    setSelectedDishId,
+    shouldGroup,
+    resetFilters: () => {
+      setQuery("");
+      setFilter("ALL");
+      setMarketGroup(null);
+    },
+  };
+}
+
+function CatalogTopControls({
+  total,
+  view,
+  searchInputRef,
+}: {
+  total: number | null;
+  view: ReturnType<typeof useDishCatalogViewState>;
+  searchInputRef: RefObject<HTMLInputElement | null>;
+}) {
+  return (
+    <>
+      {total !== null ? (
+        <p className={styles.summaryText}>
+          {total} món · {view.favCount} món ruột của nhà
+        </p>
+      ) : null}
+      <DishCatalogFilters
+        query={view.query}
+        filter={view.filter}
+        marketGroup={view.marketGroup}
+        searchInputRef={searchInputRef}
+        onQueryChange={view.setQuery}
+        onFilterChange={view.setFilter}
+        onMarketGroupToggle={view.toggleMarketGroup}
+      />
+    </>
+  );
+}
+
 export function DishCatalogPage({ request, isReadOnly }: DishCatalogPageProps) {
   const api = useMemo(() => createDishCatalogApi(request), [request]);
   const catalog = useDishCatalog(api);
   const favorite = useToggleFavoriteDish(api);
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<DishCatalogFilter>("ALL");
   const searchInputRef = useRef<HTMLInputElement>(null);
-
-  const visibleDishes = useMemo(
-    () => (catalog.dishes ? filterDishes(catalog.dishes, query, filter) : []),
-    [catalog.dishes, filter, query],
+  const view = useDishCatalogViewState(catalog.dishes, catalog.ingredients);
+  const openPantryIds = useOpenPantryIngredients(
+    api,
+    Boolean(view.selectedDish),
   );
-  const loadedHouseholdId = catalog.profile?.householdId ?? null;
   const canToggleFavorite = !isReadOnly && catalog.profile !== null;
-
-  const handleResetFilters = () => {
-    setQuery("");
-    setFilter("ALL");
-    searchInputRef.current?.focus();
-  };
+  const toggleFav = (dish: DishDto) =>
+    void favorite.toggleFavorite(dish, catalog.profile?.householdId ?? null);
 
   return (
     <div className={styles.page}>
-      <DishSearchAndFilters
-        query={query}
-        filter={filter}
+      <CatalogTopControls
+        total={catalog.dishes?.length ?? null}
+        view={view}
         searchInputRef={searchInputRef}
-        onQueryChange={setQuery}
-        onFilterChange={setFilter}
       />
-      {catalog.loadError ? (
-        <InlineErrorAlert
-          error={catalog.loadError}
-          onRetry={catalog.retryLoad}
-        />
-      ) : null}
-      {catalog.isLoading ? (
-        <CardListSkeleton count={4} label="Đang tải Sổ món" />
-      ) : catalog.dishes !== null ? (
-        <DishCatalogList
-          dishes={visibleDishes}
-          canToggleFavorite={canToggleFavorite}
-          isSavingAny={favorite.isSaving}
-          pendingDishId={favorite.pendingDishId}
-          onToggleFavorite={(dish) =>
-            void favorite.toggleFavorite(dish, loadedHouseholdId)
-          }
-          onResetFilters={handleResetFilters}
-        />
-      ) : null}
-      <FavoriteFeedback
-        status={favorite.status}
-        actionError={favorite.actionError}
+      <DishCatalogBody
+        isLoading={catalog.isLoading}
+        hasDishes={catalog.dishes !== null}
+        loadError={catalog.loadError}
+        onRetry={catalog.retryLoad}
+        listProps={{
+          dishes: view.visibleDishes,
+          grouped: view.shouldGroup,
+          collapsedGroups: view.collapsedGroups,
+          ingredientNames: view.ingredientNames,
+          canToggleFavorite,
+          isSavingAny: favorite.isSaving,
+          pendingDishId: favorite.pendingDishId,
+          onToggleGroup: view.toggleGroup,
+          onToggleFavorite: toggleFav,
+          onSelectDish: (dish) => view.setSelectedDishId(dish.id),
+          onResetFilters: () => {
+            view.resetFilters();
+            searchInputRef.current?.focus();
+          },
+        }}
+      />
+      <DishCatalogOverlays
+        dish={view.selectedDish}
+        ingredientNames={view.ingredientNames}
+        openPantryIds={openPantryIds}
+        canToggleFavorite={canToggleFavorite}
+        favorite={favorite}
+        onToggleFavorite={toggleFav}
+        onClose={() => view.setSelectedDishId(null)}
       />
     </div>
+  );
+}
+
+function DishCatalogOverlays(props: {
+  dish: DishDto | null;
+  ingredientNames: ReadonlyMap<string, string>;
+  openPantryIds: ReadonlySet<string>;
+  canToggleFavorite: boolean;
+  favorite: {
+    isSaving: boolean;
+    status: string | null;
+    actionError: string | null;
+  };
+  onToggleFavorite: (dish: DishDto) => void;
+  onClose: () => void;
+}) {
+  return (
+    <>
+      <DishDetailSheet
+        dish={props.dish}
+        ingredientNames={props.ingredientNames}
+        openPantryIngredientIds={props.openPantryIds}
+        canToggleFavorite={props.canToggleFavorite}
+        isSavingAny={props.favorite.isSaving}
+        onToggleFavorite={props.onToggleFavorite}
+        onClose={props.onClose}
+      />
+      <FavoriteFeedback
+        status={props.favorite.status}
+        actionError={props.favorite.actionError}
+      />
+    </>
   );
 }

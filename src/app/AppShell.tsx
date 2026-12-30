@@ -1,24 +1,24 @@
 import type { KitchenStatusDto } from "@trinhquocthinh/contracts";
 import { useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
+// Đứng trước AppShell.module.css để CSS khung app nạp sau CSS của các sheet.
+import { QuickStoreSheets, QuickStoreToast } from "./shell/QuickStore";
 import { ApiError } from "../shared/api/ApiError";
 import { DeletionPendingBanner } from "../shared/components/DeletionPendingBanner";
 import { getErrorMessage } from "../shared/utils/errors/getErrorMessage";
 import { getAccountsUrls } from "./accountsUrls";
-import { subscribeHttpClientEvents } from "./apiClient";
 import styles from "./AppShell.module.css";
 import { NoHouseholdWelcomePage } from "./pages/NoHouseholdWelcomePage";
 import { resolveRouteMeta } from "./routeMeta";
+import { useQuickStore, useQuickStoreToast } from "./shell/useQuickStore";
+import { useDocumentTitle } from "./shell/useDocumentTitle";
 import { NotificationsSheet } from "./shell/NotificationsSheet";
 import { ShellHeader } from "./shell/ShellHeader";
 import { Sidebar } from "./shell/Sidebar";
 import { StatusBanners } from "./shell/StatusBanners";
 import { TabBar } from "./shell/TabBar";
-import {
-  useKitchenStatus,
-  type UseKitchenStatusResult,
-} from "./useKitchenStatus";
-import { useLargeText } from "./useLargeText";
+import { useShellHooks } from "./shell/useShellHooks";
+import type { UseKitchenStatusResult } from "./useKitchenStatus";
 
 export interface AppShellOutletContext {
   effectiveGateLevel: number;
@@ -26,39 +26,6 @@ export interface AppShellOutletContext {
   isOnline: boolean;
   isLargeText: boolean;
   toggleLargeText: () => void;
-}
-
-function useOnlineStatus(): boolean {
-  const [isOnline, setIsOnline] = useState<boolean>(() =>
-    typeof navigator === "undefined" ? true : navigator.onLine,
-  );
-
-  useEffect(() => {
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
-
-    window.addEventListener("online", handleOnline);
-    window.addEventListener("offline", handleOffline);
-    return () => {
-      window.removeEventListener("online", handleOnline);
-      window.removeEventListener("offline", handleOffline);
-    };
-  }, []);
-
-  return isOnline;
-}
-
-function useAuthBannerState(): boolean {
-  const [isUnauthenticated, setIsUnauthenticated] = useState(false);
-
-  useEffect(() => {
-    return subscribeHttpClientEvents({
-      onUnauthenticated: () => setIsUnauthenticated(true),
-      onSuccess: () => setIsUnauthenticated(false),
-    });
-  }, []);
-
-  return isUnauthenticated;
 }
 
 function useOnboardingRedirect(
@@ -69,24 +36,21 @@ function useOnboardingRedirect(
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!status || status.hasKitchenProfile) {
-      return;
-    }
     if (
+      !status ||
+      status.hasKitchenProfile ||
       pathname.startsWith("/onboarding") ||
       pathname.startsWith("/settings")
     ) {
       return;
     }
-    const params = new URLSearchParams(search);
-    if (params.has("prefillText")) {
-      void navigate("/onboarding", {
-        replace: true,
-        state: { from: `${pathname}${search}` },
-      });
-    } else {
-      void navigate("/onboarding", { replace: true });
-    }
+    const hasPrefill = new URLSearchParams(search).has("prefillText");
+    void navigate(
+      "/onboarding",
+      hasPrefill
+        ? { replace: true, state: { from: `${pathname}${search}` } }
+        : { replace: true },
+    );
   }, [navigate, pathname, search, status]);
 }
 
@@ -113,6 +77,7 @@ function resolveShellDisplay(
   return {
     showNoHouseholdWelcome,
     isFocusedOnboarding,
+    isTodayHeader: !showNoHouseholdWelcome && pathname === "/today",
     hideSidebar,
     headerTitle: showNoHouseholdWelcome
       ? "Chào bạn đến với anmongi"
@@ -128,12 +93,6 @@ function resolveShellDisplay(
     showDeletionPending: status?.householdStatus === "DELETION_PENDING",
     serviceUnavailableMessage: getServiceUnavailableMessage(error),
   };
-}
-
-function useDocumentTitle(pageTitle: string): void {
-  useEffect(() => {
-    document.title = `${pageTitle} · anmongi`;
-  }, [pageTitle]);
 }
 
 function ShellMain({
@@ -199,67 +158,97 @@ function buildHeaderProps(
     onOpenNotifications,
     headerBadge: view.headerBadge,
     focusedOnboarding: view.isFocusedOnboarding,
+    isTodayHeader: view.isTodayHeader,
     isLargeText,
     onToggleLargeText,
   };
 }
 
-export function AppShell() {
+function useShellState() {
   const { pathname, search } = useLocation();
-  const isOnline = useOnlineStatus();
-  const isUnauthenticated = useAuthBannerState();
-  const { isLargeText, toggleLargeText } = useLargeText();
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const kitchen = useKitchenStatus();
+  const quickStore = useQuickStore();
+  const s = useShellHooks();
   const view = resolveShellDisplay(
     resolveRouteMeta(pathname),
     pathname,
-    kitchen,
+    s.kitchen,
   );
-  const { household } = getAccountsUrls();
   useDocumentTitle(view.pageTitle);
-  useOnboardingRedirect(kitchen.status, pathname, search);
+  useOnboardingRedirect(s.kitchen.status, pathname, search);
+  useQuickStoreToast(quickStore);
 
   const outletContext: AppShellOutletContext = {
-    effectiveGateLevel: kitchen.effectiveGateLevel,
-    status: kitchen.status,
-    isOnline,
-    isLargeText,
-    toggleLargeText,
+    effectiveGateLevel: s.kitchen.effectiveGateLevel,
+    status: s.kitchen.status,
+    isOnline: s.isOnline,
+    isLargeText: s.isLargeText,
+    toggleLargeText: s.toggleLargeText,
   };
-  const contentClass = view.hideSidebar
+  const colClass = view.hideSidebar
     ? `${styles.contentColumn} ${styles.contentColumnFocused}`
     : styles.contentColumn;
+
+  return {
+    s,
+    view,
+    notificationsOpen,
+    setNotificationsOpen,
+    quickStore,
+    outletContext,
+    colClass,
+    pathname,
+  };
+}
+
+export function AppShell() {
+  const {
+    s,
+    view,
+    notificationsOpen,
+    setNotificationsOpen,
+    quickStore,
+    outletContext,
+    colClass,
+    pathname,
+  } = useShellState();
 
   return (
     <div className={styles.shell}>
       <a href="#main-content" className={styles.skipLink}>
         Bỏ qua đến nội dung
       </a>
-      {!view.hideSidebar ? <Sidebar isOnline={isOnline} /> : null}
-      <div className={contentClass}>
+      {!view.hideSidebar ? <Sidebar isOnline={s.isOnline} /> : null}
+      <div className={colClass}>
         <ShellHeader
-          {...buildHeaderProps(view, isLargeText, toggleLargeText, () =>
+          {...buildHeaderProps(view, s.isLargeText, s.toggleLargeText, () =>
             setNotificationsOpen(true),
           )}
         />
         <ShellMain
           view={view}
-          householdUrl={household}
-          isOnline={isOnline}
-          isUnauthenticated={isUnauthenticated}
-          gateDowngradeMessage={kitchen.gateDowngradeMessage}
+          householdUrl={getAccountsUrls().household}
+          isOnline={s.isOnline}
+          isUnauthenticated={s.isUnauthenticated}
+          gateDowngradeMessage={s.kitchen.gateDowngradeMessage}
           pathname={pathname}
-          onRetryStatus={kitchen.retryStatus}
+          onRetryStatus={s.kitchen.retryStatus}
           outletContext={outletContext}
         />
       </div>
-      {view.showTabBar ? <TabBar /> : null}
+      <QuickStoreToast message={quickStore.toast} />
+      {view.showTabBar ? (
+        <TabBar
+          isReadOnly={view.showDeletionPending}
+          onQuickAdd={quickStore.openVoice}
+        />
+      ) : null}
       <NotificationsSheet
         open={notificationsOpen}
-        status={kitchen.status}
+        status={s.kitchen.status}
         onClose={() => setNotificationsOpen(false)}
       />
+      <QuickStoreSheets state={quickStore} />
     </div>
   );
 }

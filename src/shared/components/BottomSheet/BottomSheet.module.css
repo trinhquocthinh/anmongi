@@ -177,13 +177,32 @@
     width: min(560px, calc(100vw - 32px));
   }
 
+  .dialogModalLg {
+    width: min(1060px, calc(100vw - 32px));
+    height: min(780px, 88dvh);
+  }
+
   .dialogModal .sheet {
     height: fit-content;
     max-height: 88dvh;
   }
 
+  .dialogModalLg .sheet {
+    height: 100%;
+    max-height: 88dvh;
+  }
+
   .dialogModal .body {
     flex: 0 1 auto;
+  }
+
+  .dialogModalLg .body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
   }
 }
 

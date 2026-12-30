@@ -1,6 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { makeCheckInPreview } from "./checkInTestHelpers";
 import ui from "../src/shared/styles/kitchenUi.module.css";
 import {
   createTodayFetchMock,
@@ -38,6 +39,12 @@ describe("KitchenTodayPage — hiển thị, trạng thái rỗng, tải, lỗi 
     const fetchMock = vi.fn<typeof fetch>((input, init) => {
       calledUrls.push(typeof input === "string" ? input : input.toString());
       return createTodayFetchMock({
+        onUnexpected: (url) => {
+          expect(url).toBe(
+            `/api/v1/kitchen/planned-dishes/${PLANNED_ID_1}/check-in-preview`,
+          );
+          return jsonResponse(200, makeCheckInPreview());
+        },
         onReminder: () =>
           jsonResponse(200, { reminder: makeDefrostReminder() }),
         onQueue: () => jsonResponse(200, makeQueue({ items: [dish2, dish1] })),
@@ -54,18 +61,18 @@ describe("KitchenTodayPage — hiển thị, trạng thái rỗng, tải, lỗi 
     expect(
       await screen.findByRole("heading", {
         level: 2,
-        name: "Cá kho tộ · Lấy Cá lóc từ ngăn đông xuống ngăn mát",
+        name: "Cá kho tộ",
       }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Lấy Cá lóc từ Ngăn đông sang Ngăn mát trước bữa ăn"),
     ).toBeInTheDocument();
     expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
     expect(screen.getByText(/^Chào buổi /)).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Món sắp nấu kế tiếp" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Cá kho tộ")).toBeInTheDocument();
+    expect(screen.getByText("2 / 7 món")).toBeInTheDocument();
+    expect(screen.getByText("2. Canh chua")).toBeInTheDocument();
 
-    const checkInLink = screen.getByRole("link", { name: "Check-in đã nấu" });
-    expect(checkInLink).toHaveAttribute("href", `/check-in/${PLANNED_ID_1}`);
+    const checkInLink = screen.getByRole("button", { name: "Check-in đã nấu" });
     expect(checkInLink).toHaveClass(ui.secondaryControl!);
     expect(document.querySelectorAll(`.${ui.primaryButton}`)).toHaveLength(1);
 
@@ -73,7 +80,19 @@ describe("KitchenTodayPage — hiển thị, trạng thái rỗng, tải, lỗi 
     expect(calledUrls.some((u) => u.includes("/pantry-lots"))).toBe(false);
     expect(calledUrls.some((u) => u.includes("/dishes"))).toBe(false);
 
-    await user.click(screen.getByRole("button", { name: "+3 lô khác" }));
+    await user.click(checkInLink);
+    expect(
+      await screen.findByRole("dialog", { name: "Đã nấu xong Cá kho tộ?" }),
+    ).toBeInTheDocument();
+    expect(calledUrls).toContain(
+      `/api/v1/kitchen/planned-dishes/${PLANNED_ID_1}/check-in-preview`,
+    );
+    await user.click(screen.getByRole("button", { name: "Để sau" }));
+
+    const overflowButtons = screen.getAllByRole("button", {
+      name: "+3 nguyên liệu khác",
+    });
+    await user.click(overflowButtons[0]!);
     await waitFor(() => expect(router.state.location.pathname).toBe("/pantry"));
   });
 
@@ -85,7 +104,7 @@ describe("KitchenTodayPage — hiển thị, trạng thái rỗng, tải, lỗi 
       }),
     );
 
-    const checkInLink = await screen.findByRole("link", {
+    const checkInLink = await screen.findByRole("button", {
       name: "Check-in đã nấu",
     });
     expect(checkInLink).toHaveClass(ui.primaryButton!);
@@ -245,7 +264,7 @@ describe("KitchenTodayPage — hiển thị, trạng thái rỗng, tải, lỗi 
       screen.queryByRole("button", { name: "Đã lấy ra rã đông" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("link", { name: "Check-in đã nấu" }),
+      screen.queryByRole("button", { name: "Check-in đã nấu" }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });

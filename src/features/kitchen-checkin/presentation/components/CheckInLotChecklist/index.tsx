@@ -12,73 +12,60 @@ interface CheckInLotChecklistProps {
   usedUpByLotId: Readonly<Record<string, boolean>>;
   disabled: boolean;
   onSelect: (lotId: string, action: CheckInLotAction) => void;
+  onResetAll?: () => void;
 }
-
-const ACTION_OPTIONS: ReadonlyArray<{
-  readonly value: CheckInLotAction;
-  readonly label: string;
-}> = [
-  { value: "REMAINING", label: "Còn" },
-  { value: "USED_UP", label: "Hết" },
-];
 
 function CheckInLotRow({
   lot,
-  selected,
+  isUsedUp,
   disabled,
-  onSelect,
+  onToggle,
 }: {
   lot: CheckInPreviewResponse["matchedOpenLots"][number]["lot"];
-  selected: CheckInLotAction;
+  isUsedUp: boolean;
   disabled: boolean;
-  onSelect: (lotId: string, action: CheckInLotAction) => void;
+  onToggle: () => void;
 }) {
+  const metaText = `${STORAGE_ZONE_LABELS[lot.storageZone]} · ${LOT_SIZE_LABELS[lot.lotSize]}`;
+
   return (
-    <li className={`${ui.card} ${styles.row}`}>
-      <div className={styles.lotInfo}>
-        <p className={styles.lotName}>{lot.label}</p>
-        <div className={styles.metaRow}>
-          <span className={`${ui.captionText} ${ui.metaChip}`}>
-            {STORAGE_ZONE_LABELS[lot.storageZone]}
-          </span>
-          <span className={`${ui.captionText} ${ui.metaChip}`}>
-            {LOT_SIZE_LABELS[lot.lotSize]}
-          </span>
-        </div>
-      </div>
-      <div
-        role="radiogroup"
-        aria-label={lot.label}
-        className={styles.segmentGroup}
+    <li className={styles.item}>
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={isUsedUp}
+        aria-label={`${lot.label} — ${isUsedUp ? "Đã hết" : "Còn"}`}
+        disabled={disabled}
+        className={`${styles.rowButton} ${
+          isUsedUp ? styles.rowButtonUsedUp : ""
+        }`}
+        onClick={onToggle}
       >
-        {ACTION_OPTIONS.map((option) => {
-          const isSelected = selected === option.value;
-          return (
-            <label
-              key={option.value}
-              className={`${styles.segmentOption} ${
-                isSelected ? styles.segmentSelected : ""
-              } ${disabled ? styles.segmentDisabled : ""}`}
-            >
-              <input
-                type="radio"
-                name={`checkin-lot-${lot.id}`}
-                value={option.value}
-                checked={isSelected}
-                disabled={disabled}
-                className={ui.srOnlyRadio}
-                onChange={() => onSelect(lot.id, option.value)}
-              />
-              {isSelected ? (
-                <span aria-hidden="true" className={styles.checkMark}>
-                  ✓
-                </span>
-              ) : null}
-              <span>{option.label}</span>
-            </label>
-          );
-        })}
-      </div>
+        <span className={styles.rowLeft}>
+          <span
+            aria-hidden="true"
+            className={`${styles.checkCircle} ${
+              isUsedUp ? styles.checkCircleUsedUp : ""
+            }`}
+          >
+            {isUsedUp ? "✓" : ""}
+          </span>
+          <span className={styles.lotInfo}>
+            <span className={styles.lotName}>{lot.label}</span>
+            <span className={`${ui.captionText} ${styles.lotMeta}`}>
+              {metaText}
+            </span>
+          </span>
+        </span>
+        <span
+          aria-hidden="true"
+          className={`${styles.statusPill} ${
+            isUsedUp ? styles.statusPillUsedUp : styles.statusPillRemaining
+          }`}
+        >
+          {isUsedUp ? "Đã hết" : "Còn"}
+        </span>
+      </button>
     </li>
   );
 }
@@ -88,18 +75,43 @@ export function CheckInLotChecklist({
   usedUpByLotId,
   disabled,
   onSelect,
+  onResetAll,
 }: CheckInLotChecklistProps) {
+  const usedUpCount = items.filter(({ lot }) => usedUpByLotId[lot.id]).length;
+
   return (
-    <ul className={styles.list}>
-      {items.map(({ lot }) => (
-        <CheckInLotRow
-          key={lot.id}
-          lot={lot}
-          selected={usedUpByLotId[lot.id] ? "USED_UP" : "REMAINING"}
-          disabled={disabled}
-          onSelect={onSelect}
-        />
-      ))}
-    </ul>
+    <div className={styles.wrapper}>
+      <div className={styles.toolbar}>
+        <span className={styles.counterText}>
+          {`Đã chọn hết: ${usedUpCount} / ${items.length} lô`}
+        </span>
+        {onResetAll ? (
+          <button
+            type="button"
+            className={styles.resetButton}
+            disabled={disabled || usedUpCount === 0}
+            onClick={onResetAll}
+          >
+            Đặt lại tất cả Còn
+          </button>
+        ) : null}
+      </div>
+      <ul className={styles.list}>
+        {items.map(({ lot }) => {
+          const isUsedUp = Boolean(usedUpByLotId[lot.id]);
+          return (
+            <CheckInLotRow
+              key={lot.id}
+              lot={lot}
+              isUsedUp={isUsedUp}
+              disabled={disabled}
+              onToggle={() =>
+                onSelect(lot.id, isUsedUp ? "REMAINING" : "USED_UP")
+              }
+            />
+          );
+        })}
+      </ul>
+    </div>
   );
 }

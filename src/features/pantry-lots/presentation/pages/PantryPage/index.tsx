@@ -38,7 +38,7 @@ function PantryTopHeader({
 }) {
   const subtitle =
     lotCount !== null && lotCount > 0
-      ? `${lotCount} lô đang mở · Không cần nhập gram hay giá tiền`
+      ? `${lotCount} nguyên liệu đang mở · Không cần nhập gram hay giá tiền`
       : "Nhớ đồ giúp nhà mình · Không cần nhập gram hay giá tiền";
 
   return (
@@ -162,7 +162,7 @@ export function PantryPage({ request, isReadOnly }: PantryPageProps) {
       : "";
     setStatus((prev) => ({
       id: (prev?.id ?? 0) + 1,
-      text: `Đã cất ${result.createdLots.length} món vào bếp nhà${extra}`,
+      text: `Đã cất ${result.createdLots.length} món vào tủ lạnh${extra}`,
     }));
   };
 

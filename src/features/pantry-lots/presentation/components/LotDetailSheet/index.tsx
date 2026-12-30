@@ -27,6 +27,7 @@ export function LotDetailSheet({
     lot.ingredientId,
     lot.categoryCode,
     lot.label,
+    { spoiled: lot.derivedStatus === "REVIEW" },
   );
   const toneClass =
     badge.tone === "useSoon"

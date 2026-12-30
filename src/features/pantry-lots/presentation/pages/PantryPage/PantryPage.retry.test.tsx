@@ -41,7 +41,7 @@ it("[SPEC-013] TC-154 lỗi mạng giữ giỏ và thử lại cùng body, chặ
   expect(bodies).toHaveLength(2);
   expect(bodies[1]).toEqual(bodies[0]);
   expect(screen.getByRole("status")).toHaveTextContent(
-    "Đã cất 1 món vào bếp nhà",
+    "Đã cất 1 món vào tủ lạnh",
   );
 });
 
@@ -54,7 +54,7 @@ it("[SPEC-013] TC-154 sửa giỏ bỏ lỗi cũ, mở lại xóa thông báo k�
     );
     const sheet = within(screen.getByRole("dialog"));
     expect(
-      screen.queryByText("Đã cất 1 món vào bếp nhà"),
+      screen.queryByText("Đã cất 1 món vào tủ lạnh"),
     ).not.toBeInTheDocument();
     await user.type(
       sheet.getByRole("textbox", { name: "Tên món cần cất" }),
@@ -62,7 +62,7 @@ it("[SPEC-013] TC-154 sửa giỏ bỏ lỗi cũ, mở lại xóa thông báo k�
     );
     await user.click(sheet.getByRole("button", { name: "Cất 1 món" }));
     expect(
-      await screen.findByText("Đã cất 1 món vào bếp nhà"),
+      await screen.findByText("Đã cất 1 món vào tủ lạnh"),
     ).toBeInTheDocument();
   }
 });
@@ -104,7 +104,7 @@ it("[SPEC-013] TC-155 thành công thông báo kèm nhắc rã đông từ máy 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
   );
   expect(screen.getByRole("status")).toHaveTextContent(
-    "Đã cất 1 món vào bếp nhà · Nhắc rã đông Đùi gà cho món Gà kho",
+    "Đã cất 1 món vào tủ lạnh · Nhắc rã đông Đùi gà cho món Gà kho",
   );
 });
 
@@ -167,7 +167,7 @@ it("[SPEC-013] TC-154 không để lượt tải lô cũ đang bay che mất lô
     "cá nục{Enter}",
   );
   await user.click(sheet.getByRole("button", { name: "Cất 1 món" }));
-  await screen.findByText("Đã cất 1 món vào bếp nhà");
+  await screen.findByText("Đã cất 1 món vào tủ lạnh");
   expect(await screen.findByText("Cá nục")).toBeInTheDocument();
   await act(async () => {
     heldReads[0]!(jsonRes(200, { lots: [makeTestLot()] }));

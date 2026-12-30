@@ -1,5 +1,6 @@
 .page,
-.searchField {
+.searchField,
+.filterStack {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -11,6 +12,17 @@
   max-width: 1040px;
 }
 
+.summaryText {
+  margin: 0;
+  color: var(--kitchen-color-text-secondary);
+  font: var(--kitchen-font-caption-weight) var(--kitchen-font-min-size) /
+    var(--kitchen-font-caption-line) var(--kitchen-font-family);
+}
+
+.filterStack {
+  gap: var(--kitchen-space-12);
+}
+
 .searchField {
   gap: var(--kitchen-space-8);
 }
@@ -20,11 +32,286 @@
     var(--kitchen-font-label-line) var(--kitchen-font-family);
 }
 
+.searchWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: var(--kitchen-space-12);
+  color: var(--kitchen-color-text-secondary);
+  display: inline-flex;
+  pointer-events: none;
+}
+
+.searchInput {
+  padding-left: 40px;
+}
+
 .chipBar,
+.marketBar {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--kitchen-space-8);
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  margin: -2px -2px -6px;
+  scrollbar-width: none;
+}
+
+.chipBar::-webkit-scrollbar,
+.marketBar::-webkit-scrollbar {
+  display: none;
+}
+
+.filterChip {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Mobile (< 768px): Kiểu B1 — Khối nhóm tách rời kiểu Things/iOS + nút thu gọn */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.sectionHeader {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kitchen-space-8);
+  padding: var(--kitchen-space-4) var(--kitchen-space-4) var(--kitchen-space-8);
+  color: var(--kitchen-color-text-secondary);
+}
+
+.sectionHeader:not(:first-child) {
+  margin-top: var(--kitchen-space-16);
+}
+
+.sectionHeaderFavorite {
+  color: var(--kitchen-color-source-kitchen-text);
+}
+
+.sectionHeaderLeft {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--kitchen-space-8);
+  min-width: 0;
+}
+
+.sectionHeaderTitle {
+  font: 700 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
+    var(--kitchen-font-family);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.sectionHeaderCount {
+  color: var(--kitchen-color-text-secondary);
+  font: var(--kitchen-font-caption-weight) var(--kitchen-font-min-size) /
+    var(--kitchen-font-caption-line) var(--kitchen-font-family);
+}
+
+.collapseButton {
+  min-height: 32px;
+  padding: 2px var(--kitchen-space-8);
+  border: 0;
+  border-radius: var(--kitchen-radius-pill);
+  background: transparent;
+  color: var(--kitchen-color-text-secondary);
+  font: 600 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
+    var(--kitchen-font-family);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kitchen-space-4);
+  cursor: pointer;
+}
+
+.collapseButton:hover {
+  background: var(--kitchen-color-surface-warm);
+  color: var(--kitchen-color-text-primary);
+}
+
+.dishCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--kitchen-color-surface);
+  border-left: var(--kitchen-border-1) solid var(--kitchen-color-border-subtle);
+  border-right: var(--kitchen-border-1) solid var(--kitchen-color-border-subtle);
+  border-bottom: var(--kitchen-border-1) solid #efeae2;
+}
+
+.cardInFavoriteGroup {
+  border-left-color: rgba(179, 78, 9, 0.24);
+  border-right-color: rgba(179, 78, 9, 0.24);
+}
+
+.dishCard:first-child,
+.sectionHeader + .dishCard {
+  border-top: var(--kitchen-border-1) solid var(--kitchen-color-border-subtle);
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+}
+
+.sectionHeaderFavorite + .dishCard {
+  border-top-color: rgba(179, 78, 9, 0.24);
+}
+
+.dishCard:last-child,
+.dishCard:has(+ .sectionHeader) {
+  border-bottom: var(--kitchen-border-1) solid
+    var(--kitchen-color-border-subtle);
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+}
+
+.cardInFavoriteGroup:last-child,
+.cardInFavoriteGroup:has(+ .sectionHeader) {
+  border-bottom-color: rgba(179, 78, 9, 0.24);
+}
+
+.cardTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kitchen-space-8);
+  padding: var(--kitchen-space-12) var(--kitchen-space-12)
+    var(--kitchen-space-12) var(--kitchen-space-16);
+}
+
+.cardMainTrigger {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--kitchen-space-4);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.desktopRoleLine {
+  display: none;
+}
+
+.dishTitleRow {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--kitchen-space-8);
+}
+
+.roleDot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--kitchen-radius-pill);
+  flex-shrink: 0;
+}
+
+.roleDotMain {
+  background: var(--kitchen-color-brand);
+}
+
+.roleDotSide {
+  background: var(--kitchen-color-success);
+}
+
+.roleCookText {
+  color: var(--kitchen-color-text-secondary);
+  font: var(--kitchen-font-caption-weight) var(--kitchen-font-min-size) /
+    var(--kitchen-font-caption-line) var(--kitchen-font-family);
+}
+
+.dishName {
+  margin: 0;
+  color: var(--kitchen-color-text-primary);
+  font: var(--kitchen-font-heading-weight) var(--kitchen-font-body-size) /
+    var(--kitchen-font-body-line) var(--kitchen-font-family);
+  overflow-wrap: anywhere;
+}
+
+.subInfoRow {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-left: var(--kitchen-space-16);
+}
+
+.ingredientLine,
+.mobileCookHint,
+.seedSourceChip {
+  color: var(--kitchen-color-text-secondary);
+  font: var(--kitchen-font-caption-weight) var(--kitchen-font-min-size) /
+    var(--kitchen-font-caption-line) var(--kitchen-font-family);
+  overflow-wrap: anywhere;
+}
+
+.customSourceChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px var(--kitchen-space-8);
+  border-radius: var(--kitchen-radius-pill);
+  background: var(--kitchen-color-source-kitchen-soft);
+  color: var(--kitchen-color-source-kitchen-text);
+  font: 700 var(--kitchen-font-min-size) / var(--kitchen-font-caption-line)
+    var(--kitchen-font-family);
+}
+
 .metaRow {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--kitchen-space-8);
+  gap: var(--kitchen-space-4);
+  padding-left: var(--kitchen-space-16);
+  margin-top: 2px;
+}
+
+.prepChip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px var(--kitchen-space-8);
+  border-radius: var(--kitchen-radius-pill);
+  background: var(--kitchen-color-info-soft);
+  color: var(--kitchen-color-info);
+  font: var(--kitchen-font-caption-weight) var(--kitchen-font-min-size) /
+    var(--kitchen-font-caption-line) var(--kitchen-font-family);
+}
+
+.cardActionSlot {
+  flex-shrink: 0;
+}
+
+.favButton {
+  min-width: var(--kitchen-touch-min);
+  min-height: var(--kitchen-touch-min);
+  padding: var(--kitchen-space-8);
+  border-radius: var(--kitchen-radius-pill);
+  border: 0;
+  background: transparent;
+  color: var(--kitchen-color-border-control);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kitchen-space-4);
+  cursor: pointer;
+}
+
+.favButtonSelected {
+  background: var(--kitchen-color-brand-soft);
+  color: var(--kitchen-color-review-text);
+}
+
+.favButtonText {
+  display: none;
 }
 
 .favDisabled[aria-disabled="true"] {
@@ -32,25 +319,7 @@
   cursor: wait;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--kitchen-card-gap);
-}
-
-.cardSpace {
-  justify-content: space-between;
-  gap: var(--kitchen-space-12);
-}
-
-.dishName {
-  margin: 0;
-  font-weight: var(--kitchen-font-heading-weight);
-  overflow-wrap: anywhere;
-}
-
 .favBadge {
-  align-self: flex-start;
   display: inline-flex;
   align-items: center;
   gap: var(--kitchen-space-4);
@@ -58,7 +327,8 @@
   border-radius: var(--kitchen-radius-pill);
   background: var(--kitchen-color-brand-soft);
   color: var(--kitchen-color-review-text);
-  font-weight: var(--kitchen-font-label-weight);
+  font: var(--kitchen-font-caption-weight) var(--kitchen-font-min-size) /
+    var(--kitchen-font-caption-line) var(--kitchen-font-family);
 }
 
 .stickyFeedback {
@@ -80,9 +350,80 @@
   color: var(--kitchen-color-text-secondary);
 }
 
+/* Web (>= 768px): Mẫu 1 Clean Bento Cards + Mẫu 4 Role Left Accent */
 @media (min-width: 768px) {
+  .chipBar,
+  .marketBar {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--kitchen-card-gap);
+  }
+
+  .sectionHeader {
+    padding: var(--kitchen-space-4) 0;
+  }
+
+  .sectionHeader:not(:first-child) {
+    margin-top: var(--kitchen-space-8);
+  }
+
+  .dishCard,
+  .dishCard:first-child,
+  .sectionHeader + .dishCard,
+  .dishCard:last-child,
+  .dishCard:has(+ .sectionHeader) {
+    border: var(--kitchen-border-1) solid var(--kitchen-color-border-subtle);
+    border-left-width: 4px;
+    border-radius: var(--kitchen-radius-12);
+  }
+
+  .cardRoleMain,
+  .cardRoleMain:first-child,
+  .sectionHeader + .cardRoleMain {
+    border-left-color: var(--kitchen-color-brand);
+  }
+
+  .cardRoleSide,
+  .cardRoleSide:first-child,
+  .sectionHeader + .cardRoleSide {
+    border-left-color: var(--kitchen-color-success);
+  }
+
+  .cardTopRow {
+    align-items: flex-start;
+    padding: var(--kitchen-space-16);
+    gap: var(--kitchen-space-12);
+    height: 100%;
+  }
+
+  .desktopRoleLine {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kitchen-space-8);
+  }
+
+  .roleDot,
+  .mobileCookHint {
+    display: none;
+  }
+
+  .subInfoRow,
+  .metaRow {
+    padding-left: 0;
+  }
+
+  .dishName {
+    font: var(--kitchen-font-heading-weight) var(--kitchen-font-heading-size) /
+      var(--kitchen-font-heading-line) var(--kitchen-font-family);
+  }
+
+  .metaRow {
+    gap: var(--kitchen-space-8);
+    margin-top: var(--kitchen-space-4);
   }
 }
 

@@ -102,12 +102,20 @@ describe("SettingsPage (K10)", () => {
     expect(switches).toHaveLength(1);
     expect(switches[0]).toHaveAttribute("aria-checked", "false");
 
-    // Thanh đáy mobile có đủ 5 tab gồm Cài đặt; thanh tiêu đề có nút Thông báo.
+    // Thanh đáy mobile có 4 tab điều hướng (Hôm nay, Tủ lạnh, Đi chợ, Cài đặt) + nút + Cất đồ ở giữa.
     const tabBar = screen.getByRole("navigation", { name: "Điều hướng chính" });
-    expect(within(tabBar).getAllByRole("link")).toHaveLength(5);
+    expect(within(tabBar).getAllByRole("link")).toHaveLength(4);
+    expect(
+      within(tabBar).getByRole("link", { name: "Tủ lạnh" }),
+    ).toHaveAttribute("href", "/pantry");
     expect(
       within(tabBar).getByRole("link", { name: "Cài đặt" }),
     ).toHaveAttribute("href", "/settings");
+    expect(
+      within(tabBar).getByRole("button", {
+        name: "Cất đồ vào tủ bằng giọng nói",
+      }),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Thông báo" }),
     ).toBeInTheDocument();

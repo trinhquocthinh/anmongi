@@ -1,9 +1,9 @@
 import { NavLink } from "react-router";
 import styles from "../AppShell.module.css";
 import { ShellIcon } from "./ShellIcons";
-import { PRIMARY_NAV_ITEMS } from "./TabBar";
+import { SIDEBAR_NAV_ITEMS } from "./TabBar";
 
-const TOP_NAV_ITEMS = PRIMARY_NAV_ITEMS.filter(
+const TOP_NAV_ITEMS = SIDEBAR_NAV_ITEMS.filter(
   (item) => item.to !== "/settings",
 );
 

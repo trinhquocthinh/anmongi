@@ -1,3 +1,4 @@
+import { useReconnectErrorState } from "../../../shared/hooks/useOnReconnect";
 import {
   PROCUREMENT_ERRORS,
   type DishDto,
@@ -108,7 +109,9 @@ export function useToggleFavoriteDish(api: DishCatalogApi) {
   const queryClient = useQueryClient();
   const isSavingRef = useRef(false);
   const [pendingDishId, setPendingDishId] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionError, setActionError] = useReconnectErrorState<string | null>(
+    null,
+  );
   const [status, setStatus] = useState<string | null>(null);
 
   const mutation = useMutation({
@@ -144,7 +147,7 @@ export function useToggleFavoriteDish(api: DishCatalogApi) {
           queryKey: KITCHEN_DISHES_QUERY_KEY,
         });
       }
-      setActionError(getErrorMessage(error));
+      setActionError(getErrorMessage(error), error);
     } finally {
       isSavingRef.current = false;
       setPendingDishId(null);

@@ -3,7 +3,7 @@ import { makePlannedDish } from "../../../../test/plannedDishesTestHelpers";
 import {
   formatDefrostReminderHeading,
   getVietnamGreeting,
-  pickNextPlannedDish,
+  sortPlannedDishes,
 } from "./kitchenTodayMeta";
 
 describe("kitchenTodayMeta", () => {
@@ -55,7 +55,7 @@ describe("kitchenTodayMeta", () => {
     );
   });
 
-  it("chọn món kế tiếp có sortOrder nhỏ nhất kể cả khi danh sách không theo thứ tự", () => {
+  it("xếp món theo sortOrder tăng dần kể cả khi danh sách không theo thứ tự", () => {
     const third = makePlannedDish({
       id: "11111111-1111-4111-8111-111111111103",
       sortOrder: 3,
@@ -81,7 +81,11 @@ describe("kitchenTodayMeta", () => {
       },
     });
 
-    expect(pickNextPlannedDish([third, second, first])?.id).toBe(first.id);
-    expect(pickNextPlannedDish([])).toBeNull();
+    expect(sortPlannedDishes([third, second, first])).toEqual([
+      first,
+      second,
+      third,
+    ]);
+    expect(sortPlannedDishes([])).toEqual([]);
   });
 });

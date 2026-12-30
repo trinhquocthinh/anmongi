@@ -1,4 +1,5 @@
-import { useState } from "react";
+import type { StorageZone } from "@trinhquocthinh/contracts";
+import type { DragEvent, TouchEvent } from "react";
 import { getIngredientIconSrc } from "../../../../../shared/constants/ingredientIcons";
 import {
   getLineStatus,
@@ -9,157 +10,204 @@ import {
   formatDayMonth,
 } from "../../../domain/pantryDates";
 import {
-  CATEGORY_OPTIONS,
+  LOT_SIZE_LABELS,
   STORAGE_ZONE_LABELS,
 } from "../../../domain/pantryLabels";
 import { BasketLineEditor, type LineActions } from "./BasketLineEditor";
-import { CategoryPicker } from "./ProductPicker";
+import {
+  GroupBanner,
+  NeedsCategoryBlock,
+  Suggestions,
+} from "./BasketLineParts";
+import type { BasketGroupKey, BasketGroupMeta } from "./BasketZonesView";
 import styles from "./StorePantrySheet.module.css";
 
-export function BasketLineRow({
-  line,
-  disabled,
-  actions,
-  onRemove,
-  onChoose,
-}: {
+interface BasketLineRowProps {
   line: PantryBasketLine;
+  group: BasketGroupKey;
+  groupHeader: BasketGroupMeta | null;
+  isDragging: boolean;
+  isDropTarget: boolean;
   disabled: boolean;
+  editing: boolean;
   actions: LineActions;
+  onDragStart: () => void;
+  onDragEnd: () => void;
+  onTouchMoveDrag: (event: TouchEvent) => void;
+  onTouchEndDrag: () => void;
+  onDragOverZone: (zone: StorageZone, event: DragEvent) => void;
+  onDropZone: (zone: StorageZone, event: DragEvent) => void;
+  onToggleEdit: () => void;
+  onCloseEdit: () => void;
   onRemove: () => void;
   onChoose: (product: NonNullable<PantryBasketLine["product"]>) => void;
+}
+
+function LineBody({
+  props,
+  status,
+  closeEditor,
+}: {
+  props: BasketLineRowProps;
+  status: ReturnType<typeof getLineStatus>;
+  closeEditor: () => void;
 }) {
-  const [editing, setEditing] = useState(false);
-  const status = getLineStatus(line);
-  const closeEditor = () => {
-    setEditing(false);
-    // Nút vừa bấm biến mất, trả tiêu điểm về dòng để bàn phím không lạc chỗ
-    document.getElementById(`basket-${line.id}`)?.focus();
-  };
+  const { line, disabled, editing, actions } = props;
   return (
-    <li id={`basket-${line.id}`} tabIndex={-1} className={styles.line}>
+    <>
       <LineSummary
         line={line}
+        canDrag={status === "READY" && !disabled && !editing}
         disabled={disabled}
         editing={editing}
-        onEdit={() => setEditing(!editing)}
-        onRemove={onRemove}
+        onTouchStartDrag={props.onDragStart}
+        onTouchMoveDrag={props.onTouchMoveDrag}
+        onTouchEndDrag={props.onTouchEndDrag}
+        onEdit={props.onToggleEdit}
+        onRemove={props.onRemove}
       />
-      {status === "NEEDS_PRODUCT" && (
+      {status === "NEEDS_PRODUCT" ? (
         <Suggestions
           line={line}
           disabled={disabled}
           onChoose={(product) => {
-            onChoose(product);
+            props.onChoose(product);
             closeEditor();
           }}
         />
-      )}
-      {status === "NEEDS_CATEGORY" && (
-        <div>
-          <p>Cần chọn loại</p>
-          <CategoryPicker
-            selected={line.categoryCode}
-            disabled={disabled}
-            onSelect={actions.category}
-          />
-        </div>
-      )}
-      {editing && (
+      ) : null}
+      {status === "NEEDS_CATEGORY" ? (
+        <NeedsCategoryBlock
+          selected={line.categoryCode}
+          disabled={disabled}
+          onSelect={actions.category}
+        />
+      ) : null}
+      {editing ? (
         <BasketLineEditor
           line={line}
           disabled={disabled}
           actions={actions}
           onDone={closeEditor}
         />
-      )}
+      ) : null}
+    </>
+  );
+}
+
+export function BasketLineRow(props: BasketLineRowProps) {
+  const { line, group, groupHeader, disabled, editing } = props;
+  const status = getLineStatus(line);
+  const zone = group === "TRIAGE" ? null : group;
+  const closeEditor = () => {
+    props.onCloseEdit();
+    document.getElementById(`basket-${line.id}`)?.focus();
+  };
+  return (
+    <li
+      id={`basket-${line.id}`}
+      tabIndex={-1}
+      data-group={group}
+      data-drop-zone={zone ?? undefined}
+      className={styles.lineSlot}
+      onDragOver={zone ? (e) => props.onDragOverZone(zone, e) : undefined}
+      onDrop={zone ? (e) => props.onDropZone(zone, e) : undefined}
+    >
+      {groupHeader ? (
+        <GroupBanner
+          header={groupHeader}
+          isDropTarget={props.isDropTarget}
+          onDragOverZone={props.onDragOverZone}
+          onDropZone={props.onDropZone}
+        />
+      ) : null}
+      <div
+        data-group={group}
+        data-dragging={props.isDragging ? "true" : "false"}
+        data-drop-active={props.isDropTarget ? "true" : "false"}
+        draggable={status === "READY" && !disabled && !editing}
+        onDragStart={(e) => {
+          e.dataTransfer.setData("text/plain", line.id);
+          e.dataTransfer.effectAllowed = "move";
+          props.onDragStart();
+        }}
+        onDragEnd={props.onDragEnd}
+        className={status === "READY" ? styles.lineCard : styles.triageItem}
+      >
+        <LineBody props={props} status={status} closeEditor={closeEditor} />
+      </div>
     </li>
   );
 }
 
-function Suggestions({
-  line,
-  disabled,
-  onChoose,
-}: {
+interface LineSummaryProps {
   line: PantryBasketLine;
-  disabled: boolean;
-  onChoose: (product: NonNullable<PantryBasketLine["product"]>) => void;
-}) {
-  return (
-    <div className={styles.suggestions}>
-      <p>Cần chọn món</p>
-      {line.candidates.map((p) => (
-        <button
-          type="button"
-          key={p.code}
-          disabled={disabled}
-          onClick={() => onChoose(p)}
-        >
-          {p.name}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function LineSummary({
-  line,
-  disabled,
-  editing,
-  onEdit,
-  onRemove,
-}: {
-  line: PantryBasketLine;
+  canDrag: boolean;
   disabled: boolean;
   editing: boolean;
+  onTouchStartDrag: () => void;
+  onTouchMoveDrag: (event: TouchEvent) => void;
+  onTouchEndDrag: () => void;
   onEdit: () => void;
   onRemove: () => void;
-}) {
+}
+
+function LineSummary(p: LineSummaryProps) {
+  const { line, canDrag, disabled, editing } = p;
   const date = computePreviewReviewDate(line);
+  const iconSrc = getIngredientIconSrc(
+    line.product?.ingredientId,
+    line.categoryCode,
+    line.label,
+    { productCode: line.product?.code },
+  );
   return (
     <div className={styles.lineSummary}>
-      <img
-        src={getIngredientIconSrc(
-          line.product?.ingredientId,
-          line.categoryCode,
-          line.label,
-        )}
-        width={36}
-        height={36}
-        alt=""
-      />
+      {canDrag ? (
+        <span
+          className={styles.dragHandle}
+          aria-hidden="true"
+          title="Kéo sang ngăn khác"
+          onTouchStart={p.onTouchStartDrag}
+          onTouchMove={p.onTouchMoveDrag}
+          onTouchEnd={p.onTouchEndDrag}
+          onTouchCancel={p.onTouchEndDrag}
+        >
+          ⋮⋮
+        </span>
+      ) : null}
+      <img src={iconSrc} width={36} height={36} alt="" />
       <div className={styles.lineText}>
         <strong>{line.label}</strong>
-        {line.categoryCode && (
-          <span className={styles.categoryLabel}>
-            {CATEGORY_OPTIONS.find((c) => c.code === line.categoryCode)?.label}
+        {line.storageZone && date ? (
+          <span className={styles.lineMeta}>
+            {STORAGE_ZONE_LABELS[line.storageZone]}
+            {line.lotSize ? ` · ${LOT_SIZE_LABELS[line.lotSize]}` : ""} · Nhắc
+            xem lại {formatDayMonth(date)}
           </span>
-        )}
-        {line.storageZone && date && (
-          <span>
-            {STORAGE_ZONE_LABELS[line.storageZone]} · Nhắc xem lại{" "}
-            {formatDayMonth(date)}
-          </span>
-        )}
+        ) : null}
       </div>
-      <button
-        type="button"
-        aria-label={`Sửa ${line.label}`}
-        aria-expanded={editing}
-        disabled={disabled}
-        onClick={onEdit}
-      >
-        Sửa
-      </button>
-      <button
-        type="button"
-        aria-label={`Bỏ ${line.label}`}
-        disabled={disabled}
-        onClick={onRemove}
-      >
-        Bỏ
-      </button>
+      <div className={styles.rowActions}>
+        <button
+          type="button"
+          className={styles.rowButton}
+          aria-label={`Sửa ${line.label}`}
+          aria-expanded={editing}
+          disabled={disabled}
+          onClick={p.onEdit}
+        >
+          Sửa
+        </button>
+        <button
+          type="button"
+          className={`${styles.rowButton} ${styles.removeButton}`}
+          aria-label={`Bỏ ${line.label}`}
+          disabled={disabled}
+          onClick={p.onRemove}
+        >
+          Bỏ
+        </button>
+      </div>
     </div>
   );
 }
