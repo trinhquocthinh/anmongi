@@ -186,6 +186,14 @@ for method in GET POST; do
     check "$method $path trả 404" test "$(curl -sS --max-time 5 -X "$method" -o /dev/null -w '%{http_code}' "$BASE$path")" = 404
   done
 done
+
+# Không có đường xuất lịch: thiếu luật .ics thì nginx trả 200 kèm HTML (TC-139).
+for path in /x.ics /today.ics/ /today%2eics /calendar/today.ICS '/today.ics?a=1'; do
+  for cookie in "" "$SESSION_COOKIE"; do
+    check "$path (cookie: ${cookie:+có}) trả 404" req 404 "$path" "$cookie"
+    check_sec_headers "$path 404"
+  done
+done
 check "robots.txt cho phép đọc" grep -qx 'Allow: /' "$TMP/body_robots_txt"
 check "probe của SIT chạy được" docker exec "$CID" wget -q -O /dev/null http://127.0.0.1:8080/
 
