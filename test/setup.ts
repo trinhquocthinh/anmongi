@@ -20,6 +20,11 @@ if (typeof HTMLDialogElement !== "undefined") {
   }
 }
 
+// jsdom chưa cài window.scrollTo, ScrollRestoration gọi mỗi lần đổi màn
+if (typeof window !== "undefined") {
+  window.scrollTo = () => undefined;
+}
+
 afterEach(() => {
   cleanup();
 });

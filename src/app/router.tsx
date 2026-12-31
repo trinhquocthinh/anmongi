@@ -2,6 +2,7 @@ import {
   createBrowserRouter,
   Navigate,
   Outlet,
+  ScrollRestoration,
   useOutletContext,
   type RouteObject,
 } from "react-router";
@@ -54,7 +55,13 @@ function EmptyHydrateFallback() {
 
 function ScreenLayout() {
   const context = useOutletContext();
-  return <Outlet context={context} />;
+  return (
+    <>
+      <Outlet context={context} />
+      {/* Màn mới mở từ đầu trang; bấm Quay lại thì về đúng chỗ đang xem */}
+      <ScrollRestoration />
+    </>
+  );
 }
 
 export const appRoutes: RouteObject[] = [
