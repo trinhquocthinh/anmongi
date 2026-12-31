@@ -1,3 +1,4 @@
+import { OfflinePlannedBadge } from "../../../../../shared/components/OfflineQueueNotice";
 import type {
   DefrostReminderDto,
   PantryLotDto,
@@ -179,6 +180,7 @@ export function TodayHeroCard(props: TodayHeroCardProps) {
         </div>
         <div className={styles.heroTextBlock}>
           <h2 className={styles.heroDishTitle}>{dishName}</h2>
+          <OfflinePlannedBadge plannedDishId={nextDish?.id} />
           {subtitle ? (
             <p className={styles.heroReminderText}>{subtitle}</p>
           ) : null}

@@ -1,3 +1,4 @@
+import { captureWrite } from "../../../shared/offline/captureAction";
 import {
   checkInPlannedDishRequestSchema,
   checkInPlannedDishResponseSchema,
@@ -18,12 +19,24 @@ export function createCheckInApi(request: HttpRequestFn): CheckInApi {
         schema: checkInPreviewResponseSchema,
         ...signalOption(signal),
       }),
-    submitCheckIn: (plannedDishId, body) =>
-      request({
-        path: `/api/v1/kitchen/planned-dishes/${encodeURIComponent(plannedDishId)}/check-in`,
-        method: "POST",
-        body: checkInPlannedDishRequestSchema.parse(body),
-        schema: checkInPlannedDishResponseSchema,
-      }),
+    submitCheckIn: (plannedDishId, { clientCommandId, ...payload }) =>
+      captureWrite(
+        {
+          type: "PLANNED_DISH_CHECK_IN",
+          payload: { ...payload, plannedDishId },
+          clientCommandId,
+          label: "Check-in đã nấu",
+        },
+        () =>
+          request({
+            path: `/api/v1/kitchen/planned-dishes/${encodeURIComponent(plannedDishId)}/check-in`,
+            method: "POST",
+            body: checkInPlannedDishRequestSchema.parse({
+              ...payload,
+              clientCommandId,
+            }),
+            schema: checkInPlannedDishResponseSchema,
+          }),
+      ),
   };
 }

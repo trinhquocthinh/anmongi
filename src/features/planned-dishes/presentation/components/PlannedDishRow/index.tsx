@@ -1,3 +1,4 @@
+import { OfflinePlannedBadge } from "../../../../../shared/components/OfflineQueueNotice";
 import type { PlannedDishDto } from "@trinhquocthinh/contracts";
 import type { PointerEvent } from "react";
 import { RowActions } from "./RowActions";
@@ -70,6 +71,7 @@ export function PlannedDishRow(props: PlannedDishRowProps) {
         </span>
         <div className={styles.rowTitleGroup}>
           <h3 className={styles.dishTitle}>{item.dishSnapshot.name}</h3>
+          <OfflinePlannedBadge plannedDishId={item.id} />
         </div>
         {!isReadOnly ? (
           <span

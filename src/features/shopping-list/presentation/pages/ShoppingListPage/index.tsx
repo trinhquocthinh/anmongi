@@ -1,3 +1,5 @@
+import { OfflineQueueNotice } from "../../../../../shared/components/OfflineQueueNotice";
+import { useShoppingOverlay } from "./shoppingOffline";
 import { useMemo, useState } from "react";
 import type { HttpRequestFn } from "../../../../../shared/api/httpClient";
 import {
@@ -61,26 +63,32 @@ export function ShoppingListPage({
 }: ShoppingListPageProps) {
   const api = useMemo(() => createShoppingListApi(request), [request]);
   const plannedApi = useMemo(() => createPlannedDishesApi(request), [request]);
-  const list = useShoppingList(api, { isReadOnly: isReadOnly || !isOnline });
+  const list = useShoppingList(api, { isReadOnly });
   const { swap, queue, notice } = useShoppingSwap(plannedApi);
   const [storeOpen, setStoreOpen] = useState(false);
-  const disabled = isReadOnly || !isOnline || list.isSubmitting;
-  const bought = list.data?.boughtPendingStore ?? [];
-  const count = bought.filter(
-    (i) => i.isStorableCategory && !i.storedLotId,
-  ).length;
+  const overlay = useShoppingOverlay(list.data);
+  const disabled = isReadOnly || list.isSubmitting;
+  const bought = overlay.data.boughtPendingStore;
   return (
     <div className={styles.page}>
+      <OfflineQueueNotice />
       <PrefillDraftBanner saveItem={list.addItem} disabled={disabled} />
       <AddShoppingItemForm
         onAdd={list.addItem}
         disabled={disabled}
         errorMessage={list.errorMessage}
       />
-      <ShoppingFeedback list={list} queue={queue} notice={notice} />
-      {list.data && (
+      <ShoppingFeedback
+        list={list}
+        queue={queue}
+        notice={list.statusText ?? notice}
+      />
+      {(list.data || overlay.hasQueued) && (
         <ShoppingListContent
-          data={list.data}
+          data={overlay.data}
+          pendingIds={overlay.pendingIds}
+          localIds={overlay.localIds}
+          deleteDisabled={!isOnline}
           disabled={disabled}
           plannedDishes={queue.data?.items ?? []}
           onBought={(id) => void list.markBought(id)}
@@ -91,7 +99,7 @@ export function ShoppingListPage({
         />
       )}
       <ShoppingStoreBar
-        count={count}
+        items={bought}
         disabled={disabled}
         onOpen={() => setStoreOpen(true)}
       />
@@ -99,11 +107,11 @@ export function ShoppingListPage({
         <StoreBoughtBatchSheet
           api={api}
           items={bought}
-          isReadOnly={isReadOnly || !isOnline}
+          isReadOnly={isReadOnly}
           onClose={() => setStoreOpen(false)}
         />
       )}
-      <ShoppingSwapSheet swap={swap} disabled={isReadOnly || !isOnline} />
+      <ShoppingSwapSheet swap={swap} disabled={isReadOnly} />
     </div>
   );
 }

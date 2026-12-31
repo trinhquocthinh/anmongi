@@ -1,3 +1,4 @@
+import type { SavedLocally } from "../../../shared/utils/offline/SavedLocally";
 import { useQuery } from "@tanstack/react-query";
 import type { SupplyNeedDto } from "@trinhquocthinh/contracts";
 import { cleanSingleLineText } from "../../../shared/utils/prefill/cleanSingleLineText";
@@ -16,7 +17,7 @@ export function useShoppingList(
     queryKey: SHOPPING_LIST_QUERY_KEY,
     queryFn: ({ signal }) => api.getShoppingList(signal),
   });
-  const command = useShoppingCommand<SupplyNeedDto>(
+  const command = useShoppingCommand<SupplyNeedDto | SavedLocally>(
     [SHOPPING_LIST_QUERY_KEY],
     isReadOnly,
   );
@@ -60,6 +61,7 @@ export function useShoppingList(
     markBought,
     deleteItem,
     isSubmitting: command.isSubmitting,
+    statusText: command.statusText,
     errorMessage: command.errorMessage,
     resetError: command.resetError,
   };

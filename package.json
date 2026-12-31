@@ -47,6 +47,7 @@
     "eslint-import-resolver-typescript": "^4.4.6",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "fake-indexeddb": "6.2.9",
     "husky": "^9.1.7",
     "jscpd": "^5.4.3",
     "jsdom": "^31.3.0",
@@ -62,6 +63,7 @@
     "@fontsource/be-vietnam-pro": "5.3.1",
     "@tanstack/react-query": "^5.108.9",
     "@trinhquocthinh/contracts": "0.2.1",
+    "idb": "8.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.5"

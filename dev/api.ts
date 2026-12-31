@@ -1,3 +1,4 @@
+import { capture, mockIdentity } from "./captureRoutes";
 import { shoppingList, shoppingWrite } from "./shoppingRoutes";
 import * as c from "@trinhquocthinh/contracts";
 import { checkIn, defrost, preview } from "./checkInRoutes";
@@ -103,6 +104,9 @@ export function handleApi(
   body: unknown,
   headers: Record<string, unknown>,
 ) {
+  if (method === "GET" && url.pathname === "/api/v1/me") return mockIdentity();
+  if (method === "POST" && url.pathname === "/api/v1/capture-commands")
+    return capture(state, body, handleApi);
   const parts = url.pathname.replace(/^\/api\/v1\/kitchen\/?/, "").split("/");
   const command =
     body && typeof body === "object" && "clientCommandId" in body

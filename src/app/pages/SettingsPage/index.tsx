@@ -1,3 +1,4 @@
+import { SyncStatusGroup } from "./SyncStatusGroup";
 import { Link, useOutletContext } from "react-router";
 import { getAccountsUrls } from "../../accountsUrls";
 import type { AppShellOutletContext } from "../../AppShell";
@@ -40,25 +41,6 @@ function ExternalLinkIcon() {
       <path d="M15 3h6v6" />
       <path d="M10 14 21 3" />
       <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-    </svg>
-  );
-}
-
-function CheckCircleIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="16"
-      height="16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="m9 12 2 2 4-4" />
     </svg>
   );
 }
@@ -138,31 +120,6 @@ function AppSettingsGroup({
           </span>
           <ChevronRightIcon />
         </Link>
-      </div>
-    </section>
-  );
-}
-
-function SyncStatusGroup({ isOnline }: { isOnline: boolean }) {
-  return (
-    <section className={`${styles.card} ${styles.cardPadded}`}>
-      <h2 className={styles.groupTitle}>Đồng bộ & Ngoại tuyến trên máy</h2>
-      <div className={styles.syncBody}>
-        <span
-          className={
-            isOnline
-              ? `${styles.statusBadge} ${styles.captionText} ${styles.statusBadgeSuccess}`
-              : `${styles.statusBadge} ${styles.captionText} ${styles.statusBadgeWarning}`
-          }
-        >
-          {isOnline ? <CheckCircleIcon /> : null}
-          <span>{isOnline ? "Đã đồng bộ" : "Đang ngoại tuyến"}</span>
-        </span>
-        <p className={styles.captionText}>
-          {isOnline
-            ? "Kết nối ổn định với bếp nhà · 0 lệnh chờ gửi"
-            : "Mất kết nối mạng · Dữ liệu trên máy vẫn được giữ"}
-        </p>
       </div>
     </section>
   );

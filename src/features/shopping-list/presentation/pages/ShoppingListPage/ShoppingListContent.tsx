@@ -1,3 +1,4 @@
+import { OfflinePendingBadge } from "../../../../../shared/components/OfflineQueueNotice";
 import type { ShoppingListResponse } from "../../../domain/shoppingListTypes";
 import { SHOPPING_AISLE_ORDER } from "../../../domain/shoppingAisles";
 import {
@@ -79,6 +80,7 @@ export function ShoppingListContent({
               <li className={styles.boughtRow} key={item.id}>
                 <span aria-hidden="true">✓ </span>
                 {item.label}
+                {actions.pendingIds?.has(item.id) && <OfflinePendingBadge />}
               </li>
             ))}
           </ul>
@@ -89,14 +91,17 @@ export function ShoppingListContent({
 }
 
 export function ShoppingStoreBar({
-  count,
+  items,
   disabled,
   onOpen,
 }: {
-  count: number;
+  items: ShoppingListResponse["boughtPendingStore"];
   disabled: boolean;
   onOpen: () => void;
 }) {
+  const count = items.filter(
+    (i) => i.isStorableCategory && !i.storedLotId,
+  ).length;
   if (!count) return null;
   return (
     <div className={styles.storeBar}>

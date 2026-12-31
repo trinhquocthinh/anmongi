@@ -1,3 +1,4 @@
+import { OfflinePendingBadge } from "../../../../../shared/components/OfflineQueueNotice";
 import type {
   PlannedDishDto,
   ShoppingAisle,
@@ -8,6 +9,9 @@ import ui from "../../../../../shared/styles/kitchenUi.module.css";
 import styles from "../shoppingList.module.css";
 export interface ShoppingRowActions {
   disabled: boolean;
+  deleteDisabled?: boolean;
+  pendingIds?: ReadonlySet<string>;
+  localIds?: ReadonlySet<string>;
   plannedDishes: readonly PlannedDishDto[];
   onBought: (id: string) => void;
   onDelete: (id: string) => void;
@@ -44,13 +48,14 @@ function ShoppingRow({
         <input
           type="checkbox"
           aria-label={`Đã mua ${item.label}`}
-          disabled={actions.disabled}
+          disabled={actions.disabled || actions.localIds?.has(item.id)}
           checked={false}
           onChange={() => actions.onBought(item.id)}
         />
       </label>
       <div className={styles.rowContent}>
         <ShoppingRowLabel item={item} />
+        {actions.pendingIds?.has(item.id) && <OfflinePendingBadge />}
         {dishes.map((ref) => {
           const dish = actions.plannedDishes.find(
             (d) => d.id === ref.plannedDishId,
@@ -74,7 +79,11 @@ function ShoppingRow({
         type="button"
         className={ui.secondaryControl}
         aria-label={`Xóa ${item.label}`}
-        disabled={actions.disabled}
+        disabled={
+          actions.disabled ||
+          actions.deleteDisabled ||
+          actions.localIds?.has(item.id)
+        }
         onClick={() => actions.onDelete(item.id)}
       >
         Xóa

@@ -214,7 +214,9 @@ describe("AppShell: K01, S53, S91/S92 và title", () => {
 
     act(() => window.dispatchEvent(new Event("offline")));
     expect(
-      screen.getByText("Bạn đang mất kết nối. Dữ liệu trên máy vẫn được giữ."),
+      screen.getByText(
+        "Đang mất mạng — thao tác thêm, tick mua, đổi món, cất đồ hay check-in vẫn lưu trên máy và tự đồng bộ khi có sóng",
+      ),
     ).toBeInTheDocument();
     expect(
       screen.getByText("Hôm nay bếp nhà chưa có việc gấp."),

@@ -1,0 +1,49 @@
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--kitchen-space-24);
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--kitchen-space-16);
+}
+.card {
+  padding: var(--kitchen-space-20);
+  border: 1px solid var(--kitchen-color-border-subtle);
+  border-radius: var(--kitchen-radius-20);
+  background: var(--kitchen-color-surface);
+  overflow-wrap: anywhere;
+}
+.card h2 {
+  font-size: 1.125rem;
+}
+.card time {
+  color: var(--kitchen-color-text-secondary);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kitchen-space-12);
+}
+.actions button {
+  min-height: var(--kitchen-touch-min);
+  padding: var(--kitchen-space-12) var(--kitchen-space-16);
+  border: 1px solid var(--kitchen-color-brand);
+  border-radius: var(--kitchen-radius-8);
+  color: var(--kitchen-color-brand);
+  background: var(--kitchen-color-surface);
+  font: inherit;
+  cursor: pointer;
+}
+.actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.title {
+  margin: 0 0 var(--kitchen-space-16);
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
