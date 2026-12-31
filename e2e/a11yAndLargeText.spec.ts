@@ -86,10 +86,10 @@ async function auditSingleScreen(
   return buttonCount;
 }
 
-test.describe("TC-140 SPEC-052: Kiểm tra a11y, Chữ lớn và nội dung", () => {
+test.describe("TC-140.core SPEC-052: Kiểm tra a11y, Chữ lớn và nội dung", () => {
   for (const viewport of VIEWPORTS) {
     for (const mode of TEXT_MODES) {
-      test(`TC-140 SPEC-052: ${viewport.width}x${viewport.height} (${mode.label})`, async ({
+      test(`TC-140.core SPEC-052: ${viewport.width}x${viewport.height} (${mode.label})`, async ({
         browser,
       }) => {
         let checkedButtons = 0;

@@ -5,7 +5,13 @@ import { defineConfig } from "@playwright/test";
 // Chạy E2E trên bản build production với Chrome sẵn trên máy (không tải browser)
 export default defineConfig({
   testDir: "./e2e",
-  testIgnore: ["**/._*"],
+  testIgnore: [
+    "**/._*",
+    "**/prefillPrivacy.spec.ts",
+    "**/logoutAndOffline.spec.ts",
+    "**/bffMultiTab.spec.ts",
+    "**/securityAudit.spec.ts",
+  ],
   outputDir: process.env.CI
     ? "test-results"
     : path.join(os.tmpdir(), "anmongi-playwright-results"),

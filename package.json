@@ -18,7 +18,8 @@
     "knip": "knip --production",
     "perf:budget": "node scripts/perf-budget.mjs",
     "verify": "yarn typecheck && yarn lint && prettier --check . && yarn test && yarn dup && yarn knip && yarn build && yarn perf:budget",
-    "dev:backend": "ANMONGI_DEV_API=backend vite"
+    "dev:backend": "ANMONGI_DEV_API=backend vite",
+    "test:e2e:sit": "playwright test --config playwright.sit.config.ts"
   },
   "lint-staged": {
     "*.{js,mjs,ts,tsx}": [
