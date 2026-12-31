@@ -78,9 +78,9 @@ for (const [name, input, output] of [
           .locator("p")
           .first(),
       ).toHaveText(output!);
-      expect
-        .soft(new URL(page.url()).search === "", "URL chưa sạch")
-        .toBe(true);
+      const prefillInURL = () =>
+        new URL(page.url()).searchParams.has("prefillText");
+      expect(prefillInURL(), "URL còn prefillText").toBe(false);
       await historyClean(page, output!);
       await page.reload();
       await expect(
@@ -89,6 +89,7 @@ for (const [name, input, output] of [
       await expect(
         page.getByRole("region", { name: "Bản nháp đi chợ" }),
       ).toHaveCount(0);
+      expect(prefillInURL(), "F5 còn prefillText trên URL").toBe(false);
       await historyClean(page, output!);
       expect(writes, "Điền sẵn đã tự ghi dữ liệu").toBe(0);
     } finally {
