@@ -19,6 +19,15 @@ import { applyInitialLargeText } from "./app/useLargeText";
 applyInitialLargeText();
 
 const queryClient = createQueryClient();
+void import("./shared/offline/flushQueue").then(({ startOfflineSync }) => {
+  startOfflineSync(() => queryClient.invalidateQueries());
+});
+
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  void navigator.serviceWorker.register("/sw.js").catch(() => {
+    // The local queue also works without service-worker support.
+  });
+}
 const router = createAppRouter(appRoutes);
 const rootElement = document.getElementById("root");
 

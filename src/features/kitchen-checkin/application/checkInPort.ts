@@ -1,3 +1,4 @@
+import type { SavedLocally } from "../../../shared/utils/offline/SavedLocally";
 import type {
   CheckInPlannedDishRequest,
   CheckInPlannedDishResponse,
@@ -16,5 +17,5 @@ export interface CheckInApi {
   submitCheckIn(
     plannedDishId: string,
     body: CheckInPlannedDishRequest,
-  ): Promise<CheckInPlannedDishResponse>;
+  ): Promise<CheckInPlannedDishResponse | SavedLocally>;
 }

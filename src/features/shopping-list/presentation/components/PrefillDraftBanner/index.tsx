@@ -1,10 +1,7 @@
 import { useLayoutEffect } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { usePrefillDraft } from "../../../application/usePrefillDraft";
-import type {
-  AddShoppingItemDraft,
-  SupplyNeedDto,
-} from "../../../domain/shoppingListTypes";
+import type { AddShoppingItemDraft } from "../../../domain/shoppingListTypes";
 import { PANTRY_INPUT_PRIVACY_HINT } from "../../../../../shared/constants/pantryLabels";
 import ui from "../../../../../shared/styles/kitchenUi.module.css";
 import styles from "../shoppingList.module.css";
@@ -12,7 +9,7 @@ export function PrefillDraftBanner({
   saveItem,
   disabled,
 }: {
-  saveItem: (draft: AddShoppingItemDraft) => Promise<SupplyNeedDto | null>;
+  saveItem: (draft: AddShoppingItemDraft) => Promise<unknown>;
   disabled: boolean;
 }) {
   const location = useLocation();

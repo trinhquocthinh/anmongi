@@ -101,7 +101,7 @@ describe("createShoppingListApi", () => {
     const bought = await api.markShoppingItemBought(ITEM_ID, {
       clientCommandId: cmd1,
     });
-    expect(bought.status).toBe("BOUGHT");
+    expect(bought).toMatchObject({ status: "BOUGHT" });
     expect(fetchMock.mock.calls[0]?.[0]).toBe(
       `/api/v1/kitchen/shopping-items/${ITEM_ID}/bought`,
     );

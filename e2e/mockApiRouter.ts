@@ -101,6 +101,8 @@ async function handleInterceptedRoute(
   }
 
   if (
+    url.pathname === "/api/v1/me" ||
+    url.pathname === "/api/v1/capture-commands" ||
     url.pathname.startsWith("/api/v1/kitchen/shopping-items") ||
     url.pathname === "/api/v1/kitchen/pantry-lots/store-from-bought"
   ) {

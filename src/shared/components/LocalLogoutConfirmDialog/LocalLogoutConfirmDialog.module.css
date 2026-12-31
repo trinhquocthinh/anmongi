@@ -1,0 +1,44 @@
+.dialog {
+  max-width: min(520px, calc(100vw - 32px));
+  padding: var(--kitchen-space-24);
+  border: 1px solid var(--kitchen-color-border-subtle);
+  border-radius: var(--kitchen-radius-20);
+  background: var(--kitchen-color-surface);
+  color: var(--kitchen-color-text-primary);
+}
+.dialog::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kitchen-space-12);
+}
+.actions button {
+  min-height: var(--kitchen-touch-min);
+  padding: var(--kitchen-space-12) var(--kitchen-space-16);
+  border: 1px solid var(--kitchen-color-border-subtle);
+  border-radius: var(--kitchen-radius-8);
+  background: var(--kitchen-color-surface);
+  color: var(--kitchen-color-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.actions .primary {
+  background: var(--kitchen-color-brand);
+  color: white;
+}
+.actions .danger {
+  color: var(--kitchen-color-danger);
+  border-color: currentColor;
+}
+.actions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.warning {
+  padding: var(--kitchen-space-12);
+  background: var(--kitchen-color-warning-soft);
+  color: var(--kitchen-color-warning);
+  border-radius: var(--kitchen-radius-8);
+}

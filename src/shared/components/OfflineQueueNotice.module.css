@@ -1,0 +1,10 @@
+.pending {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--kitchen-space-4) var(--kitchen-space-8);
+  border-radius: var(--kitchen-radius-pill);
+  color: var(--kitchen-color-warning);
+  background: var(--kitchen-color-warning-soft);
+  font: var(--kitchen-font-caption-weight) var(--kitchen-font-caption-size) /
+    var(--kitchen-font-caption-line) var(--kitchen-font-family);
+}

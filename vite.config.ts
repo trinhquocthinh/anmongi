@@ -43,6 +43,16 @@ export default defineConfig({
     outDir: "dist",
     manifest: true,
     rolldownOptions: {
+      input: {
+        app: fileURLToPath(new URL("./index.html", import.meta.url)),
+        sw: fileURLToPath(
+          new URL("./src/sw/serviceWorker.ts", import.meta.url),
+        ),
+      },
+      output: {
+        entryFileNames: (chunk) =>
+          chunk.name === "sw" ? "sw.js" : "assets/[name]-[hash].js",
+      },
       treeshake: {
         // Contracts chỉ khai báo schema/hằng số; package.json thiếu "sideEffects" nên vẫn gói phần không dùng.
         moduleSideEffects: [

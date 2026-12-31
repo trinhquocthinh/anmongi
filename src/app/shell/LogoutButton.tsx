@@ -1,8 +1,11 @@
-import { useState } from "react";
-import { ApiError } from "../../shared/api/ApiError";
-import { getErrorMessage } from "../../shared/utils/errors/getErrorMessage";
-import { appHttpClient } from "../apiClient";
+import { lazy, Suspense, useState } from "react";
 import styles from "./LogoutButton.module.css";
+
+const ConfirmDialog = lazy(async () => {
+  const { LocalLogoutConfirmDialog } =
+    await import("../../shared/components/LocalLogoutConfirmDialog");
+  return { default: LocalLogoutConfirmDialog };
+});
 
 interface LogoutButtonProps {
   label: string;
@@ -21,32 +24,7 @@ export function LogoutButton({
   className,
   onRedirect = redirectToRoot,
 }: LogoutButtonProps) {
-  const [isPending, setIsPending] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  const handleClick = async () => {
-    if (isPending) {
-      return;
-    }
-    setIsPending(true);
-    setErrorMessage(null);
-    try {
-      await appHttpClient({
-        path: "/api/v1/sessions/current",
-        method: "DELETE",
-        schema: null,
-      });
-      // Điều hướng toàn trang để xóa sạch bộ nhớ đệm phiên trong RAM.
-      onRedirect("/");
-    } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
-        onRedirect("/");
-        return;
-      }
-      setErrorMessage(getErrorMessage(error));
-      setIsPending(false);
-    }
-  };
+  const [open, setOpen] = useState(false);
 
   const baseButtonClass =
     variant === "header" ? styles.buttonHeader : styles.button;
@@ -57,20 +35,23 @@ export function LogoutButton({
     <div className={wrapperClass}>
       <button
         type="button"
-        disabled={isPending}
+        disabled={open}
         className={
           className ? `${baseButtonClass} ${className}` : baseButtonClass
         }
         onClick={() => {
-          void handleClick();
+          setOpen(true);
         }}
       >
         {label}
       </button>
-      {errorMessage ? (
-        <p role="alert" className={styles.error}>
-          {errorMessage}
-        </p>
+      {open ? (
+        <Suspense fallback={<p role="status">Đang mở xác nhận…</p>}>
+          <ConfirmDialog
+            onClose={() => setOpen(false)}
+            onRedirect={onRedirect}
+          />
+        </Suspense>
       ) : null}
     </div>
   );

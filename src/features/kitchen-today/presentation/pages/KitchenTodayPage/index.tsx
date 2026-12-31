@@ -1,3 +1,4 @@
+import { OfflineQueueNotice } from "../../../../../shared/components/OfflineQueueNotice";
 import { useCallback, useMemo, useRef } from "react";
 import { useNavigate } from "react-router";
 import type { HttpRequestFn } from "../../../../../shared/api/httpClient";
@@ -116,6 +117,7 @@ export function KitchenTodayPage({
   } = useTodayPageState(request, isReadOnly);
   return (
     <div className={styles.page}>
+      <OfflineQueueNotice />
       <p ref={greetingRef} tabIndex={-1} className={styles.srGreeting}>
         {getVietnamGreeting()}
       </p>

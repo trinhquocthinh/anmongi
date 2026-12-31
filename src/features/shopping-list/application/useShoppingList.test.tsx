@@ -1,3 +1,4 @@
+import type { SavedLocally } from "../../../shared/utils/offline/SavedLocally";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type {
@@ -92,7 +93,7 @@ describe("useShoppingList", () => {
 
     await waitFor(() => expect(result.current.data).toEqual(EMPTY_RESPONSE));
 
-    let added: SupplyNeedDto | null = null;
+    let added: SupplyNeedDto | SavedLocally | null = null;
     await act(async () => {
       added = await result.current.addItem({ label: "Trứng gà" });
     });
@@ -162,7 +163,7 @@ describe("useShoppingList", () => {
     });
     await act(async () => {
       const bought = await result.current.markBought(ITEM_ID);
-      expect(bought?.status).toBe("BOUGHT");
+      expect(bought).toMatchObject({ status: "BOUGHT" });
     });
     expect(markShoppingItemBought.mock.calls[0]?.[1].clientCommandId).toBe(
       markShoppingItemBought.mock.calls[1]?.[1].clientCommandId,
@@ -173,7 +174,7 @@ describe("useShoppingList", () => {
     });
     await act(async () => {
       const deleted = await result.current.deleteItem(ITEM_ID);
-      expect(deleted?.id).toBe(ITEM_ID);
+      expect(deleted).toMatchObject({ id: ITEM_ID });
     });
     expect(deleteShoppingItem.mock.calls[0]?.[1]).toBe(
       deleteShoppingItem.mock.calls[1]?.[1],

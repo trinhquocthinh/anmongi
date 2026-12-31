@@ -2,9 +2,13 @@ import { PROCUREMENT_ERRORS } from "@trinhquocthinh/contracts";
 import { ApiError } from "../../api/ApiError";
 import { NetworkError } from "../../api/NetworkError";
 import { GENERIC_ERROR_MESSAGE } from "../../constants/genericErrorMessage";
+import { NotSavedLocallyError } from "./NotSavedLocallyError";
 
 const NETWORK_ERROR_MESSAGE =
   "Bạn đang mất kết nối. Dữ liệu trên máy vẫn được giữ.";
+
+const NOT_SAVED_MESSAGE =
+  "Bạn đang mất kết nối. Thao tác chưa được lưu trên máy, hãy thử lại khi có mạng.";
 
 function appendSupportCode(message: string, requestId: string | null): string {
   if (!requestId) {
@@ -14,8 +18,12 @@ function appendSupportCode(message: string, requestId: string | null): string {
 }
 
 export function getErrorMessage(error: unknown): string {
+  if (error instanceof NotSavedLocallyError) {
+    return error.message;
+  }
+
   if (error instanceof NetworkError) {
-    return NETWORK_ERROR_MESSAGE;
+    return error.notSaved ? NOT_SAVED_MESSAGE : NETWORK_ERROR_MESSAGE;
   }
 
   if (error instanceof ApiError) {

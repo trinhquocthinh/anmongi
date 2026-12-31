@@ -33,7 +33,10 @@ export function StatusBanners({
     <div className={styles.banners}>
       {!isOnline ? (
         <div role="status" className={styles.bannerWarning}>
-          <span>Bạn đang mất kết nối. Dữ liệu trên máy vẫn được giữ.</span>
+          <span>
+            Đang mất mạng — thao tác thêm, tick mua, đổi món, cất đồ hay
+            check-in vẫn lưu trên máy và tự đồng bộ khi có sóng
+          </span>
         </div>
       ) : null}
 

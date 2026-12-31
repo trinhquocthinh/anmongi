@@ -16,6 +16,8 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:4175",
     channel: "chrome",
+    // page.route không thấy request do service worker gửi đi.
+    serviceWorkers: "block",
   },
   webServer: {
     command: "yarn build && yarn vite preview --port 4175 --strictPort",

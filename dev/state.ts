@@ -104,6 +104,10 @@ export function createState(newKitchen = false) {
     cookedDates: {} as Record<string, string>,
     completedDefrost: new Set<string>(),
     commands: new Map<string, { signature: string; body: unknown }>(),
+    captureResults: new Map<
+      string,
+      import("@trinhquocthinh/contracts").CaptureResult
+    >(),
   };
 }
 

@@ -1,3 +1,4 @@
+import type { SavedLocally } from "../../../shared/utils/offline/SavedLocally";
 import type {
   AddPlannedDishRequest,
   DishRole,
@@ -70,5 +71,5 @@ export interface PlannedDishesApi {
   swapPlannedDish(
     id: string,
     body: SwapPlannedDishRequest,
-  ): Promise<SwapPlannedDishResponse>;
+  ): Promise<SwapPlannedDishResponse | SavedLocally>;
 }

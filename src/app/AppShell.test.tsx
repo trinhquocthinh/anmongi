@@ -186,14 +186,13 @@ describe("Router và AppShell", () => {
     expect(peekPendingPrefill()).toBe("ca chua");
     expect(screen.getByTestId("gate")).toHaveTextContent("0");
 
-    await act(async () => {
-      await router.navigate("/settings");
-    });
+    await act(async () => router.navigate("/settings"));
     expect(router.state.location.pathname).toBe("/settings");
   });
 
   it("hiện dải mất mạng, dải 401 chỉ encode pathname và ẩn dải 401 khi gọi thành công sau đó", async () => {
-    const offlineText = "Bạn đang mất kết nối. Dữ liệu trên máy vẫn được giữ.";
+    const offlineText =
+      "Đang mất mạng — thao tác thêm, tick mua, đổi món, cất đồ hay check-in vẫn lưu trên máy và tự đồng bộ khi có sóng";
     let pingCount = 0;
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = typeof input === "string" ? input : input.toString();

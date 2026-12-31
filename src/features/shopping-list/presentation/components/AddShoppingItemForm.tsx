@@ -1,8 +1,5 @@
 import { useId, useState, type FormEvent } from "react";
-import type {
-  AddShoppingItemDraft,
-  SupplyNeedDto,
-} from "../../domain/shoppingListTypes";
+import type { AddShoppingItemDraft } from "../../domain/shoppingListTypes";
 import { PANTRY_INPUT_PRIVACY_HINT } from "../../../../shared/constants/pantryLabels";
 import ui from "../../../../shared/styles/kitchenUi.module.css";
 import styles from "./shoppingList.module.css";
@@ -12,7 +9,7 @@ export function AddShoppingItemForm({
   errorMessage,
 }: {
   disabled: boolean;
-  onAdd: (draft: AddShoppingItemDraft) => Promise<SupplyNeedDto | null>;
+  onAdd: (draft: AddShoppingItemDraft) => Promise<unknown>;
   errorMessage: string | null;
 }) {
   const [label, setLabel] = useState("");

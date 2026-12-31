@@ -1,3 +1,4 @@
+import type { SavedLocally } from "../../../shared/utils/offline/SavedLocally";
 import { KITCHEN_STATUS_QUERY_KEY } from "../../../shared/constants/kitchenStatusQueryKey";
 import type { StoreFromBoughtResponse } from "@trinhquocthinh/contracts";
 import { DEFROST_REMINDER_QUERY_KEY } from "../../../shared/constants/defrostReminderQueryKey";
@@ -27,7 +28,7 @@ export function useStoreFromBought(
   api: ShoppingListApi,
   { isReadOnly = false } = {},
 ) {
-  const command = useShoppingCommand<StoreFromBoughtResponse>(
+  const command = useShoppingCommand<StoreFromBoughtResponse | SavedLocally>(
     STORE_QUERY_KEYS,
     isReadOnly,
   );

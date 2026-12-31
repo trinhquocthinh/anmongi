@@ -1,3 +1,4 @@
+import { captureWrite } from "../../../shared/offline/captureAction";
 import {
   addPlannedDishRequestSchema,
   marketIngredientGroupSchema,
@@ -45,13 +46,25 @@ function createSwapApi(
         ...signalOption(signal),
       });
     },
-    swapPlannedDish: (id, body) =>
-      request({
-        path: `/api/v1/kitchen/planned-dishes/${encodeURIComponent(id)}/swap`,
-        method: "POST",
-        body: swapPlannedDishRequestSchema.parse(body),
-        schema: swapPlannedDishResponseSchema,
-      }),
+    swapPlannedDish: (id, { clientCommandId, ...payload }) =>
+      captureWrite(
+        {
+          type: "PLANNED_DISH_SWAP",
+          payload: { ...payload, plannedDishId: id },
+          clientCommandId,
+          label: "Đổi món ngay tại chợ",
+        },
+        () =>
+          request({
+            path: `/api/v1/kitchen/planned-dishes/${encodeURIComponent(id)}/swap`,
+            method: "POST",
+            body: swapPlannedDishRequestSchema.parse({
+              ...payload,
+              clientCommandId,
+            }),
+            schema: swapPlannedDishResponseSchema,
+          }),
+      ),
   };
 }
 

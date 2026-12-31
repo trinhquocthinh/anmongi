@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import type { SupplyNeedDto } from "@trinhquocthinh/contracts";
 import { clearPrefillFromHistory } from "../../../shared/utils/prefill/prefillHistory";
 import {
   clearPendingPrefill,
@@ -11,7 +10,7 @@ import type { AddShoppingItemDraft } from "../domain/shoppingListTypes";
 
 interface PrefillDraftOptions {
   search: string;
-  saveItem: (draft: AddShoppingItemDraft) => Promise<SupplyNeedDto | null>;
+  saveItem: (draft: AddShoppingItemDraft) => Promise<unknown>;
   isReadOnly?: boolean;
 }
 function readDraft(search: string): string | null {

@@ -135,7 +135,7 @@ describe("K08 shopping list", () => {
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Thử lại" })).toBeInTheDocument();
   });
-  it.each([{ isReadOnly: true }, { isOnline: false }])(
+  it.each([{ isReadOnly: true }])(
     "disables writes and draft controls for %j",
     async (flags) => {
       renderShopping({
@@ -158,6 +158,18 @@ describe("K08 shopping list", () => {
       expect(screen.getByRole("checkbox")).toBeDisabled();
     },
   );
+  it("keeps queueable writes available offline and disables deletion", async () => {
+    renderShopping({
+      isOnline: false,
+      data: { ...emptyShopping, toBuy: [item()] },
+    });
+    await screen.findByRole("heading", { name: "Cần mua" });
+    expect(
+      screen.getByRole("button", { name: "+ Thêm đồ cần mua" }),
+    ).toBeEnabled();
+    expect(screen.getByRole("checkbox")).toBeEnabled();
+    expect(screen.getByRole("button", { name: /Xóa/ })).toBeDisabled();
+  });
   it("TC-134.core renders prefill literally, synchronizes URL/router, saves only explicitly and never repeats after remount", async () => {
     const user = userEvent.setup();
     const text = "<img src=x onerror=alert(1)>";

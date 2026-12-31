@@ -9,9 +9,10 @@ import {
 import { AppShell } from "./AppShell";
 import { RouteErrorBoundary } from "./pages/RouteErrorBoundary";
 
-async function loadScreenPlaceholder() {
-  const { ScreenPlaceholder } = await import("./pages/ScreenPlaceholder");
-  return { Component: ScreenPlaceholder };
+async function loadCaptureReview() {
+  const { OfflineRejectedDrawer } =
+    await import("../shared/components/OfflineRejectedDrawer");
+  return { Component: OfflineRejectedDrawer };
 }
 
 async function loadSettingsPage() {
@@ -89,7 +90,7 @@ export const appRoutes: RouteObject[] = [
           { path: "settings/kitchen-profile", lazy: loadOnboardingRoute },
           { path: "onboarding", lazy: loadOnboardingRoute },
           { path: "dishes", lazy: loadDishCatalogRoute },
-          { path: "capture/review", lazy: loadScreenPlaceholder },
+          { path: "capture/review", lazy: loadCaptureReview },
           { path: "*", lazy: loadNotFoundPage },
         ],
       },

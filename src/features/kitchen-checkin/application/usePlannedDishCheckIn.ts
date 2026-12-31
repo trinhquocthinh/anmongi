@@ -1,25 +1,16 @@
+import { executeCheckInSubmit } from "./executeCheckInSubmit";
+import { useOnlineStatus } from "../../../shared/hooks/useOnlineStatus";
+import { PLANNED_DISHES_QUERY_KEY } from "../../planned-dishes/application/plannedDishesPort";
+import type { PlannedDishQueueDto } from "@trinhquocthinh/contracts";
 import type { CheckInPreviewResponse } from "@trinhquocthinh/contracts";
-import {
-  useQuery,
-  useQueryClient,
-  type QueryClient,
-} from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  getOrCreateCommandId,
-  type PendingCommand,
-} from "../../../shared/utils/ids/pendingCommand";
+import { type PendingCommand } from "../../../shared/utils/ids/pendingCommand";
 import type { RouteNotice } from "../../../shared/utils/routeNotice";
 import {
-  buildCheckInCommandSignature,
-  CHECK_IN_SUCCESS_TEXT,
-  collectUsedUpLotIds,
   isPlannedDishTerminalError,
   leaveOnTerminalError,
-  resolveSubmitError,
-  syncCacheAfterCheckIn,
   type CheckInConflictState,
-  type SubmitErrorOutcome,
 } from "./checkInHelpers";
 import { buildCheckInPreviewQueryKey, type CheckInApi } from "./checkInPort";
 
@@ -34,59 +25,6 @@ interface SubmissionParams {
   isDishActive: (dishId: string) => boolean;
   refetchPreview: () => Promise<{ isError: boolean }>;
   onNavigateToToday: (notice: RouteNotice) => void;
-}
-
-async function executeCheckInSubmit(params: {
-  api: CheckInApi;
-  preview: CheckInPreviewResponse;
-  usedUpByLotId: Readonly<Record<string, boolean>>;
-  pendingRef: { current: PendingCommand | undefined };
-  queryClient: QueryClient;
-  isDishActive: (dishId: string) => boolean;
-  onNavigateToToday: (notice: RouteNotice) => void;
-}): Promise<SubmitErrorOutcome | null> {
-  const { api, preview, usedUpByLotId, pendingRef, queryClient } = params;
-  const usedUpLotIds = collectUsedUpLotIds(
-    preview.matchedOpenLots,
-    usedUpByLotId,
-  );
-  const sig = buildCheckInCommandSignature(
-    preview.plannedDish.id,
-    preview.plannedDish.version,
-    usedUpLotIds,
-  );
-  const pending = getOrCreateCommandId(pendingRef.current, sig);
-  pendingRef.current = pending;
-  try {
-    const res = await api.submitCheckIn(preview.plannedDish.id, {
-      clientCommandId: pending.commandId,
-      expectedVersion: preview.plannedDish.version,
-      usedUpLotIds,
-    });
-    pendingRef.current = undefined;
-    syncCacheAfterCheckIn(
-      queryClient,
-      preview.plannedDish.id,
-      res.openDefrostReminder,
-    );
-    if (params.isDishActive(preview.plannedDish.id)) {
-      params.onNavigateToToday({
-        tone: "success",
-        text: CHECK_IN_SUCCESS_TEXT,
-      });
-    }
-    return null;
-  } catch (error) {
-    const out = resolveSubmitError(
-      error,
-      preview.plannedDish,
-      queryClient,
-      params.onNavigateToToday,
-      params.isDishActive(preview.plannedDish.id),
-    );
-    if (out.clearPending) pendingRef.current = undefined;
-    return out;
-  }
 }
 
 function useConflictReload(
@@ -207,21 +145,12 @@ function useTerminalPreviewRedirect(
   }, [error, isDishActive, onNavigateToToday, plannedDishId, queryClient]);
 }
 
-export function usePlannedDishCheckIn(
+function usePreviewQuery(
   api: CheckInApi,
   plannedDishId: string,
-  options: {
-    isReadOnly: boolean;
-    onNavigateToToday: (notice: RouteNotice) => void;
-  },
+  isReadOnly: boolean,
 ) {
-  const { isReadOnly, onNavigateToToday } = options;
-  const isDishActive = useActiveDishGuard(plannedDishId);
-  const [usedUpByLotId, setUsedUpByLotId] = useState<
-    Readonly<Record<string, boolean>>
-  >({});
-
-  const previewQuery = useQuery({
+  return useQuery({
     queryKey: buildCheckInPreviewQueryKey(plannedDishId),
     queryFn: ({ signal }) => api.getPreview(plannedDishId, signal),
     enabled: !isReadOnly && plannedDishId.length > 0,
@@ -231,6 +160,25 @@ export function usePlannedDishCheckIn(
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
+}
+
+export function usePlannedDishCheckIn(
+  api: CheckInApi,
+  plannedDishId: string,
+  options: {
+    isReadOnly: boolean;
+    onNavigateToToday: (notice: RouteNotice) => void;
+  },
+) {
+  const { isReadOnly, onNavigateToToday } = options;
+  const isOnline = useOnlineStatus();
+  const queryClient = useQueryClient();
+  const isDishActive = useActiveDishGuard(plannedDishId);
+  const [usedUpByLotId, setUsedUpByLotId] = useState<
+    Readonly<Record<string, boolean>>
+  >({});
+
+  const previewQuery = usePreviewQuery(api, plannedDishId, isReadOnly);
 
   useTerminalPreviewRedirect(
     previewQuery.error,
@@ -246,10 +194,18 @@ export function usePlannedDishCheckIn(
     [],
   );
 
+  const cachedDish = queryClient
+    .getQueryData<PlannedDishQueueDto>(PLANNED_DISHES_QUERY_KEY)
+    ?.items.find((dish) => dish.id === plannedDishId);
+  const preview =
+    previewQuery.data ??
+    (!isOnline && cachedDish
+      ? { plannedDish: cachedDish, matchedOpenLots: [] }
+      : undefined);
   const submission = useCheckInSubmission({
     api,
     isReadOnly,
-    preview: previewQuery.data,
+    preview,
     usedUpByLotId,
     isDishActive,
     refetchPreview: () => previewQuery.refetch(),
@@ -257,8 +213,8 @@ export function usePlannedDishCheckIn(
   });
 
   return {
-    preview: isReadOnly ? undefined : previewQuery.data,
-    isPreviewLoading: !isReadOnly && previewQuery.isPending,
+    preview: isReadOnly ? undefined : preview,
+    isPreviewLoading: !isReadOnly && !preview && previewQuery.isPending,
     previewError:
       isReadOnly || isPlannedDishTerminalError(previewQuery.error)
         ? null

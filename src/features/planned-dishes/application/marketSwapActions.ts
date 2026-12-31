@@ -1,5 +1,7 @@
+import { isSavedLocally } from "../../../shared/utils/offline/SavedLocally";
 import type {
   PlannedDishDto,
+  PlannedDishQueueDto,
   SuggestionItemDto,
 } from "@trinhquocthinh/contracts";
 import type { QueryClient } from "@tanstack/react-query";
@@ -156,15 +158,39 @@ export async function runSwapRequest(
   | { ok: false; effects: SwapErrorResult; error: unknown }
 > {
   try {
-    await api.swapPlannedDish(cmd.targetId, {
+    const result = await api.swapPlannedDish(cmd.targetId, {
       clientCommandId: cmd.clientCommandId,
       expectedVersion: cmd.expectedVersion,
       replacementDishId: cmd.replacementDishId,
     });
-    await invalidateAfterSwap(queryClient);
+    if (isSavedLocally(result)) {
+      queryClient.setQueryData<PlannedDishQueueDto>(
+        PLANNED_DISHES_QUERY_KEY,
+        (queue) =>
+          queue
+            ? {
+                ...queue,
+                items: queue.items.map((dish) =>
+                  dish.id === cmd.targetId
+                    ? {
+                        ...dish,
+                        dishId: cmd.replacementDishId,
+                        dishSnapshot: {
+                          ...dish.dishSnapshot,
+                          name: cmd.replacementDishName,
+                        },
+                      }
+                    : dish,
+                ),
+              }
+            : queue,
+      );
+    } else await invalidateAfterSwap(queryClient);
     return {
       ok: true,
-      statusText: formatSwapSuccessStatus(cmd.replacementDishName),
+      statusText: isSavedLocally(result)
+        ? "Đã lưu trên máy · Chờ gửi"
+        : formatSwapSuccessStatus(cmd.replacementDishName),
     };
   } catch (error) {
     return {
