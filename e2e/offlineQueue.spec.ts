@@ -1,9 +1,6 @@
-import { mkdir } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { installStrictApiRoutes } from "./mockApiRouter";
-
-const shots = "/private/tmp/claude-501/s/496669359813/scratchpad/shots";
 
 async function addOffline(page: Page, label: string) {
   await page.getByLabel("Đồ cần mua", { exact: true }).fill(label);
@@ -14,11 +11,6 @@ async function addOffline(page: Page, label: string) {
   await expect(
     page.getByText("Chờ gửi", { exact: true }).first(),
   ).toBeVisible();
-}
-
-async function screenshot(page: Page, name: string) {
-  await mkdir(shots, { recursive: true });
-  await page.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
 }
 
 async function audit(page: Page) {
@@ -54,7 +46,6 @@ for (const viewport of [
     await expect(page.getByLabel("Đồ cần mua", { exact: true })).toBeEnabled();
     await context.setOffline(true);
     await addOffline(page, "Bí đỏ ngoại tuyến");
-    await screenshot(page, `shopping-pending-${viewport.name}`);
     await context.setOffline(false);
     await expect(page.getByText("Chờ gửi", { exact: true })).toHaveCount(0);
     await expect(
@@ -73,7 +64,6 @@ for (const viewport of [
     await expect(page.getByRole("dialog")).toContainText(
       "Vẫn đăng xuất & xóa 1 thao tác",
     );
-    await screenshot(page, `logout-pending-${viewport.name}`);
     await audit(page);
     await page.getByRole("button", { name: "Hủy", exact: true }).click();
 
@@ -82,7 +72,6 @@ for (const viewport of [
     await expect(
       page.getByRole("button", { name: "Xác nhận thực hiện lại", exact: true }),
     ).toBeVisible();
-    await screenshot(page, `capture-review-${viewport.name}`);
     await audit(page);
     guard.assertClean(viewport.name);
   });
