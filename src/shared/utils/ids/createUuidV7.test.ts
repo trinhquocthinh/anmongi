@@ -1,5 +1,5 @@
 import { upsertKitchenProfileSchema } from "@trinhquocthinh/contracts";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createUuidV7 } from "./createUuidV7";
 
 const UUID_V7_REGEX =
@@ -21,5 +21,13 @@ describe("createUuidV7", () => {
   it("sinh các mã khác nhau giữa nhiều lần gọi liên tiếp", () => {
     const ids = new Set(Array.from({ length: 20 }, () => createUuidV7()));
     expect(ids.size).toBe(20);
+  });
+
+  it("tăng dần theo thứ tự gọi trong cùng một mili-giây", () => {
+    vi.spyOn(Date, "now").mockReturnValue(1_798_700_000_000);
+    const ids = Array.from({ length: 5000 }, () => createUuidV7());
+    vi.restoreAllMocks();
+    expect(ids).toEqual([...ids].sort());
+    expect(ids.every((id) => UUID_V7_REGEX.test(id))).toBe(true);
   });
 });
