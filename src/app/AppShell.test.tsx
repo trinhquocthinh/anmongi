@@ -13,14 +13,23 @@ import {
   makeErrorJson,
   todayEmptyResponse,
 } from "../../test/kitchenTodayTestHelpers";
+import {
+  clearPendingPrefill,
+  peekPendingPrefill,
+} from "../shared/utils/prefill/prefillHolder";
 import { appHttpClient } from "./apiClient";
 import { AppShell } from "./AppShell";
 import { createQueryClient } from "./queryClient";
-import { renderAppAt, statusBody } from "../../test/appShellTestHelpers";
+import {
+  renderAppAt,
+  shoppingResponse,
+  statusBody,
+} from "../../test/appShellTestHelpers";
 
 describe("Router và AppShell", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    clearPendingPrefill();
     localStorage.clear();
     // onlineManager của TanStack Query giữ trạng thái giữa các test; còn offline
     // thì mọi truy vấn của test sau bị treo.
@@ -57,7 +66,7 @@ describe("Router và AppShell", () => {
     await waitFor(() => expect(document.title).toBe("Hôm nay · anmongi"));
   });
 
-  it("giữ nguyên query prefillText trên /shopping-list và hiển thị S90 cho route không tồn tại", async () => {
+  it("dọn query prefillText trên /shopping-list và hiển thị S90 cho route không tồn tại", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       jsonResponse(200, statusBody(true)),
     );
@@ -65,7 +74,8 @@ describe("Router và AppShell", () => {
 
     await waitFor(() => {
       expect(router.state.location.pathname).toBe("/shopping-list");
-      expect(router.state.location.search).toBe("?prefillText=trung+ga");
+      expect(router.state.location.search).toBe("");
+      expect(screen.getByText("trung ga")).toBeInTheDocument();
       expect(document.title).toBe("Đi chợ · anmongi");
     });
 
@@ -123,10 +133,11 @@ describe("Router và AppShell", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("chuyển sang /onboarding kèm state from khi hasKitchenProfile=false và có prefillText, không chuyển ở /settings", async () => {
+  it("[BR-046] chuyển sang /onboarding không giữ prefillText trong history.state, chuyển vào bộ giữ RAM, không chuyển ở /settings", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       jsonResponse(200, statusBody(false)),
     );
+    window.history.replaceState(null, "", "/shopping-list?prefillText=ca+chua");
 
     function OnboardingProbe() {
       const location = useLocation();
@@ -153,7 +164,7 @@ describe("Router và AppShell", () => {
           ],
         },
       ],
-      { initialEntries: ["/shopping-list?prefillText=ca+chua"] },
+      { initialEntries: ["/shopping-list?prefillText=ca+chua&foo=bar"] },
     );
 
     render(
@@ -167,8 +178,12 @@ describe("Router và AppShell", () => {
     });
     expect(router.state.location.search).toBe("");
     expect(await screen.findByTestId("from")).toHaveTextContent(
-      "/shopping-list?prefillText=ca+chua",
+      "/shopping-list",
     );
+    const states = [router.state.location.state, window.history.state];
+    expect(JSON.stringify(states)).not.toContain("prefillText");
+    expect(window.location.search).not.toContain("prefillText");
+    expect(peekPendingPrefill()).toBe("ca chua");
     expect(screen.getByTestId("gate")).toHaveTextContent("0");
 
     await act(async () => {
@@ -185,6 +200,8 @@ describe("Router và AppShell", () => {
       if (url === "/api/v1/kitchen/status") {
         return jsonResponse(200, statusBody(true));
       }
+      const shopping = shoppingResponse(url);
+      if (shopping) return shopping;
       pingCount += 1;
       if (pingCount === 1) {
         return makeErrorJson(

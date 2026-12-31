@@ -48,13 +48,15 @@ function spyOnboardingApi(onStatus: () => Response, onProfilePut?: () => void) {
       });
     });
 }
+import { clearPendingPrefill } from "../../shared/utils/prefill/prefillHolder";
 
 describe("OnboardingRoute qua appRoutes", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    clearPendingPrefill();
   });
 
-  it("đi từ /shopping-list?prefillText=... -> /onboarding -> Lưu -> về đúng URL, state null, không bị đẩy lại", async () => {
+  it("đi từ /shopping-list?prefillText=... -> /onboarding -> Lưu -> về /shopping-list kèm nháp, URL sạch, không bị đẩy lại", async () => {
     let hasProfile = false;
     spyOnboardingApi(
       () =>
@@ -82,14 +84,15 @@ describe("OnboardingRoute qua appRoutes", () => {
     await waitFor(() => {
       expect(router.state.location.pathname).toBe("/shopping-list");
     });
-    expect(router.state.location.search).toBe("?prefillText=ca+chua");
+    expect(router.state.location.search).toBe("");
+    expect(await screen.findByText("ca chua")).toBeInTheDocument();
     expect(router.state.location.state).toBeNull();
 
     await act(async () => {
       await new Promise((r) => setTimeout(r, 50));
     });
     expect(router.state.location.pathname).toBe("/shopping-list");
-    expect(router.state.location.search).toBe("?prefillText=ca+chua");
+    expect(router.state.location.search).toBe("");
   });
 
   it("refresh status lỗi 503 sau khi lưu thành công vẫn điều hướng và không báo lưu lỗi", async () => {

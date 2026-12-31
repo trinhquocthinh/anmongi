@@ -1,3 +1,4 @@
+import { makeShoppingList } from "../e2e/shoppingFixtures";
 import { makeDish, makeLot } from "../e2e/apiBaseFixtures";
 import {
   makeDishList,
@@ -82,6 +83,14 @@ export function createState(newKitchen = false) {
   }
   return {
     catalog,
+    shoppingItems: newKitchen
+      ? []
+      : Object.values(makeShoppingList().toBuy)
+          .flat()
+          .concat(
+            Object.values(makeShoppingList().inStockCheck).flat(),
+            makeShoppingList().boughtPendingStore,
+          ),
     lots,
     queue,
     profile: {

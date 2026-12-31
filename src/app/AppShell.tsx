@@ -6,6 +6,11 @@ import { QuickStoreSheets, QuickStoreToast } from "./shell/QuickStore";
 import { ApiError } from "../shared/api/ApiError";
 import { DeletionPendingBanner } from "../shared/components/DeletionPendingBanner";
 import { getErrorMessage } from "../shared/utils/errors/getErrorMessage";
+import { clearPrefillFromHistory } from "../shared/utils/prefill/prefillHistory";
+import {
+  peekPendingPrefill,
+  setPendingPrefill,
+} from "../shared/utils/prefill/prefillHolder";
 import { getAccountsUrls } from "./accountsUrls";
 import styles from "./AppShell.module.css";
 import { NoHouseholdWelcomePage } from "./pages/NoHouseholdWelcomePage";
@@ -44,13 +49,16 @@ function useOnboardingRedirect(
     ) {
       return;
     }
-    const hasPrefill = new URLSearchParams(search).has("prefillText");
-    void navigate(
-      "/onboarding",
-      hasPrefill
-        ? { replace: true, state: { from: `${pathname}${search}` } }
-        : { replace: true },
-    );
+    const prefill = new URLSearchParams(search).get("prefillText");
+    const hasPrefill = prefill !== null || peekPendingPrefill() !== null;
+    if (prefill !== null) {
+      setPendingPrefill(prefill);
+      clearPrefillFromHistory();
+    }
+    void navigate("/onboarding", {
+      replace: true,
+      ...(hasPrefill && { state: { from: pathname } }),
+    });
   }, [navigate, pathname, search, status]);
 }
 

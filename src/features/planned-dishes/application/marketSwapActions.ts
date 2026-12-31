@@ -5,6 +5,7 @@ import type {
 import type { QueryClient } from "@tanstack/react-query";
 import { DEFROST_REMINDER_QUERY_KEY } from "../../../shared/constants/defrostReminderQueryKey";
 import { KITCHEN_DISHES_QUERY_KEY } from "../../../shared/constants/kitchenDishesQueryKey";
+import { SHOPPING_LIST_QUERY_KEY } from "../../../shared/constants/shoppingListQueryKey";
 import { KITCHEN_STATUS_QUERY_KEY } from "../../../shared/constants/kitchenStatusQueryKey";
 import {
   isCommandIdRejected,
@@ -58,6 +59,8 @@ export async function invalidateAfterSwap(
   await queryClient.cancelQueries({ queryKey: PLANNED_DISHES_QUERY_KEY });
   void queryClient.invalidateQueries({ queryKey: PLANNED_DISHES_QUERY_KEY });
   void queryClient.invalidateQueries({ queryKey: KITCHEN_STATUS_QUERY_KEY });
+  await queryClient.cancelQueries({ queryKey: SHOPPING_LIST_QUERY_KEY });
+  void queryClient.invalidateQueries({ queryKey: SHOPPING_LIST_QUERY_KEY });
   void queryClient.invalidateQueries({
     queryKey: SUGGESTIONS_QUERY_KEY_PREFIX,
   });

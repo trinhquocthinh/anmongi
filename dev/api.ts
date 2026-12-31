@@ -1,3 +1,4 @@
+import { shoppingList, shoppingWrite } from "./shoppingRoutes";
 import * as c from "@trinhquocthinh/contracts";
 import { checkIn, defrost, preview } from "./checkInRoutes";
 import { MockError } from "./errors";
@@ -15,6 +16,8 @@ import { suggestions, swapCandidates } from "./suggestions";
 function read(state: MockState, parts: string[], url: URL): unknown {
   const key = parts.join("/");
   switch (key) {
+    case "shopping-items":
+      return shoppingList(state);
     case "status":
       return c.kitchenStatusDtoSchema.parse({
         hasKitchenProfile: state.profile.profile !== null,
@@ -59,6 +62,8 @@ function write(
   url: URL,
   headers: Record<string, unknown>,
 ): unknown {
+  const shopping = shoppingWrite(state, method, parts, body, headers);
+  if (shopping !== undefined) return shopping;
   if (method === "PUT") {
     const result = profileWrite(state, parts, body);
     if (result !== undefined) return result;
