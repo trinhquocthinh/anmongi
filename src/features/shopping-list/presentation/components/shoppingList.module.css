@@ -1,0 +1,163 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  padding-bottom: 100px;
+  --kitchen-touch-min: 48px;
+}
+.page h1,
+.page h2,
+.page h3 {
+  margin: 0;
+}
+.band,
+.columns {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.columns {
+  align-items: start;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.controls button[aria-pressed="true"] {
+  background: var(--kitchen-color-brand-soft);
+  border: 2px solid var(--kitchen-color-brand);
+  color: var(--kitchen-color-brand);
+}
+.controls input[type="text"] {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 56px;
+  padding-block: 8px;
+}
+.rowContent {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rowContent > strong {
+  display: block;
+}
+.rowContent p {
+  margin-block: 4px;
+}
+.relatedDish {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 8px;
+}
+.checkboxTarget {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  cursor: pointer;
+}
+.checkboxTarget input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--kitchen-color-brand);
+}
+.aisleTitle {
+  font-size: var(--kitchen-font-heading-size);
+}
+.boughtRow {
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.draftBanner {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--kitchen-color-info-soft);
+  color: var(--kitchen-color-info);
+}
+.draftText {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.empty {
+  text-align: center;
+  padding: 24px 16px;
+}
+.empty svg {
+  color: var(--kitchen-color-brand);
+  max-width: 96px;
+}
+.storeBar {
+  position: sticky;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  justify-content: center;
+  z-index: 5;
+}
+.storeBar button {
+  box-shadow: var(--kitchen-shadow-clay-pill);
+}
+.storeCheck {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.storeCheck input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--kitchen-color-brand);
+}
+.field {
+  display: grid;
+  gap: 8px;
+}
+.summary {
+  cursor: pointer;
+  min-height: 48px;
+  padding: 12px;
+}
+:global([data-text-size="large"]) .page {
+  --kitchen-touch-min: 52px;
+}
+:global([data-text-size="large"]) .checkboxTarget {
+  width: 52px;
+  height: 52px;
+}
+:global([data-text-size="large"]) .storeCheck {
+  min-height: 52px;
+}
+@media (min-width: 1024px) {
+  .storeBar {
+    bottom: 24px;
+  }
+}
+@media (min-width: 1280px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+  }
+}

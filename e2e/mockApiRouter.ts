@@ -1,3 +1,6 @@
+import { handleApi } from "../dev/api";
+import { createState, type MockState } from "../dev/state";
+import { errorResult } from "../dev/errors";
 import {
   createPantryLotBatchSchema,
   shelfLifeCategoryCodeSchema,
@@ -86,6 +89,7 @@ async function handleInterceptedRoute(
   hasKitchenProfile: boolean,
   externalRequests: string[],
   unexpectedApiRequests: string[],
+  shoppingState: MockState,
 ): Promise<void> {
   const req = route.request();
   const url = new URL(req.url());
@@ -96,6 +100,25 @@ async function handleInterceptedRoute(
     return;
   }
 
+  if (
+    url.pathname.startsWith("/api/v1/kitchen/shopping-items") ||
+    url.pathname === "/api/v1/kitchen/pantry-lots/store-from-bought"
+  ) {
+    try {
+      const payload = handleApi(
+        shoppingState,
+        req.method(),
+        url,
+        req.postData() ? req.postDataJSON() : undefined,
+        req.headers(),
+      );
+      await route.fulfill({ status: 200, json: payload });
+    } catch (error) {
+      const result = errorResult(error);
+      await route.fulfill({ status: result.status, json: result.body });
+    }
+    return;
+  }
   if (url.pathname.startsWith("/api/")) {
     const payload =
       req.method() === "POST" &&
@@ -125,6 +148,7 @@ export async function installStrictApiRoutes(
   page: Page,
   options: { hasKitchenProfile: boolean },
 ): Promise<NetworkAndErrorGuard> {
+  const shoppingState = createState();
   const externalRequests: string[] = [];
   const unexpectedApiRequests: string[] = [];
   const pageErrors: string[] = [];
@@ -139,6 +163,7 @@ export async function installStrictApiRoutes(
       options.hasKitchenProfile,
       externalRequests,
       unexpectedApiRequests,
+      shoppingState,
     ),
   );
 

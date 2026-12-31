@@ -1,8 +1,19 @@
+import { makeShoppingList } from "../e2e/shoppingFixtures";
+import { makePlannedQueue } from "../e2e/apiFixtures";
+import { jsonResponse } from "./kitchenTodayTestHelpers";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { createQueryClient } from "../src/app/queryClient";
 import { appRoutes } from "../src/app/router";
+
+export function shoppingResponse(url: string): Response | null {
+  if (url.endsWith("/shopping-items"))
+    return jsonResponse(200, makeShoppingList());
+  if (url.endsWith("/planned-dishes"))
+    return jsonResponse(200, makePlannedQueue());
+  return null;
+}
 
 export function statusBody(hasKitchenProfile = true) {
   return {

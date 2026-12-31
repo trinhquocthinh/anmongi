@@ -65,6 +65,32 @@ async function openQueue(page: Page) {
 // Mỗi màn/trạng thái đều chờ nội dung thật hiện ra.
 export const SCREEN_SCENARIOS: readonly ScreenScenario[] = [
   {
+    name: "/shopping-list",
+    hasKitchenProfile: true,
+    requireAllergyDisclaimer: false,
+    open: async (page) => {
+      await page.goto("/shopping-list");
+      await expect(
+        page.getByRole("heading", { name: "Cần mua", exact: true }),
+      ).toBeVisible();
+      await expect(page.getByText("Cá lóc", { exact: true })).toBeVisible();
+    },
+  },
+  {
+    name: "/shopping-list (Cất tất cả)",
+    hasKitchenProfile: true,
+    requireAllergyDisclaimer: false,
+    open: async (page) => {
+      await page.goto("/shopping-list");
+      await page
+        .getByRole("button", { name: "Cất tất cả vào Tủ lạnh (1)" })
+        .click();
+      await expect(
+        page.getByRole("dialog", { name: "Cất vào Tủ lạnh để nhớ dùng" }),
+      ).toBeVisible();
+    },
+  },
+  {
     name: "/onboarding",
     hasKitchenProfile: false,
     requireAllergyDisclaimer: true,
