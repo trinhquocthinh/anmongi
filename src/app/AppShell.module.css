@@ -885,6 +885,10 @@
   overflow-wrap: anywhere;
 }
 
+:global([data-text-size="large"]) .tabLink {
+  font-size: var(--kitchen-font-label-size);
+}
+
 :global([data-text-size="large"]) .tabLabel {
   text-align: center;
 }

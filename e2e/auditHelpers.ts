@@ -6,7 +6,6 @@ import { PANTRY_DISCLAIMER_TEXT } from "../src/features/pantry-lots/domain/pantr
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 // Cấp text.caption (DC §4.1): 16px ở Chữ lớn thay vì 18px.
-// tabLink: DC xếp vào text.label (18px) nhưng 4 nhãn không vừa ở 360px, chờ owner chốt.
 const CAPTION_SELECTOR = [
   "captionText",
   "disclaimer",
@@ -15,7 +14,6 @@ const CAPTION_SELECTOR = [
   "detailList",
   "orderBadge",
   "networkStatus",
-  "tabLink",
 ]
   .map((name) => `[class*="${name}"]`)
   .join(", ");
