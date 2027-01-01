@@ -8,6 +8,8 @@ import { createUuidV7 } from "../src/shared/utils/ids/createUuidV7";
 import { sitURL } from "./sitSession";
 
 export const itemsPath = "/api/v1/kitchen/shopping-items";
+// API từ chối lệnh ghi thiếu Origin; request của Playwright không tự gắn như trình duyệt.
+const writeHeaders = { origin: sitURL };
 export const runLabel = () => `E2E-T3-${randomUUID()}`;
 
 export async function shoppingItems(context: BrowserContext) {
@@ -23,6 +25,7 @@ export async function shoppingItems(context: BrowserContext) {
 
 export async function seedItem(context: BrowserContext, label: string) {
   const response = await context.request.post(`${sitURL}${itemsPath}`, {
+    headers: writeHeaders,
     data: {
       clientCommandId: createUuidV7(),
       label,
@@ -37,10 +40,13 @@ export async function seedItem(context: BrowserContext, label: string) {
 export async function cleanup(context: BrowserContext, prefix: string) {
   await context.setOffline(false);
   for (const item of await shoppingItems(context)) {
-    if (!item.label.startsWith(prefix)) continue;
+    // Món đã mua không xóa được (BR-064); chỉ chạy bộ này trên Bếp nhà dành cho kiểm thử.
+    if (!item.label.startsWith(prefix) || item.status !== "OPEN") continue;
     const response = await context.request.delete(
       `${sitURL}${itemsPath}/${encodeURIComponent(item.id)}`,
-      { headers: { "x-client-command-id": createUuidV7() } },
+      {
+        headers: { ...writeHeaders, "x-client-command-id": createUuidV7() },
+      },
     );
     expect(response.ok(), "Không xóa được món kiểm thử").toBe(true);
   }

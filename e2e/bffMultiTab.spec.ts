@@ -3,6 +3,7 @@ import {
   test,
   type Browser,
   type BrowserContext,
+  type Page,
   type Response,
 } from "@playwright/test";
 import { accountsURL, assertPrivate, session, sitURL } from "./sitSession";
@@ -26,7 +27,7 @@ test("TC-125 hai tab giữ riêng cookie và callback về đúng điền sẵn"
     if (new URL(r.url()).origin === accountsURL)
       requests.push(r.url(), r.postData() ?? "");
   });
-  const gates = await holdAuthorize(context);
+  const gates = await holdAuthorize([a, b]);
   try {
     const navA = a.goto(startURL(returnTo));
     await expect.poll(() => gates.count()).toBe(1);
@@ -60,17 +61,25 @@ test("TC-125 hai tab giữ riêng cookie và callback về đúng điền sẵn"
   }
 });
 
-async function holdAuthorize(context: BrowserContext) {
+// Dùng CDP: context.route không thấy request sinh ra từ chuyển hướng 302.
+async function holdAuthorize(pages: Page[]) {
   let count = 0;
   let release = () => {};
   const gate = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await context.route(`${accountsURL}/authorize**`, async (route) => {
-    count++;
-    await gate;
-    await route.continue();
-  });
+  for (const page of pages) {
+    const client = await page.context().newCDPSession(page);
+    client.on("Fetch.requestPaused", ({ requestId }) => {
+      count++;
+      void gate
+        .then(() => client.send("Fetch.continueRequest", { requestId }))
+        .catch(() => undefined);
+    });
+    await client.send("Fetch.enable", {
+      patterns: [{ urlPattern: `${accountsURL}/authorize*` }],
+    });
+  }
   return { count: () => count, release };
 }
 
