@@ -2,6 +2,7 @@ import { readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import {
   expect,
+  test,
   type Browser,
   type BrowserContext,
   type Page,
@@ -49,13 +50,26 @@ export async function accountCookies(
   }
 }
 
+// SIT cho 20 lượt đăng nhập mỗi phút; cả bộ test dùng chung một IP nên có thể chạm trần.
+async function openStart(page: Page, url: string) {
+  for (let attempt = 0; ; attempt++) {
+    const response = await page.goto(url);
+    if (response?.status() !== 429 || attempt === 2) return;
+    const seconds = Number(response.headers()["retry-after"]) || 60;
+    const wait = (Math.min(seconds, 60) + 1) * 1000;
+    test.setTimeout(test.info().timeout + wait);
+    await page.waitForTimeout(wait);
+  }
+}
+
 export async function signIn(
   page: Page,
   returnTo = "/shopping-list",
   origin = sitURL,
 ) {
   try {
-    await page.goto(
+    await openStart(
+      page,
       `${origin}/api/auth/start?${new URLSearchParams({ returnTo })}`,
     );
     await page.waitForURL(
