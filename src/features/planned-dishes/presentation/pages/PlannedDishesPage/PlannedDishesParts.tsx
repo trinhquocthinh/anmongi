@@ -99,6 +99,7 @@ export function PlannedDishesSheets({
         items={marketSwap.items}
         hiddenDislikedCount={marketSwap.hiddenDislikedCount}
         isLoading={marketSwap.isLoading}
+        isPausedWithoutData={marketSwap.isPausedWithoutData}
         loadError={marketSwap.loadError}
         selectedDishId={marketSwap.selectedDishId}
         isSwapping={marketSwap.isSwapping}

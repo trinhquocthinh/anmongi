@@ -47,8 +47,12 @@ function resolveApiFixture(
     "/api/v1/kitchen/use-soon": makeUseSoon,
     "/api/v1/kitchen/suggestions": makeSuggestions,
     "/api/v1/kitchen/pantry-lots": makePantryLots,
-    [`/api/v1/kitchen/planned-dishes/${PLANNED_ID_1}/swap-candidates`]:
-      makeSwapCandidates,
+    ...Object.fromEntries(
+      makePlannedQueue().items.map((dish) => [
+        `/api/v1/kitchen/planned-dishes/${dish.id}/swap-candidates`,
+        makeSwapCandidates,
+      ]),
+    ),
     [`/api/v1/kitchen/planned-dishes/${PLANNED_ID_1}/check-in-preview`]:
       makeCheckInPreview,
   };
