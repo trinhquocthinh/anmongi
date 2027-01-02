@@ -153,15 +153,12 @@ export function makePlannedQueue(): PlannedDishQueueDto {
   };
 }
 
+// Đủ 4 món để dải "Cần dùng sớm" tràn ngang ở 360 px; món đầu trùng LOT_ID_1
 export function makeUseSoon(): UseSoonViewDto {
   return {
-    items: [
-      makeLot({
-        id: LOT_ID_1,
-        label: "Thịt ba chỉ",
-        derivedStatus: "USE_SOON",
-      }),
-    ],
+    items: ["Thịt ba chỉ", "Cá lóc", "Tôm tươi", "Ức gà"].map((label, index) =>
+      makeLot({ id: `${LOT_ID_1.slice(0, -1)}${index + 1}`, label }),
+    ),
     overflowCount: 0,
   };
 }

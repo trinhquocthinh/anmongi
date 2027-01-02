@@ -149,6 +149,7 @@ export function TodayUseSoonTray({
         {visibleItems.length > 0 ? (
           <div
             className={styles.useSoonTrack}
+            tabIndex={0}
             role="group"
             aria-label="Các nguyên liệu cần dùng sớm"
           >
