@@ -4,18 +4,17 @@ import type {
   PlannedDishDto,
   SuggestionItemDto,
 } from "@trinhquocthinh/contracts";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { getErrorMessage } from "../../../shared/utils/errors/getErrorMessage";
 import {
   getOrCreateSwapCommand,
   isTargetGoneError,
   runSwapRequest,
   type PendingSwapCommand,
 } from "./marketSwapActions";
+import { useSwapCandidatesQuery } from "./useSwapCandidatesQuery";
 import type { PlannedDishConflictState } from "./plannedDishCommands";
 import {
-  buildSwapCandidatesQueryKey,
   PLANNED_DISHES_QUERY_KEY,
   type PlannedDishesApi,
 } from "./plannedDishesPort";
@@ -81,35 +80,6 @@ function useSwapExecutor(
     retry: () =>
       pendingRef.current ? execute(pendingRef.current) : Promise.resolve(false),
   };
-}
-
-function useSwapCandidatesQuery(
-  api: PlannedDishesApi,
-  state: ReturnType<typeof useSwapSelectionState>,
-  onTargetGone: (message: string) => void,
-) {
-  const { target, marketGroup, includeDisliked } = state;
-  return useQuery({
-    queryKey: buildSwapCandidatesQueryKey(
-      target?.id ?? "",
-      marketGroup,
-      includeDisliked,
-    ),
-    queryFn: async ({ signal }) => {
-      try {
-        return await api.getSwapCandidates(
-          target!.id,
-          marketGroup ? { marketGroup, includeDisliked } : { includeDisliked },
-          signal,
-        );
-      } catch (error) {
-        if (isTargetGoneError(error)) onTargetGone(getErrorMessage(error));
-        throw error;
-      }
-    },
-    enabled: target !== null,
-    staleTime: 0,
-  });
 }
 
 function useSwapSelectionState() {
@@ -244,7 +214,8 @@ export function useMarketSwap(
     includeDisliked: state.includeDisliked,
     items,
     hiddenDislikedCount: query.data?.hiddenDislikedCount ?? 0,
-    isLoading: query.isPending && query.data === undefined,
+    isLoading: query.isLoading,
+    isPausedWithoutData: query.isPaused && query.data === undefined,
     loadError:
       query.error && !isTargetGoneError(query.error) ? query.error : null,
     selectedDishId: visibleSelected?.dish.id ?? null,

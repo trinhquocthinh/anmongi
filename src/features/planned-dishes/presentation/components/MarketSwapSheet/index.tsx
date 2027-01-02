@@ -11,6 +11,7 @@ import ui from "../../../../../shared/styles/kitchenUi.module.css";
 import { DislikedToggle } from "../SuggestionDetails";
 import { CandidateListBody } from "./CandidateList";
 import styles from "./MarketSwapSheet.module.css";
+import { SwapOfflineNotice } from "./SwapOfflineNotice";
 import { InfoIcon, MarketGroupChips, SwapSheetFooter } from "./SwapSheetParts";
 
 export interface MarketSwapSheetProps {
@@ -20,6 +21,7 @@ export interface MarketSwapSheetProps {
   items: readonly SuggestionItemDto[] | null;
   hiddenDislikedCount: number;
   isLoading: boolean;
+  isPausedWithoutData?: boolean;
   loadError: unknown;
   selectedDishId: string | null;
   isSwapping: boolean;
@@ -77,18 +79,15 @@ function MarketSwapContent(props: MarketSwapSheetProps) {
       {props.loadError ? (
         <InlineErrorAlert error={props.loadError} onRetry={props.onRetryLoad} />
       ) : null}
-      <CandidateListBody
-        items={props.items}
-        isLoading={props.isLoading}
-        marketGroup={props.marketGroup}
-        hiddenDislikedCount={props.hiddenDislikedCount}
-        includeDisliked={props.includeDisliked}
-        selectedDishId={props.selectedDishId}
-        isSwapping={props.isSwapping}
-        onSelectDish={props.onSelectDish}
-        onClearFilter={() => props.onSelectMarketGroup(null)}
-        onShowDisliked={() => props.onToggleDisliked(true)}
-      />
+      {props.isPausedWithoutData ? (
+        <SwapOfflineNotice {...props} />
+      ) : (
+        <CandidateListBody
+          {...props}
+          onClearFilter={() => props.onSelectMarketGroup(null)}
+          onShowDisliked={() => props.onToggleDisliked(true)}
+        />
+      )}
       {showFooterToggle ? (
         <DislikedToggle
           includeDisliked={props.includeDisliked}
