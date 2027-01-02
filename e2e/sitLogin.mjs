@@ -9,11 +9,7 @@ import { fileURLToPath, URL } from "node:url";
 import { chromium } from "@playwright/test";
 
 const accountsHost = "accounts-sit.toniboy.io.vn";
-const hosts = new Set([
-  accountsHost,
-  "anmongi-sit.toniboy.io.vn",
-  "anpurr-sit.toniboy.io.vn",
-]);
+const hosts = new Set([accountsHost, "anmongi-sit.toniboy.io.vn"]);
 const repo = await realpath(fileURLToPath(new URL("..", import.meta.url)));
 
 async function authDirectory() {

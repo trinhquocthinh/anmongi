@@ -1,7 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import { expect, test, type Page, type Request } from "@playwright/test";
 import {
-  anpurrURL,
   assertPrivate,
   historyClean,
   session,
@@ -17,11 +16,12 @@ import { runOfflinePerformance } from "./sitPerformance";
 const syncSettleMs = 2_500;
 const prefillText = "E2E-T3-riêng";
 
-test("TC-117 đăng xuất cục bộ giữ accounts, anpurr và phân vùng B", async ({
+// Phần phiên anpurr (TC-117.anpurr) chờ anpurr-sit có web.
+test("TC-117.core đăng xuất cục bộ giữ accounts và phân vùng B", async ({
   browser,
 }) => {
   const b = await identityB(browser);
-  const { context, page } = await session(browser, "a", true);
+  const { context, page } = await session(browser, "a");
   const clearSiteData: boolean[] = [];
   context.on("response", (r) =>
     clearSiteData.push("clear-site-data" in r.headers()),
@@ -33,12 +33,6 @@ test("TC-117 đăng xuất cục bộ giữ accounts, anpurr và phân vùng B",
       Boolean(a.household?.householdId && b.household?.householdId),
       "Cần hai tài khoản có Bếp nhà",
     ).toBe(true);
-    const anpurr = await context.newPage();
-    await signIn(anpurr, "/", anpurrURL);
-    expect(
-      (await context.request.get(`${anpurrURL}/api/v1/me`)).status(),
-      "Phiên anpurr trước đăng xuất",
-    ).toBe(200);
     const own = dormantRecord(a.accountId, a.household!.householdId);
     const other = dormantRecord(b.accountId, b.household!.householdId);
     await insertRecord(page, own);
@@ -64,10 +58,6 @@ test("TC-117 đăng xuất cục bộ giữ accounts, anpurr và phân vùng B",
     expect(clearSiteData.some(Boolean), "Có Clear-Site-Data trong luồng").toBe(
       false,
     );
-    expect(
-      (await context.request.get(`${anpurrURL}/api/v1/me`)).status(),
-      "Phiên anpurr sau đăng xuất",
-    ).toBe(200);
     expect(
       (await signIn(page)).accountId === a.accountId,
       "Accounts không giữ SSO",
