@@ -12,13 +12,9 @@ export const sitURL = new URL(
   process.env.SIT_BASE_URL ?? "https://anmongi-sit.toniboy.io.vn",
 ).origin;
 export const accountsURL = "https://accounts-sit.toniboy.io.vn";
-export const anpurrURL = "https://anpurr-sit.toniboy.io.vn";
 type Cookies = Awaited<ReturnType<BrowserContext["cookies"]>>;
 
-export async function accountCookies(
-  account: "a" | "b",
-  anpurr = false,
-): Promise<Cookies> {
+export async function accountCookies(account: "a" | "b"): Promise<Cookies> {
   try {
     if (!process.env.SIT_AUTH_DIR) throw new Error();
     const dir = await realpath(process.env.SIT_AUTH_DIR);
@@ -29,18 +25,9 @@ export async function accountCookies(
     const state = JSON.parse(
       await readFile(path.join(dir, `${account}.json`), "utf8"),
     ) as { cookies: Cookies };
-    const hosts = [
-      new URL(accountsURL).hostname,
-      ...(anpurr ? [new URL(anpurrURL).hostname] : []),
-    ];
-    const cookies = state.cookies.filter((cookie) =>
-      hosts.includes(cookie.domain),
-    );
-    if (
-      !cookies.some(
-        (c) => c.domain === hosts[0] && c.name === "__Host-famizi_central",
-      )
-    )
+    const host = new URL(accountsURL).hostname;
+    const cookies = state.cookies.filter((cookie) => cookie.domain === host);
+    if (!cookies.some((c) => c.name === "__Host-famizi_central"))
       throw new Error();
     return cookies;
   } catch {
@@ -62,20 +49,16 @@ async function openStart(page: Page, url: string) {
   }
 }
 
-export async function signIn(
-  page: Page,
-  returnTo = "/shopping-list",
-  origin = sitURL,
-) {
+export async function signIn(page: Page, returnTo = "/shopping-list") {
   try {
     await openStart(
       page,
-      `${origin}/api/auth/start?${new URLSearchParams({ returnTo })}`,
+      `${sitURL}/api/auth/start?${new URLSearchParams({ returnTo })}`,
     );
     await page.waitForURL(
-      (url) => url.origin === origin && !url.pathname.startsWith("/api/"),
+      (url) => url.origin === sitURL && !url.pathname.startsWith("/api/"),
     );
-    const response = await page.context().request.get(`${origin}/api/v1/me`);
+    const response = await page.context().request.get(`${sitURL}/api/v1/me`);
     expect(response.status(), "SSO chưa tạo phiên ứng dụng").toBe(200);
     const me = (await response.json()) as {
       accountId: string;
@@ -85,19 +68,15 @@ export async function signIn(
       typeof me.accountId === "string" && me.accountId.length > 0,
       "Thiếu định danh phiên",
     ).toBe(true);
-    if (origin === sitURL) await expect(page.locator("#root")).not.toBeEmpty();
+    await expect(page.locator("#root")).not.toBeEmpty();
     return me;
   } catch {
     throw new Error("SSO thất bại; kiểm tra phiên lưu và trạng thái SIT.");
   }
 }
 
-export async function session(
-  browser: Browser,
-  account: "a" | "b",
-  anpurr = false,
-) {
-  const cookies = await accountCookies(account, anpurr);
+export async function session(browser: Browser, account: "a" | "b") {
+  const cookies = await accountCookies(account);
   const context = await browser.newContext({
     baseURL: sitURL,
     serviceWorkers: "allow",
