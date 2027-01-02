@@ -141,3 +141,34 @@ it("429 ở /me cũng hẹn gửi lại", async () => {
   expect(fetch).toHaveBeenCalledTimes(2);
   vi.useRealTimers();
 });
+
+it.each([
+  ["lỗi mạng", () => Promise.reject(new TypeError("Failed to fetch"))],
+  ["lỗi 503", () => Promise.resolve(response({}, 503))],
+])("%s ở /me ngay khi có mạng lại thì tự gửi lại", async (_name, fail) => {
+  await putRecord(record());
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+  const fetch = vi.fn(fail);
+  vi.stubGlobal("fetch", fetch);
+  await flushQueue();
+  await vi.advanceTimersByTimeAsync(1100);
+  expect(fetch).toHaveBeenCalledTimes(2);
+  vi.useRealTimers();
+});
+
+it("lỗi mạng khi gửi lệnh thì tự gửi lại, sự kiện online không phải chờ", async () => {
+  await putRecord(record());
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+  const fetch = vi.fn(async (input: RequestInfo | URL) => {
+    if (String(input).endsWith("/me")) return response(me);
+    throw new TypeError("Failed to fetch");
+  });
+  vi.stubGlobal("fetch", fetch);
+  await flushQueue();
+  await flushQueue();
+  expect(fetch).toHaveBeenCalledTimes(4);
+  await vi.advanceTimersByTimeAsync(2100);
+  vi.useRealTimers();
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(6));
+  expect(await listRecords(accountId)).toHaveLength(1);
+});

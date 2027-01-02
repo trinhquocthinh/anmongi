@@ -1,6 +1,7 @@
 import { captureResultSchema } from "@trinhquocthinh/contracts";
 import { createHttpClient } from "../api/httpClient";
 import { ApiError } from "../api/ApiError";
+import { NetworkError } from "../api/NetworkError";
 import { refreshIdentity, getPageIdentity } from "./identity";
 import {
   deleteRecord,
@@ -23,10 +24,16 @@ export function schedulePendingFlush(): void {
   }, 1000);
 }
 
-function scheduleRetry(): void {
+function scheduleRetry(error: unknown): void {
+  const limited = error instanceof ApiError && error.status === 429;
+  const transient =
+    error instanceof NetworkError ||
+    (error instanceof ApiError && error.status >= 500);
+  if (!limited && !transient) return;
   clearTimeout(timer);
   const delay = Math.min(300_000, 1000 * 2 ** attempts++);
-  notBefore = Date.now() + delay;
+  // Chỉ 429 mới chặn gửi sớm; mạng vừa về thì sự kiện online được gửi ngay.
+  if (limited) notBefore = Date.now() + delay;
   timer = setTimeout(() => {
     timer = undefined;
     notBefore = 0;
@@ -65,7 +72,7 @@ async function sendRecord(record: QueueRecord): Promise<boolean> {
       });
       return true;
     }
-    if (error instanceof ApiError && error.status === 429) scheduleRetry();
+    scheduleRetry(error);
     return false;
   }
 }
@@ -89,7 +96,7 @@ async function drain(): Promise<void> {
     if (changed) invalidator?.();
   } catch (error) {
     // Lỗi phiên/mạng: giữ nguyên mọi lệnh trên máy.
-    if (error instanceof ApiError && error.status === 429) scheduleRetry();
+    scheduleRetry(error);
   }
 }
 
